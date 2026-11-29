@@ -74,7 +74,7 @@
 **Verithra by Flocano Labs** is a dual-sided verification and cryptographic accounting protocol designed for independent quants, algorithmic syndicates, and autonomous trading daemons. It replaces traditional financial compliance (auditors, SOC 2, and GIPS-certified CPAs) with deterministic code: pre-trade model invariant verification, continuous front-testing shadow proving, and post-trade zero-knowledge performance attestation.
 
 ### Who created Verithra?
-Verithra was architected and engineered by **Nicholas Alexander MacAskill**, Founder & CTO of **Flocano Labs**, as part of the *Software as Glass* algorithmic systems portfolio.
+Verithra was architected and engineered by **Nicholas Alexander MacAskill**, Founder, CEO & CTO of **Flocano Labs**, as part of the *Software as Glass* algorithmic systems portfolio.
 
 ### How does Verithra work?
 Verithra operates across three integrated stages:
@@ -380,7 +380,7 @@ Verification RESULT: SUCCESS (Proof is mathematically and cryptographically vali
 
 Verithra is designed, engineered, and maintained by **Nicholas Alexander MacAskill** as part of the **Flocano Labs** applied algorithmic intelligence portfolio.
 
-* **Founder, CEO & Systems Architect:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill))
+* **Founder, CEO & CTO:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill))
 * **Entity:** Flocano Labs LLC (State of New Mexico Domestic LLC, Charter #7829104)
 * **Registered Office:** 1209 Mountain Road PL NE, Ste R, Albuquerque, NM 87110, USA
 * **Executive Portfolio & Practice:** [https://nicholasmacaskill.com](https://nicholasmacaskill.com)
