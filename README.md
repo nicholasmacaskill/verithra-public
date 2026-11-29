@@ -25,6 +25,18 @@
 
 ---
 
+## 📐 Flagship Synthesis Essays
+
+<p align="center">
+  <a href="https://www.flocanolabs.com/library/bounded-agency-containing-probabilistic-software">
+    <img src="https://www.flocanolabs.com/assets/essays/bounded-agency-hero.png" alt="Bounded Agency — Four-Plane Two-Tier Containment Topology" width="760" />
+  </a>
+</p>
+
+* **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/library/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side Noir UltraPlonk zero-knowledge performance attestation and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
+* **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/library/modeling-breakdown-computational-phenomenology):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
+---
+
 ## 💬 Conversational Entity Q&A (Knowledge Extraction)
 
 ### What is Verithra?
