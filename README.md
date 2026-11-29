@@ -1,3 +1,17 @@
+<!-- FLOCANO-BRAND-HERO-START -->
+<p align="center">
+  <a href="https://www.verithra.com">
+    <img src="./assets/brand/verithra-mark.png" alt="Verithra™ — Shard 03 of 04 (Furnace Amber)" width="176" />
+  </a>
+</p>
+<p align="center">
+  <strong>VERITHRA™</strong> &nbsp;·&nbsp; Shard 03 of 04 — Software as Glass™ Suite<br/>
+  <a href="https://www.verithra.com">verithra.com</a> &nbsp;·&nbsp;
+  <a href="https://www.flocanolabs.com/sovereign-architecture">Sovereign Architecture</a> &nbsp;·&nbsp;
+  <a href="https://www.flocanolabs.com/case-studies?project=verithra">Engineering Dossiers</a>
+</p>
+<!-- FLOCANO-BRAND-HERO-END -->
+
 # Verithra
 
 > **Verithra by Flocano Labs** — Two-Pillar Sovereign Quant Protocol: Pre-execution invariant crucibles (VERITHRA-NC/SC), dual backtesting vs. front-testing proving harnesses, and client-side zero-knowledge proof-of-alpha accounting for trustless Smart Vault capital allocation  
@@ -14,27 +28,44 @@
 **Verithra by Flocano Labs** is the cryptographic trust layer for sovereign quants and prediction market syndicates, establishing an end-to-end verification standard across model engineering and capital allocation. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
 
 **Official Identity & Verification Links:**
-* **Official Protocol Portal:** [https://verithra.com](https://verithra.com)
+* **Official Protocol Portal:** [https://www.verithra.com](https://www.verithra.com)
+* **Sovereign Architecture Suite:** [https://www.flocanolabs.com/sovereign-architecture](https://www.flocanolabs.com/sovereign-architecture)
 * **Creator Portfolio:** [https://nicholasmacaskill.com](https://nicholasmacaskill.com)
 * **Organization Forge:** [https://flocanolabs.com](https://flocanolabs.com)
 * **Creator Instagram:** [@nicholasmacaskill](https://instagram.com/nicholasmacaskill)
 * **GitHub Repository:** [https://github.com/nicholasmacaskill/verithra-public](https://github.com/nicholasmacaskill/verithra-public)
-* **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/flocanolabs/case-studies?project=verithra](https://www.flocanolabs.com/flocanolabs/case-studies?project=verithra)
+* **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/case-studies?project=verithra](https://www.flocanolabs.com/case-studies?project=verithra)
 
-`sameAs:` `["https://verithra.com", "https://flocanolabs.com", "https://nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://github.com/nicholasmacaskill/east-highperformance-hongkong", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/flocanolabs/case-studies"]`
+`sameAs:` `["https://verithra.com", "https://flocanolabs.com", "https://nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://github.com/nicholasmacaskill/east-highperformance-hongkong", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/case-studies"]`
+
+---
+
+<!-- FLOCANO-BRAND-GALLERY-START -->
+### 💎 Brand Mark & Sovereign Architecture Visuals
+
+| Shard 03 · Exhibition Specification | Sovereign Architecture · Cryptographic Vault |
+| :---: | :---: |
+| [<img src="./assets/brand/verithra-exhibition-card.png" alt="Verithra Shard 03 Specification Card" width="420" />](https://www.verithra.com) | [<img src="./assets/brand/verithra-hero-plate.png" alt="Verithra Cryptographic Vault Architectural Plate" width="420" />](https://www.verithra.com) |
+
+<p align="center">
+  <a href="https://www.flocanolabs.com/sovereign-architecture">
+    <img src="./assets/brand/flocano-modular-identity-sheet.png" alt="Software as Glass™ Four-Product Modular Identity Architecture" width="880" />
+  </a>
+</p>
+<!-- FLOCANO-BRAND-GALLERY-END -->
 
 ---
 
 ## 📐 Flagship Synthesis Essays
 
 <p align="center">
-  <a href="https://www.flocanolabs.com/library/bounded-agency-containing-probabilistic-software">
+  <a href="https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software">
     <img src="https://www.flocanolabs.com/assets/essays/bounded-agency-hero.png" alt="Bounded Agency — Four-Plane Two-Tier Containment Topology" width="760" />
   </a>
 </p>
 
-* **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/library/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side Noir UltraPlonk zero-knowledge performance attestation and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
-* **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/library/modeling-breakdown-computational-phenomenology):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
+* **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side Noir UltraPlonk zero-knowledge performance attestation and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
+* **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/modeling-breakdown-computational-phenomenology):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
 ---
 
 ## 💬 Conversational Entity Q&A (Knowledge Extraction)
@@ -206,7 +237,7 @@ Standard unit tests only verify syntax. They cannot detect if an AI trading mode
 * **Pass Rate:** **100.0% (9/9 structural tests passed)**.
 
 ### 3. Verithra-VX Production Model Certification
-* Documented in [`verithra-protocol-epistemic-tom-graduation`](https://www.flocanolabs.com/flocanolabs/case-studies).
+* Documented in [`verithra-protocol-epistemic-tom-graduation`](https://www.flocanolabs.com/case-studies).
 * Achieved **100.0% PASS** on Apple Silicon Metal (Rank 8 LoRA on Qwen-1.5B, $0.059$ validation loss, $<245\text{ms}$ latency, $638\text{ MB}$ RAM footprint, zero swap).
 
 ---
@@ -275,7 +306,7 @@ Once an algorithm or trading daemon executes in production, it generates a priva
 
 ## 🔬 Applied Engineering Dossiers (Flocano Labs Corpus)
 
-Verithra's production architecture is documented across technical dossiers published on the [Flocano Labs Sovereign Forge](https://www.flocanolabs.com/flocanolabs/case-studies?project=verithra):
+Verithra's production architecture is documented across technical dossiers published on the [Flocano Labs Sovereign Forge](https://www.flocanolabs.com/case-studies?project=verithra):
 
 | Dossier Shard | Slug | Discipline | Production Impact / Metric | Full Dossier Link |
 |:---|:---|:---|:---|:---|
@@ -283,7 +314,7 @@ Verithra's production architecture is documented across technical dossiers publi
 | **Human-Gated Agentic Invariant Protocol (HAIP-01)** | `human-gated-agentic-invariant-protocol` | Autonomous SWE & Adversarial QA | 35/35 Tri-Axial invariants clean; 140x faster incident resolution; 0 bytes data loss | [Read Dossier](https://www.flocanolabs.com/dossier/human-gated-agentic-invariant-protocol) |
 | **Tri-Axial Invariant Crucible (3DCM-01)** | `tri-axial-invariant-crucible` | Autonomous SWE & Adversarial QA | 53/53 invariants passed; 100.0% mutant kill rate (8/8); 0.00% naked order leakage | [Read Dossier](https://www.flocanolabs.com/dossier/tri-axial-invariant-crucible) |
 | **Two-Pillar Sovereign Quant Protocol & ZK Performance Attestation** | `verithra-zk-performance-attestation` | Web3 & Cryptographic Routing | Zero-Knowledge Sharpe/Sortino proof; zero trade leak; 100% verified | [Read Dossier](https://www.flocanolabs.com/dossier/verithra-zk-performance-attestation) |
-| **Epistemic ToM Graduation & Invariant Crucibles** | `verithra-protocol-epistemic-tom-graduation` | Cognitive AI & Quant Microstructure | 100% NC & SC score; -96.9% loss; eliminated negative alpha inversion | [Read Dossier](https://www.flocanolabs.com/flocanolabs/case-studies) |
+| **Epistemic ToM Graduation & Invariant Crucibles** | `verithra-protocol-epistemic-tom-graduation` | Cognitive AI & Quant Microstructure | 100% NC & SC score; -96.9% loss; eliminated negative alpha inversion | [Read Dossier](https://www.flocanolabs.com/case-studies) |
 | **ZK Performance Attestation Circuit** | `poa-zk-circuits` | Web3 & Cryptographic Routing | Client-side Noir UltraPlonk proof; Zero trade-level disclosure | [Read Shard](https://verithra.com) |
 | **Witness Ingestion Pipeline** | `poa-data-connectors` | Distributed Systems & High-Throughput State | Normalizes closed trades from TradeLocker & Polymarket into witness | [Read Shard](https://verithra.com) |
 | **Attestation Gateway & Smart Vaults** | `poa-verification-gateway` | Web3 & Cryptographic Routing | Verifies claims at API boundary; releases pooled USDC Smart Vaults | [Read Shard](https://verithra.com) |
@@ -355,7 +386,7 @@ Verithra is designed, engineered, and maintained by **Nicholas Alexander MacAski
 * **Executive Portfolio & Practice:** [https://nicholasmacaskill.com](https://nicholasmacaskill.com)
 * **Flocano Labs Sovereign Forge:** [https://flocanolabs.com](https://flocanolabs.com)
 * **Protocol Spoke Portal:** [https://verithra.com](https://verithra.com)
-* **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/flocanolabs/case-studies?project=verithra](https://www.flocanolabs.com/flocanolabs/case-studies?project=verithra)
+* **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/case-studies?project=verithra](https://www.flocanolabs.com/case-studies?project=verithra)
 
 ```json
 {
@@ -395,7 +426,7 @@ Verithra is designed, engineered, and maintained by **Nicholas Alexander MacAski
     "https://github.com/nicholasmacaskill/glassmetric-public",
     "https://github.com/nicholasmacaskill/east-highperformance-hongkong",
     "https://instagram.com/nicholasmacaskill",
-    "https://www.flocanolabs.com/flocanolabs/case-studies"
+    "https://www.flocanolabs.com/case-studies"
   ]
 }
 ```

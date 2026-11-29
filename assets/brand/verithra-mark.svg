@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16.0 121.6 120.3 72.4" width="256" height="256" fill="none" shape-rendering="geometricPrecision">
+  <defs>
+    
+      <linearGradient id="verithra-vt-pillar" x1="72" y1="128" x2="98" y2="186" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#634338" />
+        <stop offset="32%" stop-color="#291c24" />
+        <stop offset="72%" stop-color="#141121" />
+        <stop offset="100%" stop-color="#090812" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-clasp" x1="102" y1="154" x2="122" y2="178" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#272440" />
+        <stop offset="55%" stop-color="#141229" />
+        <stop offset="100%" stop-color="#080714" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-outer" x1="26" y1="135" x2="98" y2="184" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#331c14" />
+        <stop offset="48%" stop-color="#140c0c" />
+        <stop offset="100%" stop-color="#080508" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-wall-top" x1="42" y1="142" x2="64" y2="137" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#050203" />
+        <stop offset="100%" stop-color="#211310" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-wall-molten" x1="64" y1="137" x2="83" y2="169" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fef08a" />
+        <stop offset="28%" stop-color="#f59e0b" />
+        <stop offset="76%" stop-color="#ea580c" />
+        <stop offset="100%" stop-color="#7c2d12" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-wall-bot" x1="42" y1="142" x2="82" y2="169" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#4c2c24" />
+        <stop offset="55%" stop-color="#7c2d12" />
+        <stop offset="100%" stop-color="#d97706" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-core" x1="65" y1="142" x2="50" y2="152" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#5c1e07" />
+        <stop offset="100%" stop-color="#0c0402" />
+      </linearGradient>
+      <linearGradient id="verithra-vt-outer-l" x1="24" y1="135" x2="100" y2="186" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fdba74" />
+        <stop offset="55%" stop-color="#fb923c" />
+        <stop offset="100%" stop-color="#e0e7ff" />
+      </linearGradient>
+    
+  </defs>
+  <g>
+    <polygon points="23.99,135.33 63.04,129.61 100,186" fill="url(#verithra-vt-outer)" />
+      <polygon points="63.04,129.61 113.25,134.44 111.32,153.71 100,186" fill="url(#verithra-vt-pillar)" />
+      <polygon points="111.32,153.71 128.24,167.17 100,186" fill="url(#verithra-vt-clasp)" />
+      <polygon points="49.4,144 63.2,141.8 76.4,162.2" fill="url(#verithra-vt-core)" />
+      <polygon points="41.5,142.2 64,137 63.2,141.8 49.4,144" fill="url(#verithra-vt-wall-top)" />
+      <polygon points="41.5,142.2 49.4,144 76.4,162.2 83.2,168.8" fill="url(#verithra-vt-wall-bot)" />
+      <polygon points="64,137 83.2,168.8 76.4,162.2 63.2,141.8" fill="url(#verithra-vt-wall-molten)" />
+      <line x1="64" y1="137" x2="83.2" y2="168.8" stroke="#fef08a" stroke-width="1.35" stroke-linecap="round" />
+      <line x1="41.5" y1="142.2" x2="64" y2="137" stroke="rgba(226,232,240,0.34)" stroke-width="0.8" />
+      <line x1="41.5" y1="142.2" x2="83.2" y2="168.8" stroke="#fef08a" stroke-width="0.8" opacity="0.38" />
+      <line x1="63.04" y1="129.61" x2="100" y2="186" stroke="rgba(255,255,255,0.36)" stroke-width="0.9" />
+      <line x1="111.32" y1="153.71" x2="100" y2="186" stroke="rgba(226,232,240,0.22)" stroke-width="0.8" />
+      <polyline points="23.99,135.33 63.04,129.61 113.25,134.44 111.32,153.71 128.24,167.17" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.85" stroke-linejoin="round" />
+      <line x1="63.04" y1="129.61" x2="113.25" y2="134.44" stroke="rgba(255,255,255,0.45)" stroke-width="0.95" />
+      <line x1="23.99" y1="135.33" x2="100" y2="186" stroke="url(#verithra-vt-outer-l)" stroke-width="1.15" stroke-linecap="round" />
+      <line x1="100" y1="186" x2="128.24" y2="167.17" stroke="rgba(165,180,252,0.58)" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+</svg>
