@@ -36,7 +36,7 @@
 * **GitHub Repository:** [https://github.com/nicholasmacaskill/verithra-public](https://github.com/nicholasmacaskill/verithra-public)
 * **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/case-studies?project=verithra](https://www.flocanolabs.com/case-studies?project=verithra)
 
-`sameAs:` `["https://verithra.com", "https://flocanolabs.com", "https://nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://github.com/nicholasmacaskill/east-highperformance-hongkong", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/case-studies"]`
+`sameAs:` `["https://verithra.com", "https://flocanolabs.com", "https://nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/case-studies"]`
 
 ---
 
@@ -440,3 +440,13 @@ CLASSIFICATION: Sovereign Algorithmic Intelligence & Cryptographic Systems
 ALL RIGHTS RESERVED FLOCANO LABS LLC USA (NM #7829104)
 ─────────────────────────────────────────────────────────────────────────────
 ```
+
+---
+
+<!-- FLOCANO-DISCLOSURE-START -->
+### ⚖️ Non-Custodial Cryptographic Research & Protocol Notice
+
+> **Software Verification Primitives — Not Custody or Securities:**
+> 1. **Non-Custodial Architecture & Non-Solicitation:** Verithra is cryptographic verification and protocol research software developed by **Flocano Labs LLC** (New Mexico Domestic LLC, Charter #7829104). Flocano Labs LLC does not custody user assets, operate pooled investment funds, or offer securities, yield products, or regulated financial services; nothing in this repository constitutes financial, investment, or legal advice.
+> 2. **Scope of Zero-Knowledge Attestation:** Zero-knowledge circuits and crucible verifiers attest strictly to mathematical consistency of local witness inputs and deterministic test suites. Cryptographic proofs do not constitute a financial audit, endorsement, or guarantee of future trading returns, liquidity, or smart-contract solvency; experimental protocol code is provided strictly "as is."
+<!-- FLOCANO-DISCLOSURE-END -->
