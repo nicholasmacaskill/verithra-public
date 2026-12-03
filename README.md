@@ -14,18 +14,18 @@
 
 # Verithra
 
-> **Verithra by Flocano Labs** — Two-Pillar Sovereign Quant Protocol: Pre-execution invariant crucibles (VERITHRA-NC/SC), dual backtesting vs. front-testing proving harnesses, and client-side zero-knowledge proof-of-alpha accounting for trustless Smart Vault capital allocation  
+> **Verithra by Flocano Labs** — Four-Plane Verification & Host-Containment Suite: AI code/agent harnesses (Autopoietica, HAIP), pre-execution model crucibles (VERITHRA-NC/SC/TC: 248/248 invariants, 46/46 mutants), macOS Layer 00 Sovereign Guard V2 + YubiKey FIDO2 Vault + SARG-01 Darwin QoS, compiled Rust policy engine, Noir fixed-point (1e6) commitments (UltraPlonk roadmap) & unaudited ERC-4626 SmartVault reference contracts  
 > **Entity:** Verithra &nbsp;|&nbsp; **Creator:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill)) &nbsp;|&nbsp; **Organization:** [Flocano Labs](https://flocanolabs.com) (Sovereign R&D Forge)  
 > **Classification:** `sovereign_system` &nbsp;|&nbsp; **sys_id:** `FL-VRT-01` &nbsp;|&nbsp; **Type:** Cryptographic Protocol / Quantitative Security Software &nbsp;|&nbsp; **License:** MIT
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Language: Rust](https://img.shields.io/badge/Language-Rust_2024-orange.svg)](https://www.rust-lang.org/)
 [![ZK Primitive: Noir / UltraPlonk](https://img.shields.io/badge/ZK-Noir_%2F_UltraPlonk-blueviolet.svg)](https://noir-lang.org/)
-[![Contracts: Solidity](https://img.shields.io/badge/Contracts-Solidity%200.8.20-363636)](https://soliditylang.org/)
+[![Contracts: Solidity](https://img.shields.io/badge/Contracts-Solidity%200.8.24-363636)](https://soliditylang.org/)
 [![Organization: Flocano Labs](https://img.shields.io/badge/Forge-Flocano_Labs-black.svg)](https://flocanolabs.com)
 
 **What is Verithra?**  
-**Verithra by Flocano Labs** is the cryptographic trust layer for sovereign quants and prediction market syndicates, establishing an end-to-end verification standard across model engineering and capital allocation. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
+**Verithra by Flocano Labs** is a self-hosted four-plane verification and host-containment suite for AI engineering teams, quant desks, and high-value Mac operators—uniting autonomous code/agent harnesses (`Autopoietica` 33ms commit-risk & 8/8 worktree CEGAR, `HAIP` 35/35 O(1) invariants), bare-metal macOS host & silicon containment (`Sovereign Guard V2` 11 sentries, YubiKey FIDO2 RAM vault, `SARG-01` Darwin Mach QoS), pre-execution model crucibles (`VERITHRA-NC/SC/TC`, 248/248 invariants, 46/46 runtime mutants), compiled Rust policy airlocks, `<15ms` local Noir fixed-point (`1e6`) commitments (UltraPlonk phase-2 roadmap), and unaudited Solidity `0.8.24` ERC-4626 `SmartVault.sol` reference contracts. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
 
 **Official Identity & Verification Links:**
 * **Official Protocol Portal:** [https://www.verithra.com](https://www.verithra.com)
@@ -82,13 +82,13 @@ Verithra operates across three integrated stages:
    - **VERITHRA-NC:** Evaluates neural weights along physical laws (directional polarity, acute pain monotonicity), adversarial noise (flash volatility shocks), and mutation meta-testing.
    - **VERITHRA-SC:** Enforces higher-timeframe structural hierarchy (Law of the River), Wyckoff CVD limit absorption, and temporal decay monotonicity.
 2. **Dual-Harness Validation (Backtesting vs. Front-Testing Shadow Lab):** Historical replay backtests establish counterfactual baseline metrics, while a live shadow front-testing harness runs parallel evaluations against streaming ticks with $0.00 capital risk. A model must complete $N \ge 30$ forward trades with superior expectancy before promotion.
-3. **Local Zero-Knowledge Proving (The Private Engine):** Post-trade, a client-side circuit (Noir / UltraPlonk / Rust) ingests closed-trade histories from on-chain sources (Polymarket, SX Bet) and off-chain brokers (TradeLocker, CEXs via zkTLS). It generates a cryptographic proof (`proof.json`) and public statement (`claim.json`) binding the Sharpe ratio, PnL, and trade count without disclosing trade entries, exits, or sizing.
+3. **Local Zero-Knowledge Proving (The Private Engine):** Post-trade, a client-side circuit (Noir / UltraPlonk / Rust) ingests closed-trade histories from on-chain sources (Polymarket, SX Bet) and off-chain multi-broker venues & CEXs (CSV live; zkTLS roadmap). It generates a cryptographic proof (`proof.json`) and public statement (`claim.json`) binding the Sharpe ratio, PnL, and trade count without disclosing trade entries, exits, or sizing.
 4. **Public Verification & Liquidity Gate (The Attested Vault):** Capital allocators run this open-source verifier or call the on-chain `AttestationVerifier.sol` contract, automatically releasing pooled USDC liquidity from `SmartVault.sol` against the verified proof.
 
 ### What platforms and technologies are supported?
-* **Execution & Settlement Venues:** Polymarket CLOB (Polygon), SX Bet (SX Rollup), Azuro Protocol V3, TradeLocker (Prop Firms), and Centralized Exchanges (via zkTLS).
+* **Execution & Settlement Venues:** Polymarket CLOB (Polygon), SX Bet (SX Rollup), Azuro Protocol V3, Multi-Venue Brokers/Futures (CSV live; zkTLS roadmap), and Centralized Exchanges (zkTLS roadmap).
 * **Cryptographic Core:** Noir DSL (Aztec), UltraPlonk Prover, Rust 2024, Fiat-Shamir heuristics, and SHA-256 / Poseidon hash commitments.
-* **Smart Contracts:** Solidity 0.8.20 (`SmartVault.sol` and `AttestationVerifier.sol` for EVM liquidity).
+* **Smart Contracts:** Solidity 0.8.24 (`SmartVault.sol` and `AttestationVerifier.sol` for EVM liquidity).
 
 ---
 
@@ -113,13 +113,13 @@ The following ground-truth metrics are verified across production execution and 
 * **Cryptographic Engineering & ZK Primitives** (Noir DSL, UltraPlonk constraint systems, Fiat-Shamir signatures, Poseidon hashing)
 * **Quantitative Microstructure & Invariant Design** (Tri-axial neural crucibles, Wyckoff CVD absorption, Law of the River)
 * **Autonomous Model QA & Shadow Testing** (Counterfactual backtesting engines, live forward front-testing proving grounds)
-* **Decentralized Finance & Capital Settlement** (ERC-4626 Smart Vaults, Solidity 0.8.20, EVM proof attestation, non-custodial pooling)
+* **Decentralized Finance & Capital Settlement** (ERC-4626 Smart Vaults, Solidity 0.8.24, EVM proof attestation, non-custodial pooling)
 
 ---
 
 ## 🛠️ Unified Technology Stack
 
-`Noir DSL (Aztec)` • `UltraPlonk Prover` • `Rust 2024` • `Solidity 0.8.20` • `ERC-4626 Tokenized Vaults` • `SmartVault.sol` • `AttestationVerifier.sol` • `VERITHRA-NC Neural Crucible` • `VERITHRA-SC Structural Consistency` • `Tri-Axial Invariant Crucible` • `Directional Polarity Firewalls` • `Acute Pain Monotonicity Gating` • `Wyckoff CVD Absorption Engine` • `Law of the River HTF Alignment` • `Verithra-VX Epistemic Model` • `Apple Silicon Metal Shaders` • `Rank 8 LoRA Adaptation` • `0.059 Validation Loss Convergence` • `638 MB Unified RAM Footprint` • `Sub-245ms Metal Latency` • `Counterfactual Shadow Architecture` • `Front-Testing Proving Ground` • `Zero-Lookahead Backtesting Engine` • `zkTLS (TLSNotary) Attestation` • `Fiat-Shamir Non-Interactive Proofs` • `Poseidon Hash Commitments` • `SHA-256 State Hashing` • `Prime Finite Field Arithmetic (F_p)` • `TradeLocker Broker Connector` • `Polymarket CLOB Ingestion` • `SX Bet Rollup Middleware` • `SQLite WAL Persistence` • `Standalone Rust Verifier CLI (<15ms)` • `Zero Cloud Infrastructure Cost` • `Flocano Labs Sovereign Forge`
+`Noir DSL (Aztec)` • `UltraPlonk Prover` • `Rust 2024` • `Solidity 0.8.24` • `ERC-4626 Tokenized Vaults` • `SmartVault.sol` • `AttestationVerifier.sol` • `Autopoietica (33ms Forward-SZZ / Worktree CEGAR)` • `HAIP (35/35 O(1) Invariants)` • `Sovereign Guard V2 (11 Sentries)` • `YubiKey FIDO2 AES-256-GCM RAM Vault` • `SARG-01 Darwin Mach QoS (-97.6% Swap)` • `VERITHRA-NC/SC/TC (248/248, 46/46 Mutants)` • `Tri-Axial Invariant Crucible` • `Directional Polarity Firewalls` • `Acute Pain Monotonicity Gating` • `Wyckoff CVD Absorption Engine` • `Law of the River HTF Alignment` • `Verithra-VX Epistemic Model` • `Apple Silicon Metal Shaders` • `Rank 8 LoRA Adaptation` • `0.059 Validation Loss Convergence` • `638 MB Unified RAM Footprint` • `Sub-245ms Metal Latency` • `Counterfactual Shadow Architecture` • `Front-Testing Proving Ground` • `Zero-Lookahead Backtesting Engine` • `zkTLS (TLSNotary) Attestation` • `Fiat-Shamir Non-Interactive Proofs` • `Poseidon Hash Commitments` • `SHA-256 State Hashing` • `Prime Finite Field Arithmetic (F_p)` • `Multi-Venue Broker Connector` • `Polymarket CLOB Ingestion` • `SX Bet Rollup Middleware` • `SQLite WAL Persistence` • `Standalone Rust Verifier CLI (<15ms)` • `Zero Cloud Infrastructure Cost` • `Flocano Labs Sovereign Forge`
 
 ---
 
@@ -143,7 +143,7 @@ The following ground-truth metrics are verified across production execution and 
                     ▼                                               ▼
        "Is the algorithm sound?"                       "Did the trading make money?"
                     │                                               │
-  • VERITHRA-NC: Neural model invariants          • Ingests raw fills (TradeLocker, Poly, SX)
+  • VERITHRA-NC: Neural model invariants          • Ingests raw fills (Brokers, Poly, SX)   
   • VERITHRA-SC: MTF structure & Wyckoff          • ZK-SNARK computes Sharpe, PnL, Win Rate
   • Adversarial stress & flash crash tests        • Zero trade-level data leaves the machine
   • Prevents capital destruction from bugs        • Releases USDC Smart Vault capital
@@ -244,7 +244,7 @@ Standard unit tests only verify syntax. They cannot detect if an AI trading mode
 
 ## 🔒 Pillar 2: Client-Side Zero-Knowledge Proof-of-Alpha (Noir UltraPlonk)
 
-Once an algorithm or trading daemon executes in production, it generates a private trail of closed trades across decentralized protocols (Polymarket, SX Bet) and off-chain venues (TradeLocker, regulated sportsbooks). Verithra proves the performance of that book without ever exposing it:
+Once an algorithm or trading daemon executes in production, it generates a private trail of closed trades across decentralized protocols (Polymarket, SX Bet) and off-chain venues (multi-venue brokers, futures, and sharp sportsbooks). Verithra proves the performance of that book without ever exposing it:
 
 ```
                   ┌────────────────────────────────────────┐
@@ -279,7 +279,7 @@ Once an algorithm or trading daemon executes in production, it generates a priva
 ```
 
 ### 1. Witness Ingestion Connectors
-* **TradeLocker Connector:** Ingests raw CSV execution logs from prop-firm accounts and normalizes closed trades into canonical `TradeRecord` schemas.
+* **Multi-Venue Broker Connector:** Ingests closed CSV execution logs locally and normalizes closed trades into canonical `TradeRecord` fixed-point witness schemas (zkTLS notarization roadmap).
 * **Bet Bodhi Connector:** Pulls prediction market wagers (SX Bet / Polymarket CLOB) into normalized witness records.
 * **Sportsbook Ingestion (SIA / Pinnacle):** Direct session connector and zkTLS (TLSNotary) attestation proving the response was signed by the bookmaker's TLS certificate without exposing login credentials.
 
@@ -316,7 +316,7 @@ Verithra's production architecture is documented across technical dossiers publi
 | **Two-Pillar Sovereign Quant Protocol & ZK Performance Attestation** | `verithra-zk-performance-attestation` | Web3 & Cryptographic Routing | Zero-Knowledge Sharpe/Sortino proof; zero trade leak; 100% verified | [Read Dossier](https://www.flocanolabs.com/dossier/verithra-zk-performance-attestation) |
 | **Epistemic ToM Graduation & Invariant Crucibles** | `verithra-protocol-epistemic-tom-graduation` | Cognitive AI & Quant Microstructure | 100% NC & SC score; -96.9% loss; eliminated negative alpha inversion | [Read Dossier](https://www.flocanolabs.com/case-studies) |
 | **ZK Performance Attestation Circuit** | `poa-zk-circuits` | Web3 & Cryptographic Routing | Client-side Noir UltraPlonk proof; Zero trade-level disclosure | [Read Shard](https://verithra.com) |
-| **Witness Ingestion Pipeline** | `poa-data-connectors` | Distributed Systems & High-Throughput State | Normalizes closed trades from TradeLocker & Polymarket into witness | [Read Shard](https://verithra.com) |
+| **Witness Ingestion Pipeline** | `poa-data-connectors` | Distributed Systems & High-Throughput State | Normalizes closed trades from multi-venue brokers & Polymarket into canonical witnesses | [Read Shard](https://verithra.com) |
 | **Attestation Gateway & Smart Vaults** | `poa-verification-gateway` | Web3 & Cryptographic Routing | Verifies claims at API boundary; releases pooled USDC Smart Vaults | [Read Shard](https://verithra.com) |
 
 ---
