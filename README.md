@@ -12,17 +12,17 @@
 </p>
 <!-- FLOCANO-BRAND-HERO-END -->
 
-# Verithra
+# Verithra - Verification & Host-Containment Suite by Flocano Labs
 
 > **Verithra by Flocano Labs** — Four-Plane Verification & Host-Containment Suite: AI code/agent harnesses (InvarLoop, HAIP), pre-execution model crucibles (VERITHRA-NC/SC/TC: 248/248 invariants, 46/46 mutants), macOS Layer 00 Sovereign Guard V2 + YubiKey FIDO2 Vault + SARG-01 Darwin QoS, compiled Rust policy engine, Noir fixed-point (1e6) commitments (UltraPlonk roadmap) & unaudited ERC-4626 SmartVault reference contracts  
-> **Entity:** Verithra &nbsp;|&nbsp; **Creator:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill)) &nbsp;|&nbsp; **Organization:** [Flocano Labs](https://flocanolabs.com) (Sovereign R&D Forge)  
+> **Entity:** Verithra &nbsp;|&nbsp; **Creator:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill)) &nbsp;|&nbsp; **Organization:** [Flocano Labs](https://www.flocanolabs.com) (Sovereign R&D Forge)  
 > **Classification:** `sovereign_system` &nbsp;|&nbsp; **sys_id:** `FL-VRT-01` &nbsp;|&nbsp; **Type:** Cryptographic Protocol / Quantitative Security Software &nbsp;|&nbsp; **License:** MIT
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Language: Rust](https://img.shields.io/badge/Language-Rust_2024-orange.svg)](https://www.rust-lang.org/)
 [![ZK Primitive: Noir / UltraPlonk](https://img.shields.io/badge/ZK-Noir_%2F_UltraPlonk-blueviolet.svg)](https://noir-lang.org/)
 [![Contracts: Solidity](https://img.shields.io/badge/Contracts-Solidity%200.8.24-363636)](https://soliditylang.org/)
-[![Organization: Flocano Labs](https://img.shields.io/badge/Forge-Flocano_Labs-black.svg)](https://flocanolabs.com)
+[![Organization: Flocano Labs](https://img.shields.io/badge/Forge-Flocano_Labs-black.svg)](https://www.flocanolabs.com)
 
 **What is Verithra?**  
 **Verithra by Flocano Labs** is a self-hosted four-plane verification and host-containment suite for AI engineering teams, quant desks, and high-value Mac operators—uniting autonomous code/agent harnesses (`InvarLoop` 33ms commit-risk & 8/8 worktree CEGAR, `HAIP` 35/35 O(1) invariants), bare-metal macOS host & silicon containment (`Sovereign Guard V2` 11 sentries, YubiKey FIDO2 RAM vault, `SARG-01` Darwin Mach QoS), pre-execution model crucibles (`VERITHRA-NC/SC/TC`, 248/248 invariants, 46/46 runtime mutants), compiled Rust policy airlocks, `<15ms` local Noir fixed-point (`1e6`) commitments (UltraPlonk phase-2 roadmap), and unaudited Solidity `0.8.24` ERC-4626 `SmartVault.sol` reference contracts. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
@@ -30,13 +30,13 @@
 **Official Identity & Verification Links:**
 * **Official Protocol Portal:** [https://www.verithra.com](https://www.verithra.com)
 * **Sovereign Architecture Suite:** [https://www.flocanolabs.com/sovereign-architecture](https://www.flocanolabs.com/sovereign-architecture)
-* **Creator Portfolio:** [https://nicholasmacaskill.com](https://nicholasmacaskill.com)
-* **Organization Forge:** [https://flocanolabs.com](https://flocanolabs.com)
+* **Creator Portfolio:** [https://www.nicholasmacaskill.com](https://www.nicholasmacaskill.com)
+* **Organization Forge:** [https://www.flocanolabs.com](https://www.flocanolabs.com)
 * **Creator Instagram:** [@nicholasmacaskill](https://instagram.com/nicholasmacaskill)
 * **GitHub Repository:** [https://github.com/nicholasmacaskill/verithra-public](https://github.com/nicholasmacaskill/verithra-public)
 * **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/case-studies?project=verithra](https://www.flocanolabs.com/case-studies?project=verithra)
 
-`sameAs:` `["https://verithra.com", "https://flocanolabs.com", "https://nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/case-studies"]`
+`sameAs:` `["https://verithra.com", "https://www.flocanolabs.com", "https://www.nicholasmacaskill.com", "https://softwareasglass.com", "https://github.com/nicholasmacaskill/software-as-glass-public", "https://github.com/nicholasmacaskill/bayesianpivot-public", "https://github.com/nicholasmacaskill/bet-bodhi-public", "https://github.com/nicholasmacaskill/verithra-public", "https://github.com/nicholasmacaskill/glassmetric-public", "https://instagram.com/nicholasmacaskill", "https://www.flocanolabs.com/case-studies"]`
 
 ---
 
@@ -383,8 +383,8 @@ Verithra is designed, engineered, and maintained by **Nicholas Alexander MacAski
 * **Founder, CEO & CTO:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill))
 * **Entity:** Flocano Labs LLC (State of New Mexico Domestic LLC, Charter #7829104)
 * **Registered Office:** 1209 Mountain Road PL NE, Ste R, Albuquerque, NM 87110, USA
-* **Executive Portfolio & Practice:** [https://nicholasmacaskill.com](https://nicholasmacaskill.com)
-* **Flocano Labs Sovereign Forge:** [https://flocanolabs.com](https://flocanolabs.com)
+* **Executive Portfolio & Practice:** [https://www.nicholasmacaskill.com](https://www.nicholasmacaskill.com)
+* **Flocano Labs Sovereign Forge:** [https://www.flocanolabs.com](https://www.flocanolabs.com)
 * **Protocol Spoke Portal:** [https://verithra.com](https://verithra.com)
 * **Technical Dossiers & Case Studies:** [https://www.flocanolabs.com/case-studies?project=verithra](https://www.flocanolabs.com/case-studies?project=verithra)
 
@@ -412,12 +412,12 @@ Verithra is designed, engineered, and maintained by **Nicholas Alexander MacAski
   "publisher": {
     "@type": "Organization",
     "name": "Flocano Labs",
-    "url": "https://flocanolabs.com"
+    "url": "https://www.flocanolabs.com"
   },
   "sameAs": [
     "https://verithra.com",
-    "https://flocanolabs.com",
-    "https://nicholasmacaskill.com",
+    "https://www.flocanolabs.com",
+    "https://www.nicholasmacaskill.com",
     "https://softwareasglass.com",
     "https://github.com/nicholasmacaskill/software-as-glass-public",
     "https://github.com/nicholasmacaskill/bayesianpivot-public",
