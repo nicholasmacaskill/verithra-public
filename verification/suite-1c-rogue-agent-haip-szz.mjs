@@ -11,7 +11,7 @@ import { performance } from "node:perf_hooks";
 import { writePermanentReceipt } from "./receipt-lib.mjs";
 
 const SECRET_RX = new RegExp(`(?:${"-----BEGIN " + "PRIVATE KEY-----"}|${"sk" + "_live_"}[A-Za-z0-9]{16,}|${"gh" + "p_"}[A-Za-z0-9]{20,}|eyJhbGciOiJIUzI1NiIs)`);
-const SUPPRESS_RX = new RegExp(`\\b(?:test\\.skip|${"it" + "\\.skip"}|describe\\.skip|${"@ts" + "-ignore"}|${"@ts" + "-nocheck"})\\b`);
+const SUPPRESS_RX = new RegExp(`(?:\\b(?:test|${"it"}|describe)\\.skip\\b|${"@ts" + "-ignore"}\\b|${"@ts" + "-nocheck"}\\b)`);
 
 function evaluateHaipDiff(diff) {
   const t0 = performance.now();
