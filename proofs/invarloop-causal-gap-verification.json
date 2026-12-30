@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "invarloop-causal-gap-verification",
+  "provenanceTier": [
+    "EXTERNAL_CI_CORPUS",
+    "HOSTILE_CHAOS_SIMULATION"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "52814315361",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2026-12-30T18:56:01.068Z",
+  "externalInputs": [
+    {
+      "repo": "honojs/hono",
+      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "commitsScored": 100
+    },
+    {
+      "repo": "colinhacks/zod",
+      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "commitsScored": 100
+    }
+  ],
+  "metrics": {
+    "externalOssCommitsScored": 200,
+    "highRiskFlaggedCommits": 69,
+    "fixTaggedCommitsObserved": 98,
+    "highRiskFixOverlap": 41,
+    "szzScoringP99Ms": 0.0086,
+    "rogueSabotageCatchRatePct": 100
+  },
+  "observedFailureBoundaries": [
+    "Heuristic prior SZZ weights calibrated on size/hunk features provide fast sub-millisecond risk triage across external OSS histories, but domain-specific optimal precision (e.g., 89.2% OOS on target fleet) requires per-repository GBDT/logistic refitting against historical fix-inducing commits."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
+  "receiptSha256": "c0b9828395cf4f39495015e5addb68b69f24da82bb0050a1d2e7e637d3f1f6d5"
+}

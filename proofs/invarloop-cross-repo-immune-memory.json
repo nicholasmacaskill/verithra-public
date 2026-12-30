@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "invarloop-cross-repo-immune-memory",
+  "provenanceTier": [
+    "EXTERNAL_CI_CORPUS",
+    "HOSTILE_CHAOS_SIMULATION"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "52814315361",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2026-12-30T18:55:47.814Z",
+  "externalInputs": [
+    {
+      "repo": "honojs/hono",
+      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "filesScanned": 150
+    },
+    {
+      "repo": "trpc/trpc",
+      "pinnedCommitSha": "a2e9af9e10191a461119ec4ce7fdfc29c20e0cb8",
+      "filesScanned": 150
+    },
+    {
+      "repo": "colinhacks/zod",
+      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "filesScanned": 150
+    },
+    {
+      "repo": "vercel/swr",
+      "pinnedCommitSha": "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f",
+      "filesScanned": 44
+    },
+    {
+      "repo": "stripe/stripe-node",
+      "pinnedCommitSha": "82fcffbb9d570af555a919c449a485c17cbbf265",
+      "filesScanned": 146
+    },
+    {
+      "repo": "vercel/ai",
+      "pinnedCommitSha": "f86e2d714fbe346f845cd413a4f2bb346ee8bdbc",
+      "filesScanned": 150
+    }
+  ],
+  "metrics": {
+    "externalReposScanned": 6,
+    "totalProductionAstFilesScanned": 790,
+    "totalStructuralFindings": 54,
+    "reposWithFindings": 6,
+    "findingsByRule": {
+      "unprotected_json_parse": 21,
+      "unbounded_fetch_timeout": 8,
+      "ts_suppression_prod": 25,
+      "shell_template_interpolation": 0
+    },
+    "oneWayGlassPurityPassPct": 100,
+    "sampledPrivateIdentifiersScrubbed": 40,
+    "purityLeaksDetected": 0,
+    "elapsedMs": 10962.7,
+    "perRepoSummary": [
+      {
+        "repo": "honojs/hono",
+        "headSha": "62afa2ad9d61",
+        "filesScanned": 150,
+        "findings": 7,
+        "byRule": {
+          "unprotected_json_parse": 2,
+          "unbounded_fetch_timeout": 0,
+          "ts_suppression_prod": 5,
+          "shell_template_interpolation": 0
+        }
+      },
+      {
+        "repo": "trpc/trpc",
+        "headSha": "a2e9af9e1019",
+        "filesScanned": 150,
+        "findings": 10,
+        "byRule": {
+          "unprotected_json_parse": 5,
+          "unbounded_fetch_timeout": 1,
+          "ts_suppression_prod": 4,
+          "shell_template_interpolation": 0
+        }
+      },
+      {
+        "repo": "colinhacks/zod",
+        "headSha": "43ef1883df72",
+        "filesScanned": 150,
+        "findings": 6,
+        "byRule": {
+          "unprotected_json_parse": 4,
+          "unbounded_fetch_timeout": 0,
+          "ts_suppression_prod": 2,
+          "shell_template_interpolation": 0
+        }
+      },
+      {
+        "repo": "vercel/swr",
+        "headSha": "8148ef012fd5",
+        "filesScanned": 44,
+        "findings": 4,
+        "byRule": {
+          "unprotected_json_parse": 0,
+          "unbounded_fetch_timeout": 0,
+          "ts_suppression_prod": 4,
+          "shell_template_interpolation": 0
+        }
+      },
+      {
+        "repo": "stripe/stripe-node",
+        "headSha": "82fcffbb9d57",
+        "filesScanned": 146,
+        "findings": 11,
+        "byRule": {
+          "unprotected_json_parse": 1,
+          "unbounded_fetch_timeout": 0,
+          "ts_suppression_prod": 10,
+          "shell_template_interpolation": 0
+        }
+      },
+      {
+        "repo": "vercel/ai",
+        "headSha": "f86e2d714fbe",
+        "filesScanned": 150,
+        "findings": 16,
+        "byRule": {
+          "unprotected_json_parse": 9,
+          "unbounded_fetch_timeout": 7,
+          "ts_suppression_prod": 0,
+          "shell_template_interpolation": 0
+        }
+      }
+    ]
+  },
+  "observedFailureBoundaries": [
+    "Intra-procedural AST scope: JSON.parse calls guarded by an outer caller try/catch across function boundaries can produce context-dependent false positives unless inter-procedural call-graph propagation is enabled.",
+    "Bare expression subtraction without hazard anchors drops cross-repo precision to 18.2% (2/11) and is explicitly gated out in favor of protective-wrapper synthesis and security-anchored rules.",
+    "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit TypeScript suppression comments on wire-compatibility shims; production triage separates hand-authored vs generated directories."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:oss-ast",
+  "receiptSha256": "ea92463d97b4c9033c9fbfc6527b6b186b6f3f4c3b2a4c5f6198a08bc7802633"
+}

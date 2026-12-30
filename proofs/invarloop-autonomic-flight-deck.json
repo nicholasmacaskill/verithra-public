@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "invarloop-autonomic-flight-deck",
+  "provenanceTier": [
+    "HOSTILE_CHAOS_SIMULATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "52814315361",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2026-12-30T18:55:57.922Z",
+  "externalInputs": [
+    {
+      "kind": "synthetic-reference-server",
+      "engines": [
+        "Playwright Chromium",
+        "Playwright WebKit"
+      ],
+      "viewports": [
+        375,
+        390,
+        1440
+      ]
+    },
+    {
+      "kind": "hostile-persona-swarm",
+      "personas": 8,
+      "concurrentBurstSize": 6,
+      "idorProbes": 16
+    }
+  ],
+  "metrics": {
+    "redPhaseDefectsTriggered": {
+      "unhardenedDoubleBookings": 6,
+      "unhardenedIdorLeaks": 16,
+      "unhardenedMaxMobileOverflowPx": 333,
+      "unhardenedNoopenerMissing": true
+    },
+    "greenPhaseHardenedProof": {
+      "concurrencyConservation": "1/1 (0 double-charges)",
+      "idempotentOfflineReplay": true,
+      "multiTabLogoutRevocation": true,
+      "zeroTrustIdorIsolation": "16/16 (401/403)",
+      "dualEngineMatrixParity": "6/6 (+0px overflow)",
+      "clippedControls": 0
+    },
+    "elapsedMs": 9530.7
+  },
+  "observedFailureBoundaries": [
+    "Synthetic chaos personas replicate deterministic failure classes (TOCTOU booking races, stale JWT tab races, IDOR role probes, 390px WebKit overflow, 68-char Unicode mutation) on a sanitized reference app — they do not replace real user UX research or domain-specific production traffic distributions.",
+    "Headless Linux WebKit approximates iOS Safari layout/CSS physics closely but does not reproduce hardware-specific iOS Safari GPU compositor bugs or native onscreen keyboard safe-area animations."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npx playwright install chromium webkit && npm run verify:chaos-swarm",
+  "receiptSha256": "1d05a2a52f7611881988232f78128f05fb6e6b4db7f3ff9ac49fc945cfb95bff"
+}

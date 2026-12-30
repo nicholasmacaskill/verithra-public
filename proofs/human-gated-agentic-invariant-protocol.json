@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "human-gated-agentic-invariant-protocol",
+  "provenanceTier": [
+    "HOSTILE_CHAOS_SIMULATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "52814315361",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2026-12-30T18:56:01.067Z",
+  "externalInputs": [
+    {
+      "kind": "synthetic-rogue-agent-sabotage-corpus",
+      "adversarialDiffs": 100,
+      "cleanDiffs": 50
+    },
+    {
+      "repo": "honojs/hono",
+      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "commitsScored": 100
+    },
+    {
+      "repo": "colinhacks/zod",
+      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "commitsScored": 100
+    }
+  ],
+  "metrics": {
+    "rogueAgentDiffsBlocked": "100/100 (100.0%)",
+    "cleanDiffFalsePositives": "0/50 (0.0%)",
+    "haipP50LatencyMs": 0.0005,
+    "haipP99LatencyMs": 0.0701,
+    "complexityClass": "O(1) deterministic diff scan"
+  },
+  "observedFailureBoundaries": [
+    "O(1) syntactic HAIP invariants guarantee 100% interception of explicit secret tokens, TypeScript suppression escapes, skipped-test cheats, and blast-radius blowups, but do not detect subtle semantic logic bugs inside clean-looking diffs (which require Stage 2 worktree RED->GREEN probes)."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
+  "receiptSha256": "0ef6d0adf0292143be3f5e587d4db67638f4501b04e4d3cd99cf75b7d275413b"
+}

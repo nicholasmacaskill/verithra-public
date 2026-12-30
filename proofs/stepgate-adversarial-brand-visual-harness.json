@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "stepgate-adversarial-brand-visual-harness",
+  "provenanceTier": [
+    "HOSTILE_CHAOS_SIMULATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "52814315361",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2026-12-30T18:55:57.923Z",
+  "externalInputs": [
+    {
+      "kind": "synthetic-reference-server",
+      "engines": [
+        "Playwright Chromium",
+        "Playwright WebKit"
+      ],
+      "viewports": [
+        375,
+        390,
+        1440
+      ]
+    },
+    {
+      "kind": "hostile-persona-swarm",
+      "personas": 8,
+      "concurrentBurstSize": 6,
+      "idorProbes": 16
+    }
+  ],
+  "metrics": {
+    "redPhaseUnhardenedOverflowPx": 333,
+    "greenPhaseZeroOverflowCells": "6/6",
+    "viewportsVerified": [
+      375,
+      390,
+      1440
+    ],
+    "enginesVerified": [
+      "chromium",
+      "webkit"
+    ],
+    "unicodeRtl68CharMutationPass": true,
+    "clippedControlsAfterHardening": 0,
+    "elapsedMs": 9530.7
+  },
+  "observedFailureBoundaries": [
+    "Perceptual brand scoring and native macOS PDFKit raster inspection require Apple Silicon macOS runners; this Linux GitHub Actions witness verifies deterministic DOM geometry, dual-engine WebKit/Chromium occlusion parity, 68-char Unicode stress, and tabnabbing invariants."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npx playwright install chromium webkit && npm run verify:chaos-swarm",
+  "receiptSha256": "019785a4798be909cb31d3dbd62d71681046f640ebe519aa3cd56046d5c1967a"
+}
