@@ -14,7 +14,7 @@
 
 # Verithra - Verification & Host-Containment Suite by Flocano Labs
 
-> **Verithra by Flocano Labs** — Four-Plane Verification & Host-Containment Suite: AI code/agent harnesses (InvarLoop, HAIP), pre-execution model crucibles (VERITHRA-NC/SC/TC: 248/248 invariants, 46/46 mutants), macOS Layer 00 Sovereign Guard V2 + YubiKey FIDO2 Vault + SARG-01 Darwin QoS, compiled Rust policy engine, Noir fixed-point (1e6) commitments (UltraPlonk roadmap) & unaudited ERC-4626 SmartVault reference contracts  
+> **Verithra by Flocano Labs** — Four-Plane Verification & Host-Containment Suite: AI code/agent harnesses (InvarLoop, HAIP), pre-execution model crucibles (VERITHRA-NC/SC/TC: 248/248 invariants, 46/46 mutants), macOS Layer 00 HostPerimeter (Layer 00 · hostperimeter.com) + YubiKey FIDO2 Vault + SARG-01 Darwin QoS, compiled Rust policy engine, Noir fixed-point (1e6) commitments (UltraPlonk roadmap) & unaudited ERC-4626 SmartVault reference contracts  
 > **Entity:** Verithra &nbsp;|&nbsp; **Creator:** Nicholas Alexander MacAskill ([@nicholasmacaskill](https://instagram.com/nicholasmacaskill)) &nbsp;|&nbsp; **Organization:** [Flocano Labs](https://www.flocanolabs.com) (Sovereign R&D Forge)  
 > **Classification:** `sovereign_system` &nbsp;|&nbsp; **sys_id:** `FL-VRT-01` &nbsp;|&nbsp; **Type:** Cryptographic Protocol / Quantitative Security Software &nbsp;|&nbsp; **License:** MIT
 
@@ -25,7 +25,7 @@
 [![Organization: Flocano Labs](https://img.shields.io/badge/Forge-Flocano_Labs-black.svg)](https://www.flocanolabs.com)
 
 **What is Verithra?**  
-**Verithra by Flocano Labs** is a self-hosted four-plane verification and host-containment suite for AI engineering teams, quant desks, and high-value Mac operators—uniting autonomous code/agent harnesses (`InvarLoop` 33ms commit-risk & 8/8 worktree CEGAR, `HAIP` 35/35 O(1) invariants), bare-metal macOS host & silicon containment (`Sovereign Guard V2` 11 sentries, YubiKey FIDO2 RAM vault, `SARG-01` Darwin Mach QoS), pre-execution model crucibles (`VERITHRA-NC/SC/TC`, 248/248 invariants, 46/46 runtime mutants), compiled Rust policy airlocks, `<15ms` local Noir fixed-point (`1e6`) commitments (UltraPlonk phase-2 roadmap), and unaudited Solidity `0.8.24` ERC-4626 `SmartVault.sol` reference contracts. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
+**Verithra by Flocano Labs** is a self-hosted four-plane verification and host-containment suite for AI engineering teams, quant desks, and high-value Mac operators—uniting autonomous code/agent harnesses (`InvarLoop` 33ms commit-risk & 8/8 worktree CEGAR, `HAIP` 35/35 O(1) invariants), bare-metal macOS host & silicon containment (`HostPerimeter (Layer 00 · hostperimeter.com)` 11 sentries, YubiKey FIDO2 RAM vault, `SARG-01` Darwin Mach QoS), pre-execution model crucibles (`VERITHRA-NC/SC/TC`, 248/248 invariants, 46/46 runtime mutants), compiled Rust policy airlocks, `<15ms` local Noir fixed-point (`1e6`) commitments (UltraPlonk phase-2 roadmap), and unaudited Solidity `0.8.24` ERC-4626 `SmartVault.sol` reference contracts. It stress-tests autonomous trading models in adversarial crucibles before they execute, benchmarks forward resilience in a live front-testing shadow harness, and cryptographically proves closed-trade performance (Sharpe ratio, Sortino, and net PnL) using client-side zero-knowledge proofs to unlock non-custodial Smart Vault liquidity—*with zero exposure of trade logs, sizing, or proprietary execution logic.*
 
 **Official Identity & Verification Links:**
 * **Official Protocol Portal:** [https://www.verithra.com](https://www.verithra.com)
@@ -56,6 +56,31 @@
 
 ---
 
+<!-- FLOCANO-ZENODO-CI-START -->
+## CERN / Zenodo Archival Preprints & Third-Party CI Witness Ledger
+
+* **InvarLoop Six-Plane Monograph:** [*InvarLoop: Six-Plane Closed-Loop Verification, One-Way Glass AST Immune Memory, and Hardware-Contained Execution for Autonomous Coding Agents*](https://www.invarloop.com) — **CERN / Zenodo DOI:** [`10.5281/zenodo.25814758`](https://doi.org/10.5281/zenodo.25814758)
+* **Bounded Agency Monograph:** [*Bounded Agency: Containing Probabilistic Software Across Six Production Systems*](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software) — **CERN / Zenodo DOI:** [`10.5281/zenodo.25813033`](https://doi.org/10.5281/zenodo.25813033)
+* **Author Identity:** Nicholas Alexander MacAskill — ORCID [`0009-0009-2014-7433`](https://orcid.org/0009-0009-2014-7433) · Wikidata [`Q140384042`](https://www.wikidata.org/wiki/Q140384042)
+
+All 5 public verification suites below run on independent GitHub-hosted `ubuntu-latest` runners (Sigstore build provenance + permanent `github-actions[bot]` JSON receipts in [`proofs/`](proofs/)):
+
+| Verification Suite / Dossier | Permanent Bot Receipt | Third-Party Ubuntu CI Empirical Proof (Run #52814315361) |
+| :--- | :--- | :--- |
+| **One-Way Glass Cross-Repo Immune Memory** | [`invarloop-cross-repo-immune-memory.json`](proofs/invarloop-cross-repo-immune-memory.json) | `6` external OSS repos (`hono`, `trpc`, `zod`, `swr`, `stripe-node`, `vercel/ai`; **790 production AST files**) → **54 structural findings**; `100%` purity (`40` private IDs scrubbed, `0` leaks) |
+| **Stage 00 Autonomic Flight Deck** | [`invarloop-autonomic-flight-deck.json`](proofs/invarloop-autonomic-flight-deck.json) | 8-persona Chromium Blink + WebKit hostile chaos (`9.53s`): RED `6` double-bookings, `16` IDOR leaks, `333px` overflow → GREEN `1/1` conservation, `16/16` 401/403, `6/6 (+0px)` |
+| **Forward-SZZ Commit-Risk Gate** | [`invarloop-causal-gap-verification.json`](proofs/invarloop-causal-gap-verification.json) | `200` external OSS commits (`honojs/hono`, `colinhacks/zod`) scored at `0.0086ms` p99; `41/69` high-risk fix overlap; `100%` rogue sabotage catch |
+| **HAIP O(1) Agent Invariants** | [`human-gated-agentic-invariant-protocol.json`](proofs/human-gated-agentic-invariant-protocol.json) | `100/100 (100.0%)` synthetic rogue diffs blocked, `0/50 (0.0%)` clean FPs, `0.0005ms` p50 / `0.0701ms` p99 O(1) scan |
+| **StepGate Visual & Mobile Parity** | [`stepgate-adversarial-brand-visual-harness.json`](proofs/stepgate-adversarial-brand-visual-harness.json) | RED `333px` overflow → GREEN `6/6` zero-overflow cells (Blink + WebKit across `375/390/1440px`, 68-char RTL/Unicode, `0` clipped controls) |
+
+```bash
+# One-Line Independent Reproduction (Zero Credentials Required)
+git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npx playwright install chromium webkit && npm run verify:oss-ast && npm run verify:haip-szz && npm run verify:chaos-swarm
+```
+<!-- FLOCANO-ZENODO-CI-END -->
+
+---
+
 ## 📐 Flagship Synthesis Essays
 
 <p align="center">
@@ -64,7 +89,7 @@
   </a>
 </p>
 
-* **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side Noir UltraPlonk zero-knowledge performance attestation and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
+* **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side deterministic Rust SHA-256 Fiat-Shamir commitments paired with client-side Noir fixed-point (1e6) circuits (UltraPlonk roadmap) and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
 * **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/modeling-breakdown-computational-phenomenology):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
 ---
 
@@ -119,7 +144,7 @@ The following ground-truth metrics are verified across production execution and 
 
 ## 🛠️ Unified Technology Stack
 
-`Noir DSL (Aztec)` • `UltraPlonk Prover` • `Rust 2024` • `Solidity 0.8.24` • `ERC-4626 Tokenized Vaults` • `SmartVault.sol` • `AttestationVerifier.sol` • `InvarLoop v0.4 (33ms Forward-SZZ / Stage 00 Multi-Tab 390px Mutation & Video Self-Review / Plotkin AST One-Way Glass)` • `HAIP (35/35 O(1) Invariants)` • `Sovereign Guard V2 (11 Sentries)` • `YubiKey FIDO2 AES-256-GCM RAM Vault` • `SARG-01 Darwin Mach QoS (-97.6% Swap)` • `VERITHRA-NC/SC/TC (248/248, 46/46 Mutants)` • `Tri-Axial Invariant Crucible` • `Directional Polarity Firewalls` • `Acute Pain Monotonicity Gating` • `Wyckoff CVD Absorption Engine` • `Law of the River HTF Alignment` • `Verithra-VX Epistemic Model` • `Apple Silicon Metal Shaders` • `Rank 8 LoRA Adaptation` • `0.059 Validation Loss Convergence` • `638 MB Unified RAM Footprint` • `Sub-245ms Metal Latency` • `Counterfactual Shadow Architecture` • `Front-Testing Proving Ground` • `Zero-Lookahead Backtesting Engine` • `zkTLS (TLSNotary) Attestation` • `Fiat-Shamir Non-Interactive Proofs` • `Poseidon Hash Commitments` • `SHA-256 State Hashing` • `Prime Finite Field Arithmetic (F_p)` • `Multi-Venue Broker Connector` • `Polymarket CLOB Ingestion` • `SX Bet Rollup Middleware` • `SQLite WAL Persistence` • `Standalone Rust Verifier CLI (<15ms)` • `Zero Cloud Infrastructure Cost` • `Flocano Labs Sovereign Forge`
+`Noir DSL (Aztec)` • `UltraPlonk Prover` • `Rust 2024` • `Solidity 0.8.24` • `ERC-4626 Tokenized Vaults` • `SmartVault.sol` • `AttestationVerifier.sol` • `InvarLoop v0.4 (33ms Forward-SZZ / Stage 00 Multi-Tab 390px Mutation & Video Self-Review / Plotkin AST One-Way Glass)` • `HAIP (35/35 O(1) Invariants)` • `HostPerimeter (Layer 00 · hostperimeter.com) (11 Sentries)` • `YubiKey FIDO2 AES-256-GCM RAM Vault` • `SARG-01 Darwin Mach QoS (-97.6% Swap)` • `VERITHRA-NC/SC/TC (248/248, 46/46 Mutants)` • `Tri-Axial Invariant Crucible` • `Directional Polarity Firewalls` • `Acute Pain Monotonicity Gating` • `Wyckoff CVD Absorption Engine` • `Law of the River HTF Alignment` • `Verithra-VX Epistemic Model` • `Apple Silicon Metal Shaders` • `Rank 8 LoRA Adaptation` • `0.059 Validation Loss Convergence` • `638 MB Unified RAM Footprint` • `Sub-245ms Metal Latency` • `Counterfactual Shadow Architecture` • `Front-Testing Proving Ground` • `Zero-Lookahead Backtesting Engine` • `zkTLS (TLSNotary) Attestation` • `Fiat-Shamir Non-Interactive Proofs` • `Poseidon Hash Commitments` • `SHA-256 State Hashing` • `Prime Finite Field Arithmetic (F_p)` • `Multi-Venue Broker Connector` • `Polymarket CLOB Ingestion` • `SX Bet Rollup Middleware` • `SQLite WAL Persistence` • `Standalone Rust Verifier CLI (<15ms)` • `Zero Cloud Infrastructure Cost` • `Flocano Labs Sovereign Forge`
 
 ---
 

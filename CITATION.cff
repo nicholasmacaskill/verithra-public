@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Verithra, InvarLoop, StepGate, or our One-Way Glass AST Immune Memory verification suite, please cite our CERN/Zenodo archival preprints."
+type: software
+title: "Verithra & InvarLoop — Public Rust Commitment Verifier and Third-Party CI Verification Suite"
+authors:
+  - family-names: "MacAskill"
+    given-names: "Nicholas Alexander"
+    orcid: "https://orcid.org/0009-0009-2014-7433"
+    affiliation: "Flocano Labs LLC"
+repository-code: "https://github.com/nicholasmacaskill/verithra-public"
+url: "https://www.verithra.com"
+license: MIT
+preferred-citation:
+  type: article
+  title: "InvarLoop: Six-Plane Closed-Loop Verification, One-Way Glass AST Immune Memory, and Hardware-Contained Execution for Autonomous Coding Agents"
+  authors:
+    - family-names: "MacAskill"
+      given-names: "Nicholas Alexander"
+      orcid: "https://orcid.org/0009-0009-2014-7433"
+  year: 2026
+  doi: "10.5281/zenodo.25814758"
+  url: "https://doi.org/10.5281/zenodo.25814758"
