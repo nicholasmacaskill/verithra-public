@@ -1,0 +1,62 @@
+name: Verify Engineering Dossiers (Third-Party CI Witness)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "verification/**"
+      - ".github/workflows/verify-dossiers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-and-attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install verification dependencies
+        working-directory: verification
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium & WebKit
+        working-directory: verification
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Run Suite 1A — External OSS AST Immune & Purity Proof
+        working-directory: verification
+        run: npm run verify:oss-ast
+
+      - name: Run Suite 1B — 8-Persona Adversarial Hostile-User Chaos Swarm
+        working-directory: verification
+        run: npm run verify:chaos-swarm
+
+      - name: Run Suite 1C — 100-Diff Rogue Agent HAIP & External SZZ Calibration
+        working-directory: verification
+        run: npm run verify:haip-szz
+
+      - name: Generate Sigstore Build Provenance Attestation for Receipts
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/*.json"
+
+      - name: Commit Permanent Proof Receipts via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party CI witness receipts [skip ci]"
+            git push
+          fi

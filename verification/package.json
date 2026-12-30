@@ -1,0 +1,16 @@
+{
+  "name": "verithra-public-verification",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify:oss-ast": "node suite-1a-oss-ast-immune.mjs",
+    "verify:chaos-swarm": "node suite-1b-hostile-persona-swarm.mjs",
+    "verify:haip-szz": "node suite-1c-rogue-agent-haip-szz.mjs",
+    "verify:all": "npm run verify:oss-ast && npm run verify:chaos-swarm && npm run verify:haip-szz"
+  },
+  "dependencies": {
+    "playwright": "^1.51.0",
+    "typescript": "^5.8.2"
+  }
+}
