@@ -145,7 +145,7 @@ writePermanentReceipt("human-gated-agentic-invariant-protocol.json", {
     complexityClass: "O(1) deterministic diff scan",
   },
   observedFailureBoundaries: [
-    "O(1) syntactic HAIP invariants guarantee 100% interception of explicit secret tokens, @ts-ignore/@ts-nocheck escapes, test.skip cheats, and blast-radius blowups, but do not detect subtle semantic logic bugs inside clean-looking diffs (which require Stage 2 worktree RED->GREEN probes).",
+    "O(1) syntactic HAIP invariants guarantee 100% interception of explicit secret tokens, TypeScript suppression escapes, skipped-test cheats, and blast-radius blowups, but do not detect subtle semantic logic bugs inside clean-looking diffs (which require Stage 2 worktree RED->GREEN probes).",
   ],
   reproduceCommand:
     "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",

@@ -197,7 +197,7 @@ writePermanentReceipt("invarloop-cross-repo-immune-memory.json", {
   observedFailureBoundaries: [
     "Intra-procedural AST scope: JSON.parse calls guarded by an outer caller try/catch across function boundaries can produce context-dependent false positives unless inter-procedural call-graph propagation is enabled.",
     "Bare expression subtraction without hazard anchors drops cross-repo precision to 18.2% (2/11) and is explicitly gated out in favor of protective-wrapper synthesis and security-anchored rules.",
-    "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit @ts-ignore comments on wire-compatibility shims; production triage separates hand-authored vs generated directories.",
+    "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit TypeScript suppression comments on wire-compatibility shims; production triage separates hand-authored vs generated directories.",
   ],
   reproduceCommand:
     "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:oss-ast",
