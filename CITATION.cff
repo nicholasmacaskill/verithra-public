@@ -20,3 +20,22 @@ preferred-citation:
   year: 2026
   doi: "10.5281/zenodo.25814758"
   url: "https://doi.org/10.5281/zenodo.25814758"
+references:
+  - type: article
+    title: "Bounded Agency: Containing Probabilistic Software Across Six Production Systems"
+    authors:
+      - family-names: "MacAskill"
+        given-names: "Nicholas Alexander"
+        orcid: "https://orcid.org/0009-0009-2014-7433"
+    year: 2026
+    doi: "10.5281/zenodo.25813033"
+    url: "https://doi.org/10.5281/zenodo.25813033"
+  - type: article
+    title: "Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure"
+    authors:
+      - family-names: "MacAskill"
+        given-names: "Nicholas Alexander"
+        orcid: "https://orcid.org/0009-0009-2014-7433"
+    year: 2026
+    doi: "10.5281/zenodo.25819239"
+    url: "https://doi.org/10.5281/zenodo.25819239"

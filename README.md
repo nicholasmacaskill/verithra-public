@@ -61,6 +61,7 @@
 
 * **InvarLoop Six-Plane Monograph:** [*InvarLoop: Six-Plane Closed-Loop Verification, One-Way Glass AST Immune Memory, and Hardware-Contained Execution for Autonomous Coding Agents*](https://www.invarloop.com) — **CERN / Zenodo DOI:** [`10.5281/zenodo.25814758`](https://doi.org/10.5281/zenodo.25814758)
 * **Bounded Agency Monograph:** [*Bounded Agency: Containing Probabilistic Software Across Six Production Systems*](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software) — **CERN / Zenodo DOI:** [`10.5281/zenodo.25813033`](https://doi.org/10.5281/zenodo.25813033)
+* **Modeling Breakdown Monograph:** [*Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure*](https://www.flocanolabs.com/modeling-breakdown-computational-phenomenology) — **CERN / Zenodo DOI:** [`10.5281/zenodo.25819239`](https://doi.org/10.5281/zenodo.25819239)
 * **Author Identity:** Nicholas Alexander MacAskill — ORCID [`0009-0009-2014-7433`](https://orcid.org/0009-0009-2014-7433) · Wikidata [`Q140384042`](https://www.wikidata.org/wiki/Q140384042)
 
 All 5 public verification suites below run on independent GitHub-hosted `ubuntu-latest` runners (Sigstore build provenance + permanent `github-actions[bot]` JSON receipts in [`proofs/`](proofs/)):
@@ -90,7 +91,7 @@ git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithr
 </p>
 
 * **Primary Systems Thesis — [Bounded Agency: Containing Probabilistic Software Across Six Production Systems](https://www.flocanolabs.com/bounded-agency-containing-probabilistic-software):** Features Verithra in **Plane IV (State, Multi-Tenant & Cryptographic Containment)** — demonstrating client-side deterministic Rust SHA-256 Fiat-Shamir commitments paired with client-side Noir fixed-point (1e6) circuits (UltraPlonk roadmap) and non-custodial Smart Vault settlement without exposing individual entries, exits, or sizing.
-* **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/modeling-breakdown-computational-phenomenology):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
+* **Companion Signal Thesis — [Modeling Breakdown: Why Equilibrium Models Decay and Embodied Signals Endure](https://www.flocanolabs.com/modeling-breakdown-computational-phenomenology) ([CERN DOI `10.5281/zenodo.25819239`](https://doi.org/10.5281/zenodo.25819239)):** Details the embodied financial and sports microstructure signal engines validated upstream by Verithra's invariant crucibles and counterfactual shadow labs.
 ---
 
 ## 💬 Conversational Entity Q&A (Knowledge Extraction)
