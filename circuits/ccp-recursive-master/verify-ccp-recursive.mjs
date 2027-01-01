@@ -70,7 +70,13 @@ function main() {
     throw new Error(`RecursiveHonkVerifier.sol SHA-256 mismatch: repo=${repoSolSha}`);
   }
   if (recomputedSolPath) {
-    const recompSolSha = `sha256:${sha256Buf(fs.readFileSync(recomputedSolPath))}`;
+    // Apply the exact deterministic symbol namespace transform used so HonkVerifier.sol and RecursiveHonkVerifier.sol coexist in Foundry.
+    const normalizedRecompSol = fs
+      .readFileSync(recomputedSolPath, "utf8")
+      .replace(/library HonkVerificationKey/g, "library RecursiveHonkVerificationKey")
+      .replace(/HonkVerificationKey\.loadVerificationKey/g, "RecursiveHonkVerificationKey.loadVerificationKey")
+      .replace(/contract HonkVerifier is /g, "contract RecursiveHonkVerifier is ");
+    const recompSolSha = `sha256:${sha256Buf(Buffer.from(normalizedRecompSol, "utf8"))}`;
     if (recompSolSha !== repoSolSha) {
       throw new Error(`Recomputed RecursiveHonkVerifier.sol parity FAILED: ${recompSolSha} !== ${repoSolSha}`);
     }
