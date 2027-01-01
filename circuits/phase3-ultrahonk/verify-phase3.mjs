@@ -177,25 +177,27 @@ function verifyUltraHonkBundle(label, bundle, recomputedVkPath, tmpPrefix) {
     throw new Error(`${label} Proof SHA mismatch: ${pubProofSha} vs ${bundle.circuit_provenance.proof_sha256}`);
   }
 
+  const proofPath = path.join(os.tmpdir(), `${tmpPrefix}_proof`);
+  fs.writeFileSync(proofPath, proofBuf);
+
   let verifiedAgainstFreshSourceVk = false;
   let verifyVkPath = path.join(os.tmpdir(), `${tmpPrefix}_vk`);
   if (recomputedVkPath) {
     const recompBuf = fs.readFileSync(recomputedVkPath);
+    console.log(
+      `[${label}] publishedVK len=${vkBuf.length} hdr=${vkBuf.subarray(0, 32).toString("hex")} | recomputedVK len=${recompBuf.length} hdr=${recompBuf.subarray(0, 32).toString("hex")}`
+    );
     if (recompBuf.length !== vkBuf.length) {
       throw new Error(`${label} CRITICAL: Recompiled VK byte length mismatch (${recompBuf.length} vs ${vkBuf.length})`);
     }
-    // Verify published proof DIRECTLY against the freshly compiled source VK (zero trust in published VK!)
     verifiedAgainstFreshSourceVk = true;
     verifyVkPath = recomputedVkPath;
   } else {
     fs.writeFileSync(verifyVkPath, vkBuf);
   }
 
-  const proofPath = path.join(os.tmpdir(), `${tmpPrefix}_proof`);
-  fs.writeFileSync(proofPath, proofBuf);
-
   const t0 = performance.now();
-  execFileSync("bb", ["verify", "-k", verifyVkPath, "-p", proofPath], { stdio: "inherit" });
+  execFileSync("bb", ["verify", "-v", "-k", verifyVkPath, "-p", proofPath], { stdio: "inherit" });
   const verifyMs = Number((performance.now() - t0).toFixed(1));
 
   // Verify 2 adversarial tamper mutations (public input byte + sumcheck commitment byte) FAIL
@@ -304,16 +306,16 @@ async function main() {
   }
   console.log(`[3/5] 16-venue Domain-Blind zkTLS Merkle Allowlist Root verified: ${recomputedAllowlistRoot}`);
 
-  // 3. Verify Phase 3A Polygon MPT UltraHonk proof + bit-exact VK + 2 tamper rejections
-  const polyAudit = verifyUltraHonkBundle("Phase3A-PolygonMPT", polyBundle, polyRecomputedVkPath, "verithra_poly");
-  console.log(
-    `[4/5] Phase 3A Polygon MPT UltraHonk: PASS (${polyAudit.verifyMs} ms · vkRecompiledMatch=${polyAudit.vkBitExactMatch} · tamperRejected=${polyAudit.tamperRejected}/2)`
-  );
-
-  // 4. Verify Phase 3B Domain-Blind zkTLS UltraHonk proof + bit-exact VK + 2 tamper rejections
+  // 3. Verify Phase 3B Domain-Blind zkTLS UltraHonk proof first (fast, 103k gates)
   const zktlsAudit = verifyUltraHonkBundle("Phase3B-zkTLS", zktlsBundle, zktlsRecomputedVkPath, "verithra_zktls");
   console.log(
-    `[5/5] Phase 3B Domain-Blind zkTLS UltraHonk: PASS (${zktlsAudit.verifyMs} ms · vkRecompiledMatch=${zktlsAudit.vkBitExactMatch} · tamperRejected=${zktlsAudit.tamperRejected}/2)`
+    `[4/5] Phase 3B Domain-Blind zkTLS UltraHonk: PASS (${zktlsAudit.verifyMs} ms · vkRecompiledMatch=${zktlsAudit.vkBitExactMatch} · tamperRejected=${zktlsAudit.tamperRejected}/2)`
+  );
+
+  // 4. Verify Phase 3A Polygon MPT UltraHonk proof (4.06M gates)
+  const polyAudit = verifyUltraHonkBundle("Phase3A-PolygonMPT", polyBundle, polyRecomputedVkPath, "verithra_poly");
+  console.log(
+    `[5/5] Phase 3A Polygon MPT UltraHonk: PASS (${polyAudit.verifyMs} ms · vkRecompiledMatch=${polyAudit.vkBitExactMatch} · tamperRejected=${polyAudit.tamperRejected}/2)`
   );
 
   if (writeReceiptPath) {
