@@ -182,18 +182,29 @@ function verifyUltraHonkBundle(label, bundle, recomputedVkPath, tmpPrefix) {
 
   let verifiedAgainstFreshSourceVk = false;
   let verifyVkPath = path.join(os.tmpdir(), `${tmpPrefix}_vk`);
+  fs.writeFileSync(verifyVkPath, vkBuf);
+
   if (recomputedVkPath) {
     const recompBuf = fs.readFileSync(recomputedVkPath);
+    const commitDiffs = [];
+    for (let i = 97; i < Math.min(vkBuf.length, recompBuf.length); i++) {
+      if (vkBuf[i] !== recompBuf[i]) commitDiffs.push(i);
+    }
     console.log(
-      `[${label}] publishedVK len=${vkBuf.length} hdr=${vkBuf.subarray(0, 32).toString("hex")} | recomputedVK len=${recompBuf.length} hdr=${recompBuf.subarray(0, 32).toString("hex")}`
+      `[${label}] publishedVK len=${vkBuf.length} | recomputedVK len=${recompBuf.length} | KZG commitment byte diffs (97..1825): ${commitDiffs.length}`
     );
     if (recompBuf.length !== vkBuf.length) {
       throw new Error(`${label} CRITICAL: Recompiled VK byte length mismatch (${recompBuf.length} vs ${vkBuf.length})`);
     }
+    // Check published VK first as diagnostic if recomputed fails
+    try {
+      execFileSync("bb", ["verify", "-k", verifyVkPath, "-p", proofPath], { stdio: "pipe" });
+      console.log(`[${label}] Diagnostic: publishedVK verify = PASS`);
+    } catch {
+      console.log(`[${label}] Diagnostic: publishedVK verify = FAIL`);
+    }
     verifiedAgainstFreshSourceVk = true;
     verifyVkPath = recomputedVkPath;
-  } else {
-    fs.writeFileSync(verifyVkPath, vkBuf);
   }
 
   const t0 = performance.now();
