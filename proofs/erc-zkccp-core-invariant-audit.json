@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "erc-zkccp-core-invariant-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53205160273",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53205160273",
+  "commitSha": "f613bac37769d9b0f9ba2d22823e83171c994bca",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T21:52:52.241Z",
+  "externalInputs": [
+    {
+      "kind": "domain-agnostic-erc-zkccp-core",
+      "causalLeaseGuardSha256": "sha256:bd3be75b3d8e3d39fd249e47483e4859cad1b28a82deffe22697e8f8a3096cae",
+      "interfaceSha256": "sha256:57cb22563b5790fc6c02ab0e7bf5039ab342380cda4d6a8fc890564194be4104"
+    }
+  ],
+  "metrics": {
+    "solcVersion": "0.8.27 (optimizer=200, via_ir=false)",
+    "unitTestsPassed": 3,
+    "statefulInvariantsPassed": 4,
+    "invariantNames": [
+      "invariant_ZeroUnauthorizedRiskOpening",
+      "invariant_UnconditionalReduceOnlyLiveness",
+      "invariant_DelegateCallAlwaysReverts",
+      "invariant_StrictMonotonicSeqAndBeacon"
+    ],
+    "totalInvariantRuns": 1000,
+    "totalAdversarialFuzzCalls": 128000,
+    "totalInvariantAssertions": 512000,
+    "invariantViolations": 0,
+    "zeroDomainTelemetryCoupling": true
+  },
+  "observedFailureBoundaries": [
+    "Formally fuzzes 4 safety/liveness invariants (zero unauthorized risk opening, unconditional REDUCE_ONLY exit liveness, unconditional DelegateCall rejection, strict monotonic seq/beacon progression) across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
+    "Foundry stateful fuzzing uses a deterministic keccak256 oracle for high-throughput adversarial state-space exploration; cryptographic SNARK soundness of concrete Solidity verifiers (Groth16, Universal PLONK, Direct UltraHonk, Recursive UltraHonk) is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv --gas-report",
+  "receiptSha256": "95cc64e8e10a3ac5620795025a11314d315108fc3eb1240b0d6193abbf1846f6"
+}
