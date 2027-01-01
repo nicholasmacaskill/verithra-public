@@ -1,0 +1,6 @@
+[package]
+name = "verithra_baseball_ivc"
+type = "bin"
+authors = ["Flocano Labs // Verithra"]
+
+[dependencies]

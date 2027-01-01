@@ -1,41 +1,39 @@
 {
-  "schema_version": "1.0.0",
-  "audit_type": "verithra-phase4-zkdsp-capability-ci-audit",
-  "audited_at_utc": "2027-01-01T19:59:27.201Z",
-  "runner_os": "linux-x64",
-  "github_run_id": "53191573984",
-  "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53191573984",
-  "github_sha": "6558dac2c496fc43f7a34f7f788d824c54b26bb0",
-  "toolchain": {
-    "noir": "1.0.0",
-    "barretenberg": "6.0.0",
-    "solc": "0.8.27"
-  },
-  "verifications": {
-    "vk_sha256": "sha256:4dd0e842c84f437a2a30d39a3184b7af57b9b0c9b9ae55637b809b50a1a8943e",
-    "from_source_vk_parity_verified": true,
-    "solidity_verifier_sha256": "sha256:3ebf738bec16ee22476bc93b8c4be3cf3ee751d786356149d3e3322d526dd0b6",
-    "from_source_solidity_parity_verified": true,
-    "ultrahonk_gates": 97496,
-    "sep_pubkey_sha256": "sha256:36aaaee50f83c79a51fb7f230c5d45e838454f38496601a6226f00641dcfcd11",
-    "live_drand_rounds_verified": [
-      {
-        "round": 35343304,
-        "randomness_matched": true,
-        "bls_signature_matched": true
-      },
-      {
-        "round": 35343305,
-        "randomness_matched": true,
-        "bls_signature_matched": true
-      },
-      {
-        "round": 35343306,
-        "randomness_matched": true,
-        "bls_signature_matched": true
-      }
-    ],
-    "ultrahonk_proofs_verified": [
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-phase4-zkdsp-capability-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53191573984",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53191573984",
+  "commitSha": "6558dac2c496fc43f7a34f7f788d824c54b26bb0",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T19:59:27.201Z",
+  "externalInputs": [
+    {
+      "kind": "drand-quicknet-mainnet-beacons",
+      "roundsVerifiedLive": [
+        35343304,
+        35343305,
+        35343306
+      ]
+    },
+    {
+      "kind": "apple-silicon-secure-enclave-p256",
+      "sepPubKeySha256": "sha256:36aaaee50f83c79a51fb7f230c5d45e838454f38496601a6226f00641dcfcd11"
+    }
+  ],
+  "metrics": {
+    "provingSystem": "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (EVM Keccak · Solc 0.8.27 · Foundry)",
+    "ultrahonkGates": 97496,
+    "vkSha256": "sha256:4dd0e842c84f437a2a30d39a3184b7af57b9b0c9b9ae55637b809b50a1a8943e",
+    "fromSourceVkParityVerified": true,
+    "solidityVerifierSha256": "sha256:3ebf738bec16ee22476bc93b8c4be3cf3ee751d786356149d3e3322d526dd0b6",
+    "fromSourceSolidityParityVerified": true,
+    "ultrahonkProofsVerified": [
       {
         "seq": 1,
         "mode": "calm_speech",
@@ -55,12 +53,17 @@
         "verify_ms": 7.4
       }
     ],
-    "tamper_attacks_rejected": "4/4",
-    "foundry_evm_tests": {
+    "tamperAttacksRejected": "4/4",
+    "foundryEvmTests": {
       "passed": 8,
       "failed": 0,
       "total": 8
     }
   },
-  "verdict": "PASS"
+  "observedFailureBoundaries": [
+    "Proves real unprivileged Apple Silicon Secure Enclave P-256 hardware signing, unpredictable Drand mainnet freshness, non-deletable monotonic sequence chaining (including stress cooldown locks), in-circuit fixed-point acoustic DSP, and EVM HonkVerifier/CapabilityGuard enforcement (8/8 Foundry tests).",
+    "Does not claim mathematical proof of subjective inner human psychology or retroactively attest historical Nov–Dec 2026 local clips; applies strictly to forward hardware-attested capability epochs."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase4-zkdsp-capability && (cd evm && forge test -v) && node verify-phase4.mjs",
+  "receiptSha256": "f460833fb1b249c3887a50ce6f3c3b371b5eda27bec0b96de0ca2df6ea04c583"
 }

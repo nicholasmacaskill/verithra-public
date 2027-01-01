@@ -1,0 +1,81 @@
+name: Verify Verithra Phase 5 Exhaustive 1,138-Tx Polygon IVC + Live Drand MPT Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "circuits/phase5-polygon-exhaustive/**"
+      - ".github/workflows/verify-phase5-polygon-exhaustive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-phase5-polygon-exhaustive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Official GA Noir (nargo 1.0.0) & Barretenberg (bb 6.0.0)
+        run: |
+          curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          export PATH="$HOME/.nargo/bin:$PATH"
+          noirup -v 1.0.0
+          curl -L https://raw.githubusercontent.com/AztecProtocol/aztec-packages/refs/heads/next/barretenberg/bbup/install | bash
+          export PATH="$HOME/.bb:$PATH"
+          bbup -v 6.0.0
+          echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.bb" >> "$GITHUB_PATH"
+          nargo --version
+          bb --version
+
+      - name: Recompile Phase 5A (9-Chunk Exhaustive IVC) & Derive VK From Clean Source
+        working-directory: circuits/phase5-polygon-exhaustive/baseball-ivc
+        run: |
+          nargo compile
+          mkdir -p /tmp/recomp_ivc_vk
+          bb write_vk -t evm -b target/verithra_baseball_ivc.json -o /tmp/recomp_ivc_vk
+
+      - name: Recompile Phase 5B (Drand-Seeded Polygon MPT) & Derive VK From Clean Source
+        working-directory: circuits/phase5-polygon-exhaustive/drand-mpt
+        run: |
+          nargo compile
+          mkdir -p /tmp/recomp_mpt_vk
+          bb write_vk -t evm -b target/verithra_drand_mpt_audit.json -o /tmp/recomp_mpt_vk
+
+      - name: Install Phase 5 Verifier Dependencies
+        working-directory: circuits/phase5-polygon-exhaustive
+        run: npm install --no-audit --no-fund
+
+      - name: Verify 9 IVC Chunks (1,138 Txs), Live Drand Selection, 256 Live Polygon Blocks & K=8 MPT Proofs
+        working-directory: circuits/phase5-polygon-exhaustive
+        run: |
+          node verify-phase5.mjs \
+            --ivc-recomputed-vk /tmp/recomp_ivc_vk/vk \
+            --mpt-recomputed-vk /tmp/recomp_mpt_vk/vk \
+            --write-receipt ../../proofs/verithra-phase5-polygon-exhaustive-audit.json
+
+      - name: Generate Sigstore Build Provenance Attestation for Phase 5 Receipt
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/verithra-phase5-polygon-exhaustive-audit.json"
+
+      - name: Commit Permanent Phase 5 Exhaustive IVC Audit Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/verithra-phase5-polygon-exhaustive-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party Phase 5 Exhaustive Polygon IVC + Drand MPT CI receipt [skip ci]"
+            git push
+          fi

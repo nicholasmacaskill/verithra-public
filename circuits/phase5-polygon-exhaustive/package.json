@@ -1,0 +1,9 @@
+{
+  "name": "verithra-phase5-polygon-exhaustive-verifier",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "ethers": "^6.13.5"
+  }
+}

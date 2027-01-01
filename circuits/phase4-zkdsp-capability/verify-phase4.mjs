@@ -205,35 +205,50 @@ async function main() {
   }
 
   if (writeReceiptPath) {
-    const receipt = {
-      schema_version: "1.0.0",
-      audit_type: "verithra-phase4-zkdsp-capability-ci-audit",
-      audited_at_utc: new Date().toISOString(),
-      runner_os: `${process.platform}-${process.arch}`,
-      github_run_id: process.env.GITHUB_RUN_ID || "local",
-      github_run_url: process.env.GITHUB_RUN_ID
+    const body = {
+      schemaVersion: "1.0.0",
+      dossierId: "verithra-phase4-zkdsp-capability-audit",
+      provenanceTier: ["CRYPTOGRAPHIC_PRE_REGISTRATION", "EXTERNAL_CI_CORPUS"],
+      githubRepository: process.env.GITHUB_REPOSITORY || "nicholasmacaskill/verithra-public",
+      githubRunId: process.env.GITHUB_RUN_ID || "local",
+      githubRunUrl: process.env.GITHUB_RUN_ID
         ? `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
         : "local",
-      github_sha: process.env.GITHUB_SHA || "local",
-      toolchain: {
-        noir: "1.0.0",
-        barretenberg: "6.0.0",
-        solc: "0.8.27",
+      commitSha: process.env.GITHUB_SHA || "local",
+      runnerOs: `${process.platform}-${process.arch}`,
+      nodeVersion: process.version,
+      timestampUtc: new Date().toISOString(),
+      externalInputs: [
+        {
+          kind: "drand-quicknet-mainnet-beacons",
+          chainHash: bundle.hardware_attestation.drand_chain_hash,
+          roundsVerifiedLive: drandChecks.map((d) => d.round),
+        },
+        {
+          kind: "apple-silicon-secure-enclave-p256",
+          sepPubKeySha256: bundle.hardware_attestation.sep_pubkey_sha256,
+        },
+      ],
+      metrics: {
+        provingSystem: "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (EVM Keccak · Solc 0.8.27 · Foundry)",
+        ultrahonkGates: bundle.circuit_provenance.ultrahonk_gates,
+        vkSha256: bundleVkSha,
+        fromSourceVkParityVerified: vkParityVerified,
+        solidityVerifierSha256: repoSolSha,
+        fromSourceSolidityParityVerified: solParityVerified,
+        ultrahonkProofsVerified: verifyTimings,
+        tamperAttacksRejected: `${attacks.length}/${attacks.length}`,
+        foundryEvmTests: evmTestsSummary,
       },
-      verifications: {
-        vk_sha256: bundleVkSha,
-        from_source_vk_parity_verified: vkParityVerified,
-        solidity_verifier_sha256: repoSolSha,
-        from_source_solidity_parity_verified: solParityVerified,
-        ultrahonk_gates: bundle.circuit_provenance.ultrahonk_gates,
-        sep_pubkey_sha256: bundle.hardware_attestation.sep_pubkey_sha256,
-        live_drand_rounds_verified: drandChecks,
-        ultrahonk_proofs_verified: verifyTimings,
-        tamper_attacks_rejected: `${attacks.length}/${attacks.length}`,
-        foundry_evm_tests: evmTestsSummary,
-      },
-      verdict: "PASS",
+      observedFailureBoundaries: [
+        "Proves real unprivileged Apple Silicon Secure Enclave P-256 hardware signing, unpredictable Drand mainnet freshness, non-deletable monotonic sequence chaining (including stress cooldown locks), in-circuit fixed-point acoustic DSP, and EVM HonkVerifier/CapabilityGuard enforcement (8/8 Foundry tests).",
+        "Does not claim mathematical proof of subjective inner human psychology or retroactively attest historical Nov–Dec 2026 local clips; applies strictly to forward hardware-attested capability epochs.",
+      ],
+      reproduceCommand:
+        "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase4-zkdsp-capability && (cd evm && forge test -v) && node verify-phase4.mjs",
     };
+    const receiptSha256 = sha256Buf(Buffer.from(JSON.stringify(body)));
+    const receipt = { ...body, receiptSha256 };
     fs.mkdirSync(path.dirname(writeReceiptPath), { recursive: true });
     fs.writeFileSync(writeReceiptPath, JSON.stringify(receipt, null, 2) + "\n");
     console.log(`[PASS] Wrote permanent Phase 4 CI audit receipt -> ${writeReceiptPath}`);
