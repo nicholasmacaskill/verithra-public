@@ -167,6 +167,7 @@ function computeSha256MerkleRoot(leaves) {
 function verifyUltraHonkBundle(label, bundle, recomputedVkPath, tmpPrefix) {
   const vkBuf = Buffer.from(bundle.vk_base64, "base64");
   const proofBuf = Buffer.from(bundle.proof_base64, "base64");
+  const pubInputsBuf = Buffer.from(bundle.public_inputs_base64, "base64");
 
   const pubVkSha = `sha256:${sha256Hex(vkBuf)}`;
   if (pubVkSha !== bundle.circuit_provenance.vk_sha256) {
@@ -178,61 +179,76 @@ function verifyUltraHonkBundle(label, bundle, recomputedVkPath, tmpPrefix) {
   }
 
   const proofPath = path.join(os.tmpdir(), `${tmpPrefix}_proof`);
+  const pubInputsPath = path.join(os.tmpdir(), `${tmpPrefix}_public_inputs`);
   fs.writeFileSync(proofPath, proofBuf);
+  fs.writeFileSync(pubInputsPath, pubInputsBuf);
 
-  let verifiedAgainstFreshSourceVk = false;
+  let vkBitExactMatch = false;
   let verifyVkPath = path.join(os.tmpdir(), `${tmpPrefix}_vk`);
-  fs.writeFileSync(verifyVkPath, vkBuf);
-
   if (recomputedVkPath) {
     const recompBuf = fs.readFileSync(recomputedVkPath);
-    const commitDiffs = [];
-    for (let i = 97; i < Math.min(vkBuf.length, recompBuf.length); i++) {
-      if (vkBuf[i] !== recompBuf[i]) commitDiffs.push(i);
+    const recompSha = `sha256:${sha256Hex(recompBuf)}`;
+    if (recompSha !== pubVkSha) {
+      throw new Error(
+        `${label} CRITICAL: Recompiled VK != Published VK (${recompSha} vs ${pubVkSha})`
+      );
     }
-    console.log(
-      `[${label}] publishedVK len=${vkBuf.length} | recomputedVK len=${recompBuf.length} | KZG commitment byte diffs (97..1825): ${commitDiffs.length}`
-    );
-    if (recompBuf.length !== vkBuf.length) {
-      throw new Error(`${label} CRITICAL: Recompiled VK byte length mismatch (${recompBuf.length} vs ${vkBuf.length})`);
-    }
-    // Check published VK first as diagnostic if recomputed fails
-    try {
-      execFileSync("bb", ["verify", "-k", verifyVkPath, "-p", proofPath], { stdio: "pipe" });
-      console.log(`[${label}] Diagnostic: publishedVK verify = PASS`);
-    } catch {
-      console.log(`[${label}] Diagnostic: publishedVK verify = FAIL`);
-    }
-    verifiedAgainstFreshSourceVk = true;
+    vkBitExactMatch = true;
     verifyVkPath = recomputedVkPath;
+  } else {
+    fs.writeFileSync(verifyVkPath, vkBuf);
   }
 
   const t0 = performance.now();
-  execFileSync("bb", ["verify", "-v", "-k", verifyVkPath, "-p", proofPath], { stdio: "inherit" });
+  execFileSync(
+    "bb",
+    ["verify", "-t", "evm", "-k", verifyVkPath, "-i", pubInputsPath, "-p", proofPath],
+    { stdio: "inherit" }
+  );
   const verifyMs = Number((performance.now() - t0).toFixed(1));
 
-  // Verify 2 adversarial tamper mutations (public input byte + sumcheck commitment byte) FAIL
+  // Verify 2 adversarial tamper mutations (public_inputs byte + proof byte) FAIL
   let rejected = 0;
-  for (const offset of [64, 5000]) {
-    const bad = Buffer.from(proofBuf);
-    bad[offset] ^= 0xff;
-    const badPath = `${proofPath}_bad_${offset}`;
-    fs.writeFileSync(badPath, bad);
+  {
+    const badPub = Buffer.from(pubInputsBuf);
+    badPub[64] ^= 0xff;
+    const badPubPath = `${pubInputsPath}_bad`;
+    fs.writeFileSync(badPubPath, badPub);
     let ok = true;
     try {
-      execFileSync("bb", ["verify", "-k", verifyVkPath, "-p", badPath], { stdio: "pipe" });
+      execFileSync("bb", ["verify", "-t", "evm", "-k", verifyVkPath, "-i", badPubPath, "-p", proofPath], {
+        stdio: "pipe",
+      });
     } catch {
       ok = false;
     }
-    fs.unlinkSync(badPath);
-    if (ok) throw new Error(`${label} CRITICAL: Tampered proof at byte ${offset} unexpectedly passed!`);
+    fs.unlinkSync(badPubPath);
+    if (ok) throw new Error(`${label} CRITICAL: Tampered public_inputs unexpectedly passed!`);
+    rejected++;
+  }
+  {
+    const badProof = Buffer.from(proofBuf);
+    badProof[1024] ^= 0xff;
+    const badProofPath = `${proofPath}_bad`;
+    fs.writeFileSync(badProofPath, badProof);
+    let ok = true;
+    try {
+      execFileSync("bb", ["verify", "-t", "evm", "-k", verifyVkPath, "-i", pubInputsPath, "-p", badProofPath], {
+        stdio: "pipe",
+      });
+    } catch {
+      ok = false;
+    }
+    fs.unlinkSync(badProofPath);
+    if (ok) throw new Error(`${label} CRITICAL: Tampered proof unexpectedly passed!`);
     rejected++;
   }
 
   fs.unlinkSync(proofPath);
+  fs.unlinkSync(pubInputsPath);
   if (!recomputedVkPath) fs.unlinkSync(verifyVkPath);
 
-  return { vkBitExactMatch: verifiedAgainstFreshSourceVk, verifyMs, tamperRejected: rejected, vkSha: pubVkSha };
+  return { vkBitExactMatch, verifyMs, tamperRejected: rejected, vkSha: pubVkSha };
 }
 
 async function main() {
@@ -363,7 +379,7 @@ async function main() {
         },
       ],
       metrics: {
-        provingSystem: "Noir 1.0.0-beta.3 + Barretenberg UltraHonk (bb v0.82.2 · Zero Local Toxic Waste)",
+        provingSystem: "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (EVM Keccak · Full Zero-Knowledge · Zero Local Toxic Waste)",
         polygonMptUltraHonkGates: polyBundle.circuit_provenance.ultrahonk_gates,
         polygonMptVkBitExactMatch: polyAudit.vkBitExactMatch,
         polygonMptVerifyMs: polyAudit.verifyMs,

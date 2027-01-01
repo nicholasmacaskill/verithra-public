@@ -17,13 +17,13 @@ global ALLOWLIST_DEPTH: u32 = 4; // 2^4 = 16 public legitimate financial/trading
 fn verify_sha256_merkle(
     leaf: [u8; 32],
     siblings: [[u8; 32]; ALLOWLIST_DEPTH],
-    index_bits: [u1; ALLOWLIST_DEPTH],
+    index_bits: [bool; ALLOWLIST_DEPTH],
     expected_root: [u8; 32],
 ) {
     let mut cur = leaf;
     for d in 0..ALLOWLIST_DEPTH {
         let mut pair: [u8; 64] = [0; 64];
-        if index_bits[d] == 1 {
+        if index_bits[d] {
             for j in 0..32 {
                 pair[j] = siblings[d][j];
                 pair[32 + j] = cur[j];
@@ -60,7 +60,7 @@ fn main(
     server_hostname: [u8; MAX_HOST_LEN],
     server_hostname_len: u32,
     venue_siblings: [[u8; 32]; ALLOWLIST_DEPTH],
-    venue_index_bits: [u1; ALLOWLIST_DEPTH],
+    venue_index_bits: [bool; ALLOWLIST_DEPTH],
     notary_signature: [u8; 64],
     attestation_timestamp: u64,
     tls_version_code: u16,
@@ -72,7 +72,7 @@ fn main(
     // 1. Domain-Blind Venue Allowlist Membership (X.509 CN/SAN stays strictly private)
     assert(server_hostname_len > 0);
     assert(server_hostname_len <= MAX_HOST_LEN);
-    let hostname_hash = sha256_var(server_hostname, server_hostname_len as u64);
+    let hostname_hash = sha256_var(server_hostname, server_hostname_len);
     verify_sha256_merkle(
         hostname_hash,
         venue_siblings,

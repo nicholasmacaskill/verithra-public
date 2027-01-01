@@ -52,13 +52,13 @@ fn compute_block_leaf(
 fn verify_header_merkle(
     leaf: [u8; 32],
     siblings: [[u8; 32]; ANON_DEPTH],
-    index_bits: [u1; ANON_DEPTH],
+    index_bits: [bool; ANON_DEPTH],
     expected_root: [u8; 32],
 ) {
     let mut cur = leaf;
     for d in 0..ANON_DEPTH {
         let mut pair: [u8; 64] = [0; 64];
-        if index_bits[d] == 1 {
+        if index_bits[d] {
             for j in 0..32 {
                 pair[j] = siblings[d][j];
                 pair[32 + j] = cur[j];
@@ -104,7 +104,7 @@ fn main(
     rec_receipts_roots: [[u8; 32]; NUM_RECEIPTS],
     rec_state_roots: [[u8; 32]; NUM_RECEIPTS],
     rec_header_siblings: [[[u8; 32]; ANON_DEPTH]; NUM_RECEIPTS],
-    rec_header_index_bits: [[u1; ANON_DEPTH]; NUM_RECEIPTS],
+    rec_header_index_bits: [[bool; ANON_DEPTH]; NUM_RECEIPTS],
 
     rec_n0: [[u8; MAX_BRANCH_LEN]; NUM_RECEIPTS],
     rec_n0_len: [u32; NUM_RECEIPTS],
@@ -119,7 +119,7 @@ fn main(
     rec_status_off: [u32; NUM_RECEIPTS],
     rec_addr_off: [u32; NUM_RECEIPTS],
     rec_topic_off: [u32; NUM_RECEIPTS],
-    rec_exchange_sel: [u1; NUM_RECEIPTS],
+    rec_exchange_sel: [bool; NUM_RECEIPTS],
 ) {
     // 1. Pre-Registration Single-Wallet Commitment
     let mut commit_in: [u8; 52] = [0; 52];
@@ -228,7 +228,7 @@ fn main(
         assert(a_off > s_off + 4);
         assert(a_off + 21 <= l_len);
         assert(leaf[a_off] == 0x94);
-        let expected_ex = if rec_exchange_sel[i] == 0 { exchange_1 } else { exchange_2 };
+        let expected_ex = if !rec_exchange_sel[i] { exchange_1 } else { exchange_2 };
         for j in 0..20 {
             assert(leaf[a_off + 1 + j] == expected_ex[j]);
         }
