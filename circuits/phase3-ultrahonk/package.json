@@ -1,0 +1,13 @@
+{
+  "name": "verithra-phase3-ultrahonk-verifier",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent third-party verifier for Verithra Phase 3A (Polygon Mainnet Receipt/State MPT) and Phase 3B (Domain-Blind zkTLS Venue-Allowlist) Noir UltraHonk circuits",
+  "scripts": {
+    "verify": "node verify-phase3.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.13.5"
+  }
+}

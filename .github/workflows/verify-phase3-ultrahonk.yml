@@ -1,0 +1,83 @@
+name: Verify Verithra Phase 3 UltraHonk Circuits (Polygon Mainnet MPT + Domain-Blind zkTLS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "circuits/polygon-mpt-ultrahonk/**"
+      - "circuits/zktls-venue-blind-ultrahonk/**"
+      - "circuits/phase3-ultrahonk/**"
+      - ".github/workflows/verify-phase3-ultrahonk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-phase3-ultrahonk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Noir (nargo v1.0.0-beta.3) & Barretenberg UltraHonk (bb v0.82.2)
+        run: |
+          curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          export PATH="$HOME/.nargo/bin:$PATH"
+          noirup -v 1.0.0-beta.3
+          curl -L https://raw.githubusercontent.com/AztecProtocol/aztec-packages/refs/heads/next/barretenberg/bbup/install | bash
+          export PATH="$HOME/.bb:$PATH"
+          bbup -v 0.82.2
+          echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.bb" >> "$GITHUB_PATH"
+          nargo --version
+          bb --version
+
+      - name: Recompile Phase 3B (Domain-Blind zkTLS) & Derive UltraHonk VK From Clean Source
+        working-directory: circuits/zktls-venue-blind-ultrahonk
+        run: |
+          nargo compile
+          mkdir -p /tmp/recomp_zktls_vk
+          bb write_vk -b target/verithra_zktls_venue_blind.json -o /tmp/recomp_zktls_vk
+
+      - name: Recompile Phase 3A (Polygon Mainnet MPT) & Derive UltraHonk VK From Clean Source
+        working-directory: circuits/polygon-mpt-ultrahonk
+        run: |
+          nargo compile
+          mkdir -p /tmp/recomp_poly_vk
+          bb write_vk -b target/verithra_polygon_mpt.json -o /tmp/recomp_poly_vk
+
+      - name: Install Phase 3 Verifier Dependencies
+        working-directory: circuits/phase3-ultrahonk
+        run: npm install --no-audit --no-fund
+
+      - name: Verify 65 Live Polygon Mainnet Blocks, Bit-Exact VKs, Both UltraHonk Proofs & Tamper Rejections
+        working-directory: circuits/phase3-ultrahonk
+        run: |
+          node verify-phase3.mjs \
+            --poly-recomputed-vk /tmp/recomp_poly_vk/vk \
+            --zktls-recomputed-vk /tmp/recomp_zktls_vk/vk \
+            --write-receipt ../../proofs/verithra-phase3-ultrahonk-audit.json
+
+      - name: Generate Sigstore Build Provenance Attestation for Phase 3 Receipt
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/verithra-phase3-ultrahonk-audit.json"
+
+      - name: Commit Permanent Phase 3 UltraHonk Audit Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/verithra-phase3-ultrahonk-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party Phase 3 UltraHonk CI audit receipt [skip ci]"
+            git push
+          fi
