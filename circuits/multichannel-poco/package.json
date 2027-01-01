@@ -1,0 +1,13 @@
+{
+  "name": "verithra-multichannel-poco-verifier",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent third-party verifier for Verithra Multi-Channel Coupled Integrity (Universal BN254 PLONK)",
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "snarkjs": "0.8.1"
+  }
+}

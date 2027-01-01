@@ -1,0 +1,394 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "Verithra Multi-Channel Coupled Integrity (ZK-PoCO v2)",
+  "curve": "BN254 (alt_bn128 / EIP-196 & EIP-197)",
+  "proving_system": "Universal PLONK (Circom 2.1.6 + snarkjs 0.8.1 · Zero Circuit-Specific Setup)",
+  "trusted_setup": {
+    "ceremony": "Ethereum Foundation PSE Perpetual Powers of Tau (Round 80)",
+    "participants": "80+ independent global MPC contributors",
+    "circuit_specific_toxic_waste": false,
+    "ptau_file": "ppot_0080_12.ptau",
+    "ptau_url": "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_12.ptau",
+    "ptau_sha256": "sha256:35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50",
+    "disclosure": "Universal PLONK uses the public Ethereum Foundation PSE Round-80 MPC SRS directly with deterministic compilation. Anyone can recompile the open-source Circom circuit against ppot_0080_12.ptau and reproduce the exact verifying_key SHA-256 bit-for-bit."
+  },
+  "circuit_provenance": {
+    "repository": "https://github.com/nicholasmacaskill/verithra-public",
+    "circuit_path": "circuits/multichannel-poco/verithra_multichannel.circom",
+    "source_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/circuits/multichannel-poco/verithra_multichannel.circom",
+    "verifier_workflow_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/.github/workflows/verify-multichannel-plonk.yml",
+    "commit_sha": "pending-push",
+    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/workflows/verify-multichannel-plonk.yml",
+    "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-multichannel-plonk-audit.json",
+    "circuit_sha256": "sha256:777bea124e4b521ef6b84f647787dd28cd3a72a99b59ba1d0155a77731c0ec95",
+    "vk_sha256": "sha256:86b7340e7246c801f5602c9090407019901265e6ba440d732e55795f884da8d4",
+    "r1cs_constraints": 1603,
+    "plonk_gates": 2739,
+    "domain_power": 12
+  },
+  "epoch_id": "EPOCH-02-2026-11-16-TO-2026-12-30",
+  "generated_at_utc": "2027-01-01T18:15:00Z",
+  "public_input_count": 12,
+  "master_root_decimal": "547745752530640580386318541100061960445140389282141029352186003083682395359",
+  "master_root_id": "bn254fr:0136035b249b5c720aaf4728d70be1afc0852327ae6bc0f0bf5eda7690a434df",
+  "ci_receipts_sha256": "sha256:83cfc45bde49a8c475a54288c63ffe64d906913b55f49b67803f33b6abfafaa1",
+  "public_signals": [
+    "547745752530640580386318541100061960445140389282141029352186003083682395359",
+    "224",
+    "75397",
+    "16400",
+    "35000",
+    "429",
+    "11870",
+    "8000",
+    "800",
+    "54",
+    "443441832120093115991641871857033783493476239260286513716154695736183017347",
+    "7"
+  ],
+  "public_signal_labels": [
+    {
+      "index": 0,
+      "key": "master_root",
+      "label": "5-Channel Cubic Sponge Master Root",
+      "value": "547745752530640580386318541100061960445140389282141029352186003083682395359",
+      "human_value": "bn254fr:0136035b249b...a434df",
+      "channel": "ALL_CHANNELS",
+      "pinned_exact": true
+    },
+    {
+      "index": 1,
+      "key": "prop_trade_count",
+      "label": "Prop Epoch Unbroken Closed Trades (seq monotonic)",
+      "value": "224",
+      "human_value": "224 closed trades (exact · 45d)",
+      "channel": "BAYESIAN_PIVOT",
+      "pinned_exact": true
+    },
+    {
+      "index": 2,
+      "key": "prop_net_milli_r",
+      "label": "Prop Realized Net Expectancy (milli-R)",
+      "value": "75397",
+      "human_value": "+75.40R exact (+75,397 mR)",
+      "channel": "BAYESIAN_PIVOT",
+      "pinned_exact": true
+    },
+    {
+      "index": 3,
+      "key": "prop_pf_bps",
+      "label": "Prop Realized Profit Factor (nearest-0.01 bps)",
+      "value": "16400",
+      "human_value": "1.64x PF exact (>= 1.50x floor)",
+      "channel": "BAYESIAN_PIVOT",
+      "pinned_exact": true
+    },
+    {
+      "index": 4,
+      "key": "prop_max_dd_limit_mr",
+      "label": "Prop Weekly Drawdown Corridor Ceiling (milli-R)",
+      "value": "35000",
+      "human_value": "<= 35.00R ceiling (max week 23.79R)",
+      "channel": "BAYESIAN_PIVOT",
+      "pinned_exact": false
+    },
+    {
+      "index": 5,
+      "key": "baseball_markets",
+      "label": "2026 Baseball On-Chain Settled Markets",
+      "value": "429",
+      "human_value": "429 settled MLB + KBO markets (exact)",
+      "channel": "BET_BODHI",
+      "pinned_exact": true
+    },
+    {
+      "index": 6,
+      "key": "baseball_roc_bps",
+      "label": "Baseball Realized Return on Capital (bps)",
+      "value": "11870",
+      "human_value": "+118.7% ROC exact (>= +100% floor)",
+      "channel": "BET_BODHI",
+      "pinned_exact": true
+    },
+    {
+      "index": 7,
+      "key": "glassmetric_observer_bps",
+      "label": "GlassMetric Realized Detached Observer Share (bps)",
+      "value": "8000",
+      "human_value": "80.0% Observer exact (>= 75% floor)",
+      "channel": "GLASSMETRIC",
+      "pinned_exact": true
+    },
+    {
+      "index": 8,
+      "key": "glassmetric_reactive_bps",
+      "label": "GlassMetric Realized Reactive Share (bps)",
+      "value": "800",
+      "human_value": "8.0% Reactive exact (<= 10% cap)",
+      "channel": "GLASSMETRIC",
+      "pinned_exact": true
+    },
+    {
+      "index": 9,
+      "key": "hostperimeter_mutants",
+      "label": "HostPerimeter Tier-8 Fleet Crucible Mutants Killed",
+      "value": "54",
+      "human_value": "54/54 mutants exact (>= 50 floor)",
+      "channel": "HOSTPERIMETER",
+      "pinned_exact": true
+    },
+    {
+      "index": 10,
+      "key": "ci_receipts_digest",
+      "label": "External GitHub Actions Sigstore CI Receipts Anchor",
+      "value": "443441832120093115991641871857033783493476239260286513716154695736183017347",
+      "human_value": "13 receipts · sha256:83cfc45bde49...",
+      "channel": "INVARLOOP_CI",
+      "pinned_exact": true
+    },
+    {
+      "index": 11,
+      "key": "coupled_clean_weeks",
+      "label": "Cross-Channel Temporal Coupling (Host x Mind x Code x Trade)",
+      "value": "7",
+      "human_value": "7/7 weeks strictly coupled (0 unguarded fills)",
+      "channel": "COUPLED_INVARIANT",
+      "pinned_exact": true
+    }
+  ],
+  "external_anchor_manifest": {
+    "count": 13,
+    "canonical_recipe": "Sort receipts lexicographically by filename; hash UTF-8 lines `${file}:${receiptSha256}\\n` with SHA-256; map first 31 bytes little-endian mod BN254 Fr.",
+    "aggregate_sha256": "sha256:83cfc45bde49a8c475a54288c63ffe64d906913b55f49b67803f33b6abfafaa1",
+    "receipts": [
+      {
+        "file": "autonomous-decentralized-settlement-rail.json",
+        "repository": "nicholasmacaskill/bet-bodhi-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bet-bodhi-public/main/proofs/autonomous-decentralized-settlement-rail.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bet-bodhi-public/actions/runs/52862836074",
+        "commit_sha": "3a3be13fe9ef",
+        "receipt_sha256": "sha256:66eb387bbe30ae564ed1858cbc5179bbce2d940cbb956e8fa38d7c921cfea8bc"
+      },
+      {
+        "file": "bagged-mlx-inference-counterfactual-model-governance.json",
+        "repository": "nicholasmacaskill/bayesianpivot-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bayesianpivot-public/main/proofs/bagged-mlx-inference-counterfactual-model-governance.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bayesianpivot-public/actions/runs/52862831238",
+        "commit_sha": "40e2d2314649",
+        "receipt_sha256": "sha256:4e18165f5760de9e7ad71d325d6904a9908492e2e0d47ef2b8fb4b7a51b03b6c"
+      },
+      {
+        "file": "bodhi-praxical-breakdown-architecture.json",
+        "repository": "nicholasmacaskill/bet-bodhi-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bet-bodhi-public/main/proofs/bodhi-praxical-breakdown-architecture.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bet-bodhi-public/actions/runs/52862836074",
+        "commit_sha": "3a3be13fe9ef",
+        "receipt_sha256": "sha256:6d501dd65d8ca6fbf191e155cd1f446b17ca3d91a3f6867a7f8e5d329543ffd2"
+      },
+      {
+        "file": "epistemic-phase-transition-signatures.json",
+        "repository": "nicholasmacaskill/bayesianpivot-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bayesianpivot-public/main/proofs/epistemic-phase-transition-signatures.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bayesianpivot-public/actions/runs/52862831238",
+        "commit_sha": "40e2d2314649",
+        "receipt_sha256": "sha256:266549190d18d6571106d3b80637d9a16f2e041c6b42e9d3d70f9bde0c3aaad7"
+      },
+      {
+        "file": "finite-sample-fractal-calibration.json",
+        "repository": "nicholasmacaskill/bayesianpivot-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bayesianpivot-public/main/proofs/finite-sample-fractal-calibration.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bayesianpivot-public/actions/runs/52862831238",
+        "commit_sha": "40e2d2314649",
+        "receipt_sha256": "sha256:317b721b18a5e6f89a4b3bd08e108ecdcf37f144937fe958aa5757ab65799101"
+      },
+      {
+        "file": "glassmetric-sqlite-wal-telemetry.json",
+        "repository": "nicholasmacaskill/glassmetric-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/glassmetric-public/main/proofs/glassmetric-sqlite-wal-telemetry.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/glassmetric-public/actions/runs/52814230356",
+        "commit_sha": "ec4043e70dc4",
+        "receipt_sha256": "sha256:b814b4ee86a644d23671639896a11270b0d55dcf8ec2ea32c1062a84d70cf263"
+      },
+      {
+        "file": "human-gated-agentic-invariant-protocol.json",
+        "repository": "nicholasmacaskill/verithra-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/verithra-public/main/proofs/human-gated-agentic-invariant-protocol.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+        "commit_sha": "ba58d067f4c5",
+        "receipt_sha256": "sha256:0ef6d0adf0292143be3f5e587d4db67638f4501b04e4d3cd99cf75b7d275413b"
+      },
+      {
+        "file": "invarloop-autonomic-flight-deck.json",
+        "repository": "nicholasmacaskill/verithra-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/verithra-public/main/proofs/invarloop-autonomic-flight-deck.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+        "commit_sha": "ba58d067f4c5",
+        "receipt_sha256": "sha256:1d05a2a52f7611881988232f78128f05fb6e6b4db7f3ff9ac49fc945cfb95bff"
+      },
+      {
+        "file": "invarloop-causal-gap-verification.json",
+        "repository": "nicholasmacaskill/verithra-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/verithra-public/main/proofs/invarloop-causal-gap-verification.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+        "commit_sha": "ba58d067f4c5",
+        "receipt_sha256": "sha256:c0b9828395cf4f39495015e5addb68b69f24da82bb0050a1d2e7e637d3f1f6d5"
+      },
+      {
+        "file": "invarloop-cross-repo-immune-memory.json",
+        "repository": "nicholasmacaskill/verithra-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/verithra-public/main/proofs/invarloop-cross-repo-immune-memory.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+        "commit_sha": "ba58d067f4c5",
+        "receipt_sha256": "sha256:ea92463d97b4c9033c9fbfc6527b6b186b6f3f4c3b2a4c5f6198a08bc7802633"
+      },
+      {
+        "file": "multimodal-kinematic-execution-gating.json",
+        "repository": "nicholasmacaskill/bet-bodhi-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bet-bodhi-public/main/proofs/multimodal-kinematic-execution-gating.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bet-bodhi-public/actions/runs/52862836074",
+        "commit_sha": "3a3be13fe9ef",
+        "receipt_sha256": "sha256:2267cadfd9eece4ce0b124156efafa5902fe88f27d308ca1703e8ee4b907844c"
+      },
+      {
+        "file": "sovereign-3d-crucible-matrix.json",
+        "repository": "nicholasmacaskill/bayesianpivot-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/bayesianpivot-public/main/proofs/sovereign-3d-crucible-matrix.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/bayesianpivot-public/actions/runs/52862831238",
+        "commit_sha": "40e2d2314649",
+        "receipt_sha256": "sha256:349e8a920e55b95ba1a5ab0371f1392e999fc888f73cafe97d9d91f1d2cc19ed"
+      },
+      {
+        "file": "stepgate-adversarial-brand-visual-harness.json",
+        "repository": "nicholasmacaskill/verithra-public",
+        "raw_url": "https://raw.githubusercontent.com/nicholasmacaskill/verithra-public/main/proofs/stepgate-adversarial-brand-visual-harness.json",
+        "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
+        "commit_sha": "ba58d067f4c5",
+        "receipt_sha256": "sha256:019785a4798be909cb31d3dbd62d71681046f640ebe519aa3cd56046d5c1967a"
+      }
+    ]
+  },
+  "trust_boundaries": {
+    "setup_trustlessness": "TRUSTLESS UNIVERSAL MPC — Ethereum Foundation PSE Perpetual Powers of Tau Round 80 (80+ independent participants). Zero circuit-specific local toxic waste.",
+    "circuit_auditability": "OPEN-SOURCE REPRODUCIBLE — Full 450-line Circom circuit published in nicholasmacaskill/verithra-public; GitHub Actions recompiles from source and asserts bit-exact verifying_key SHA-256.",
+    "data_origin_disclosure": "PER-CHANNEL HONEST PROVENANCE — 13 GitHub Actions Sigstore receipts are externally re-fetched and re-hashed directly from GitHub. Off-chain prop trades and N=1 vocal self-observations currently enter via local hash-chained exports (zkTLS / TLSNotary broker session notarization and Polygon block-header Merkle proofs are Phase-2 origin upgrades)."
+  },
+  "proof": {
+    "A": [
+      "4759269940188246907357274990581165095245731976901758958294479148759053933664",
+      "4906057508370941444118941726923849467203216967485844482603305952884381133013",
+      "1"
+    ],
+    "B": [
+      "8145767693670132355279457603461549575283977551280635144749648608543153600127",
+      "5468369417838563415501917191908126857749576432210584668846963125136231550478",
+      "1"
+    ],
+    "C": [
+      "11899538846643135664161283471215313545360212859847355882672779757652852825541",
+      "15773630652953341686959933979261859657710926555455968148123040279621435646062",
+      "1"
+    ],
+    "Z": [
+      "17962553149056889975951269282264736145944248138053259467322356518119717332454",
+      "1351607111268709724163600271475230134213463926669697913529940030877567390441",
+      "1"
+    ],
+    "T1": [
+      "19680256953454094344319849973108502704544090197627081494545979182973333705294",
+      "3610530077267342859791594882575577452854410774508721875816256517036624512171",
+      "1"
+    ],
+    "T2": [
+      "20011954395506124017428278148247774064020508729381665244064408201348923893274",
+      "11186632106370108420970407477446501036632538180450454995126699175242432440775",
+      "1"
+    ],
+    "T3": [
+      "15319500275520953222159672080458831335972263724321240660779816839540421694414",
+      "7371918098816604371300660541852232893438058093528798630004374375369059437643",
+      "1"
+    ],
+    "Wxi": [
+      "14139073504353404316513651531035721473878812727370156928438793776088073251900",
+      "17585138302797485075379742171530601474324506710863907197961434418651360645803",
+      "1"
+    ],
+    "Wxiw": [
+      "14376597860516395082065096032982470510270470865073635194795036599897331564732",
+      "5953132233948081398750320163567965543104709235655210942872871813170023006050",
+      "1"
+    ],
+    "eval_a": "18630400135967822479347257671452418354348678349975269300372750128392307333098",
+    "eval_b": "16548007066571018736862555430886566200627298886150610523630406377468091755217",
+    "eval_c": "20481156426620401432835476832506138690833751374370037531238286904199217264000",
+    "eval_s1": "2901033307266243591592687046493786672879900248190789954786305184011945147263",
+    "eval_s2": "12586127842472131287170686234468036781202348676453728318985982142179324522066",
+    "eval_zw": "15601016770693740727317847944800657638159115169669871799731986131630595899845",
+    "protocol": "plonk",
+    "curve": "bn128"
+  },
+  "verifying_key": {
+    "protocol": "plonk",
+    "curve": "bn128",
+    "nPublic": 12,
+    "power": 12,
+    "k1": "2",
+    "k2": "3",
+    "Qm": [
+      "7313547179032787608771696645816947739366692788569243293999826867868216647856",
+      "6724009878107429152738411151805490312408369271640751749741297634603044526276",
+      "1"
+    ],
+    "Ql": [
+      "17669039017185979820266889039729009081432509515754700173267398114509732239303",
+      "11255962490751173088790461583113112660416655379443890397217747525003537557865",
+      "1"
+    ],
+    "Qr": [
+      "21696930241275250202661943625687757490929676161876810249868835525394938610119",
+      "1883318535811692001255106578630670049473835916559835643795624809330374790071",
+      "1"
+    ],
+    "Qo": [
+      "2526009263750619400863919567131843017426743940904224365209974510793968762299",
+      "3578928708069213384120884679186784692063522995219852848911778260144387658520",
+      "1"
+    ],
+    "Qc": [
+      "6174776272841680380723961440719903147008721045389757673921872429031153099434",
+      "10408407239304160341571091737618413050150299276916197101996209906441815588778",
+      "1"
+    ],
+    "S1": [
+      "4055789575182845153425048918238780185365332609734248516453229243791276001891",
+      "11048718809454220227806105604367325708846512506149185955646430332160846615873",
+      "1"
+    ],
+    "S2": [
+      "6413756666149486696647408531236707060754017195703619009598101177115162300820",
+      "11173309120661329802256935891360801942655335432635269861460589768532580066840",
+      "1"
+    ],
+    "S3": [
+      "1935640632759166083775415543866838076390782245807166597070034059945955122194",
+      "18223975721409829118548455706574347691643829295554566404219038793021605210492",
+      "1"
+    ],
+    "X_2": [
+      [
+        "18253511544609001572866960948873128266198935669250718031100637619547827597184",
+        "10764647077472957448033591885865458661573660819003350325268673957890498500987"
+      ],
+      [
+        "19756181390911900613508142947142748782977087973617411469215564659012323409872",
+        "15207030507740967976352749097256929091435606784526748170016829002013506957017"
+      ],
+      [
+        "1",
+        "0"
+      ]
+    ],
+    "w": "4158865282786404163413953114870269622875596290766033564087307867933865333818"
+  },
+  "proof_bundle_sha256": "sha256:a70feadc0ddac1ba3fa1ba8bad56e43481c48ca2382f207431412bc83b5ddd99"
+}

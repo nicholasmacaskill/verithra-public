@@ -1,0 +1,72 @@
+name: Verify Verithra Multi-Channel Universal PLONK Circuit (Zero-Trust CI Audit)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "circuits/multichannel-poco/**"
+      - ".github/workflows/verify-multichannel-plonk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  recompile-and-verify-plonk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download Official Circom v2.3.0 Binary
+        run: |
+          curl -fsSL https://github.com/iden3/circom/releases/download/v2.3.0/circom-linux-amd64 -o /usr/local/bin/circom
+          chmod +x /usr/local/bin/circom
+          circom --version
+
+      - name: Download & Verify Ethereum Foundation PSE Perpetual Powers of Tau (Round 80)
+        run: |
+          curl -fsSL https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_12.ptau -o /tmp/ppot_0080_12.ptau
+          echo "35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50  /tmp/ppot_0080_12.ptau" | sha256sum -c -
+
+      - name: Install Verifier Dependencies (snarkjs 0.8.1)
+        working-directory: circuits/multichannel-poco
+        run: npm install --no-audit --no-fund
+
+      - name: Recompile Open-Source Circom Circuit & Deterministically Derive PLONK VK
+        working-directory: circuits/multichannel-poco
+        run: |
+          mkdir -p /tmp/verithra-recompile
+          circom verithra_multichannel.circom --prime bn128 --r1cs -o /tmp/verithra-recompile
+          npx snarkjs plonk setup /tmp/verithra-recompile/verithra_multichannel.r1cs /tmp/ppot_0080_12.ptau /tmp/verithra-recompile/recomputed.zkey
+          npx snarkjs zkey export verificationkey /tmp/verithra-recompile/recomputed.zkey /tmp/verithra-recompile/recomputed_vk.json
+
+      - name: Assert Bit-Exact VK Match, Cross-Check 13 Live CI Receipts, Verify Proof & Reject 6 Tamper Attacks
+        working-directory: circuits/multichannel-poco
+        run: |
+          node verify.mjs \
+            --recomputed-vk /tmp/verithra-recompile/recomputed_vk.json \
+            --write-receipt ../../proofs/verithra-multichannel-plonk-audit.json
+
+      - name: Generate Sigstore Build Provenance Attestation for PLONK Audit Receipt
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/verithra-multichannel-plonk-audit.json"
+
+      - name: Commit Permanent PLONK Audit Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/verithra-multichannel-plonk-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party Universal PLONK CI audit receipt [skip ci]"
+            git push
+          fi
