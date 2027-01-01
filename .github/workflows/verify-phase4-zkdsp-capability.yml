@@ -1,0 +1,82 @@
+name: Verify Verithra Phase 4 Causal Capability Gate (Apple Silicon SEP P-256 + Drand + Noir zkDSP + EVM Guard)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "circuits/phase4-zkdsp-capability/**"
+      - ".github/workflows/verify-phase4-zkdsp-capability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-phase4-zkdsp-capability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Foundry (forge)
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install Official GA Noir (nargo 1.0.0) & Barretenberg (bb 6.0.0)
+        run: |
+          curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          export PATH="$HOME/.nargo/bin:$PATH"
+          noirup -v 1.0.0
+          curl -L https://raw.githubusercontent.com/AztecProtocol/aztec-packages/refs/heads/next/barretenberg/bbup/install | bash
+          export PATH="$HOME/.bb:$PATH"
+          bbup -v 6.0.0
+          echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.bb" >> "$GITHUB_PATH"
+          nargo --version
+          bb --version
+          forge --version
+
+      - name: Recompile verithra_zkdsp_gate & Derive VK + Solidity HonkVerifier From Clean Source
+        working-directory: circuits/phase4-zkdsp-capability
+        run: |
+          nargo compile
+          mkdir -p /tmp/recomp_zkdsp_vk
+          bb write_vk -t evm -b target/verithra_zkdsp_gate.json -o /tmp/recomp_zkdsp_vk
+          bb write_solidity_verifier -t evm -k /tmp/recomp_zkdsp_vk/vk -o /tmp/recomp_zkdsp_vk/HonkVerifier.sol
+
+      - name: Run Foundry EVM Tests (Real HonkVerifier.sol + VerithraCapabilityGuard.sol)
+        working-directory: circuits/phase4-zkdsp-capability/evm
+        run: |
+          forge test -v
+          forge test --json > /tmp/phase4_forge_summary.json
+
+      - name: Verify Bit-Exact VK/Solidity Parity, Live Drand Rounds, 3 Chained Proofs & 4/4 Tamper Rejections
+        working-directory: circuits/phase4-zkdsp-capability
+        run: |
+          node verify-phase4.mjs \
+            --recomputed-vk /tmp/recomp_zkdsp_vk/vk \
+            --recomputed-sol /tmp/recomp_zkdsp_vk/HonkVerifier.sol \
+            --forge-summary /tmp/phase4_forge_summary.json \
+            --write-receipt ../../proofs/verithra-phase4-zkdsp-capability-audit.json
+
+      - name: Generate Sigstore Build Provenance Attestation for Phase 4 Receipt
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/verithra-phase4-zkdsp-capability-audit.json"
+
+      - name: Commit Permanent Phase 4 Capability Audit Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/verithra-phase4-zkdsp-capability-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party Phase 4 zkDSP + EVM Capability CI audit receipt [skip ci]"
+            git push
+          fi
