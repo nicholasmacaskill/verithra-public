@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-multichannel-plonk-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53179349678",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53179349678",
+  "commitSha": "1e2110ca24b06a46f047c56c91ca1f100981020c",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T18:18:33.666Z",
+  "externalInputs": [
+    {
+      "kind": "universal-mpc-srs",
+      "ceremony": "Ethereum Foundation PSE Perpetual Powers of Tau Round 80",
+      "artifact": "ppot_0080_12.ptau",
+      "url": "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_12.ptau",
+      "sha256": "sha256:35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50"
+    },
+    {
+      "kind": "cross-repo-sigstore-ci-receipts",
+      "count": 13,
+      "remoteFetched": 13,
+      "aggregateSha256": "sha256:83cfc45bde49a8c475a54288c63ffe64d906913b55f49b67803f33b6abfafaa1",
+      "repositories": [
+        "nicholasmacaskill/verithra-public",
+        "nicholasmacaskill/bayesianpivot-public",
+        "nicholasmacaskill/bet-bodhi-public",
+        "nicholasmacaskill/glassmetric-public"
+      ]
+    }
+  ],
+  "metrics": {
+    "provingSystem": "Universal BN254 PLONK (Circom 2.1.6 + snarkjs 0.8.1)",
+    "circuitSpecificToxicWaste": false,
+    "r1csConstraints": 1603,
+    "plonkGates": 2739,
+    "circuitSha256": "sha256:777bea124e4b521ef6b84f647787dd28cd3a72a99b59ba1d0155a77731c0ec95",
+    "vkSha256": "sha256:86b7340e7246c801f5602c9090407019901265e6ba440d732e55795f884da8d4",
+    "recompiledVkBitExactMatch": true,
+    "exactRealizedPublicSignals": 12,
+    "genuineProofVerified": true,
+    "verifyLatencyMs": 116.84,
+    "adversarialTamperRejected": "6/6 (100.0%)",
+    "externalCiReceiptsCrossChecked": "13/13 (100.0%)",
+    "totalAuditWallMs": 1930.2
+  },
+  "observedFailureBoundaries": [
+    "Universal PLONK over EF PSE Round 80 eliminates single-party circuit-specific toxic waste and independent CI recompilation eliminates opaque-circuit trust, but a ZK proof proves mathematical execution over its witness inputs rather than broker-level data origin.",
+    "Off-chain prop desk trade fills (224 trades / 45-day post-hardening epoch) and GlassMetric N=1 vocal self-observations enter from local hash-chained exports; zkTLS (TLSNotary) broker session notarization and Polygon block-header Merkle proofs remain Phase-2 origin upgrades."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/multichannel-poco && npm install && node verify.mjs",
+  "receiptSha256": "22cf4c6df60b14cbc0ebed9760cc9fadb645c83b424342e2244bffaa923dfc4e"
+}
