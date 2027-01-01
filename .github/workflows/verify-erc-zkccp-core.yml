@@ -1,0 +1,60 @@
+name: Verify ERC-ZKCCP Core Standard (512,000-Call Stateful Invariant Fuzz Suite)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "standards/erc-zkccp-core/**"
+      - "specs/ERC-ZKCCP.md"
+      - ".github/workflows/verify-erc-zkccp-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-erc-zkccp-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Foundry (forge)
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run Unit Tests & 512,000-Call Stateful Adversarial Invariant Suite
+        working-directory: standards/erc-zkccp-core
+        run: |
+          forge test -vv --gas-report
+          forge test --json > /tmp/erc_zkccp_core_forge.json
+
+      - name: Generate Permanent ERC-ZKCCP Core Invariant Audit Receipt
+        working-directory: standards/erc-zkccp-core
+        run: |
+          node verify-erc-zkccp-core.mjs \
+            --forge-summary /tmp/erc_zkccp_core_forge.json \
+            --write-receipt ../../proofs/erc-zkccp-core-invariant-audit.json
+
+      - name: Generate Sigstore Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/erc-zkccp-core-invariant-audit.json"
+
+      - name: Commit Permanent ERC-ZKCCP Core Invariant Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/erc-zkccp-core-invariant-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party ERC-ZKCCP Core 512K stateful invariant CI receipt [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
