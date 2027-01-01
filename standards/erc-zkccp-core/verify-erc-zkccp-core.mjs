@@ -73,19 +73,20 @@ function main() {
   let halmosPaths = 0;
   const halmosProperties = [];
   if (halmosLogPath && fs.existsSync(halmosLogPath)) {
-    const hLog = fs.readFileSync(halmosLogPath, "utf8").replace(/\r?\n/g, " ");
-    const summaryMatch = hLog.match(/Symbolic test result:\s*(\d+)\s*passed;\s*(\d+)\s*failed/i);
+    const rawLog = fs.readFileSync(halmosLogPath, "utf8").replace(/\x1b\[[0-9;]*m/g, "");
+    const compact = rawLog.replace(/\r?\n/g, "");
+    const summaryMatch = rawLog.match(/Symbolic test result:\s*(\d+)\s*passed;\s*(\d+)\s*failed/i);
     if (summaryMatch) {
       halmosPassed = Number(summaryMatch[1]);
       halmosFailed = Number(summaryMatch[2]);
     }
-    for (const m of hLog.matchAll(/\[PASS\]\s*(check_[A-Za-z0-9_]+)\([^)]*\)\s*\(paths:\s*(\d+)/g)) {
+    for (const m of compact.matchAll(/\[PASS\]\s*(check_[A-Za-z0-9_]+)\([^)]*\)\s*\(paths:\s*(\d+)/g)) {
       halmosProperties.push(m[1]);
       halmosPaths += Number(m[2]);
     }
-    if (halmosFailed > 0 || halmosPassed < 7) {
+    if (halmosFailed > 0 || halmosPassed < 7 || halmosPaths < 40) {
       throw new Error(
-        `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}`
+        `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}, paths=${halmosPaths}`
       );
     }
   }
