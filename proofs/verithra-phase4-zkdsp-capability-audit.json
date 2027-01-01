@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "audit_type": "verithra-phase4-zkdsp-capability-ci-audit",
+  "audited_at_utc": "2027-01-01T19:59:27.201Z",
+  "runner_os": "linux-x64",
+  "github_run_id": "53191573984",
+  "github_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53191573984",
+  "github_sha": "6558dac2c496fc43f7a34f7f788d824c54b26bb0",
+  "toolchain": {
+    "noir": "1.0.0",
+    "barretenberg": "6.0.0",
+    "solc": "0.8.27"
+  },
+  "verifications": {
+    "vk_sha256": "sha256:4dd0e842c84f437a2a30d39a3184b7af57b9b0c9b9ae55637b809b50a1a8943e",
+    "from_source_vk_parity_verified": true,
+    "solidity_verifier_sha256": "sha256:3ebf738bec16ee22476bc93b8c4be3cf3ee751d786356149d3e3322d526dd0b6",
+    "from_source_solidity_parity_verified": true,
+    "ultrahonk_gates": 97496,
+    "sep_pubkey_sha256": "sha256:36aaaee50f83c79a51fb7f230c5d45e838454f38496601a6226f00641dcfcd11",
+    "live_drand_rounds_verified": [
+      {
+        "round": 35343304,
+        "randomness_matched": true,
+        "bls_signature_matched": true
+      },
+      {
+        "round": 35343305,
+        "randomness_matched": true,
+        "bls_signature_matched": true
+      },
+      {
+        "round": 35343306,
+        "randomness_matched": true,
+        "bls_signature_matched": true
+      }
+    ],
+    "ultrahonk_proofs_verified": [
+      {
+        "seq": 1,
+        "mode": "calm_speech",
+        "gate_passed": true,
+        "verify_ms": 12.3
+      },
+      {
+        "seq": 2,
+        "mode": "reactive_spike",
+        "gate_passed": false,
+        "verify_ms": 7
+      },
+      {
+        "seq": 3,
+        "mode": "recovery_speech",
+        "gate_passed": true,
+        "verify_ms": 7.4
+      }
+    ],
+    "tamper_attacks_rejected": "4/4",
+    "foundry_evm_tests": {
+      "passed": 8,
+      "failed": 0,
+      "total": 8
+    }
+  },
+  "verdict": "PASS"
+}
