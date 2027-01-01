@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "zk-lease-verifier-pareto-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53204912706",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53204912706",
+  "commitSha": "f9225fa2a6f2730a140585e50a3fe05c4b3844df",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T21:50:26.349Z",
+  "externalInputs": [
+    {
+      "kind": "canonical-7-input-lease-circuit",
+      "circuitSha256": "sha256:186722e2c1efee2e23a093b4a54b78805252958c7a783952e8479c31bcd4a73b",
+      "efPsePtauSha256": "sha256:35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50"
+    }
+  ],
+  "metrics": {
+    "foundryTestsPassed": 8,
+    "foundryTestsFailed": 0,
+    "hotPathGuardMedianGas": 4319,
+    "verifiers": [
+      {
+        "id": "groth16",
+        "label": "Groth16 (BN254 Gas-Floor Ref)",
+        "setupModel": "Circuit-specific Phase-2 CRS (trusted setup per circuit)",
+        "proofCalldataBytes": 256,
+        "publicInputsCount": 7,
+        "deployGas": 466066,
+        "deployBytes": 1938,
+        "verifyMinGas": 228804,
+        "verifyMedianGas": 228804,
+        "verifyMaxGas": 228804
+      },
+      {
+        "id": "universal_plonk",
+        "label": "Universal PLONK (EF PSE Round 80)",
+        "setupModel": "Universal MPC SRS (zero circuit-specific toxic waste)",
+        "proofCalldataBytes": 768,
+        "publicInputsCount": 7,
+        "deployGas": 1541360,
+        "deployBytes": 6910,
+        "verifyMinGas": 265905,
+        "verifyMedianGas": 265905,
+        "verifyMaxGas": 268511
+      },
+      {
+        "id": "direct_ultrahonk",
+        "label": "Direct Noir UltraHonk",
+        "setupModel": "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
+        "proofCalldataBytes": 10176,
+        "publicInputsCount": 16,
+        "deployGas": 4068829,
+        "deployBytes": 18905,
+        "verifyMinGas": 471936,
+        "verifyMedianGas": 2526938,
+        "verifyMaxGas": 2526938
+      },
+      {
+        "id": "recursive_ultrahonk",
+        "label": "Recursive UltraHonk-in-UltraHonk",
+        "setupModel": "Cross-domain recursive aggregation (1 call verifies 2+ domains)",
+        "proofCalldataBytes": 10688,
+        "publicInputsCount": 14,
+        "deployGas": 4027979,
+        "deployBytes": 18716,
+        "verifyMinGas": 522066,
+        "verifyMedianGas": 2787677,
+        "verifyMaxGas": 2787677
+      }
+    ],
+    "amortizationCurvesUsdPerAction": {
+      "groth16": {
+        "eth_l1_10gwei": {
+          "N_1": 7.11657,
+          "N_10": 0.82827,
+          "N_100": 0.19944,
+          "N_1000": 0.136557
+        },
+        "eth_l1_30gwei": {
+          "N_1": 21.34971,
+          "N_10": 2.48481,
+          "N_100": 0.59832,
+          "N_1000": 0.409671
+        },
+        "polygon_pos": {
+          "N_1": 0.003558,
+          "N_10": 0.000414,
+          "N_100": 0.0001,
+          "N_1000": 0.000068
+        },
+        "base_l2": {
+          "N_1": 0.014233,
+          "N_10": 0.001657,
+          "N_100": 0.000399,
+          "N_1000": 0.000273
+        }
+      },
+      "universal_plonk": {
+        "eth_l1_10gwei": {
+          "N_1": 8.47536,
+          "N_10": 0.964149,
+          "N_100": 0.213028,
+          "N_1000": 0.137916
+        },
+        "eth_l1_30gwei": {
+          "N_1": 25.42608,
+          "N_10": 2.892447,
+          "N_100": 0.639084,
+          "N_1000": 0.413747
+        },
+        "polygon_pos": {
+          "N_1": 0.004238,
+          "N_10": 0.000482,
+          "N_100": 0.000107,
+          "N_1000": 0.000069
+        },
+        "base_l2": {
+          "N_1": 0.016951,
+          "N_10": 0.001928,
+          "N_100": 0.000426,
+          "N_1000": 0.000276
+        }
+      },
+      "direct_ultrahonk": {
+        "eth_l1_10gwei": {
+          "N_1": 80.82219,
+          "N_10": 8.198832,
+          "N_100": 0.936496,
+          "N_1000": 0.210263
+        },
+        "eth_l1_30gwei": {
+          "N_1": 242.46657,
+          "N_10": 24.596496,
+          "N_100": 2.809489,
+          "N_1000": 0.630788
+        },
+        "polygon_pos": {
+          "N_1": 0.040411,
+          "N_10": 0.004099,
+          "N_100": 0.000468,
+          "N_1000": 0.000105
+        },
+        "base_l2": {
+          "N_1": 0.161644,
+          "N_10": 0.016398,
+          "N_100": 0.001873,
+          "N_1000": 0.000421
+        }
+      },
+      "recursive_ultrahonk": {
+        "eth_l1_10gwei": {
+          "N_1": 88.89012,
+          "N_10": 9.005625,
+          "N_100": 1.017176,
+          "N_1000": 0.218331
+        },
+        "eth_l1_30gwei": {
+          "N_1": 266.67036,
+          "N_10": 27.016875,
+          "N_100": 3.051527,
+          "N_1000": 0.654992
+        },
+        "polygon_pos": {
+          "N_1": 0.044445,
+          "N_10": 0.004503,
+          "N_100": 0.000509,
+          "N_1000": 0.000109
+        },
+        "base_l2": {
+          "N_1": 0.17778,
+          "N_10": 0.018011,
+          "N_100": 0.002034,
+          "N_1000": 0.000437
+        }
+      }
+    }
+  },
+  "observedFailureBoundaries": [
+    "Benchmarks four real Solidity 0.8.27 verifiers (Groth16, Universal PLONK, Direct UltraHonk, Recursive UltraHonk) in one reproducible Foundry EVM harness with both genuine acceptance and tamper rejection verified for every backend.",
+    "Groth16 and Universal PLONK verify the canonical 7-input lease circuit, while Direct UltraHonk and Recursive UltraHonk additionally verify in-circuit P-256 ECDSA + fixed-point DSP and recursive cross-domain IVC; L2 USD estimates model execution gas + conservative 16 gas/byte calldata (excluding volatile L1 blob base-fee spikes)."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/benchmarks/zk-lease-verifier-pareto/evm && forge test -vv --gas-report",
+  "receiptSha256": "c28c246e199316258ade59ab6bed518198c34eea5088e0a0fe277913749ccfae"
+}
