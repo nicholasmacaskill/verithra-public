@@ -34,6 +34,7 @@ interface ICausalLeaseGuard {
     error ZeroAddress();
     error ZeroDuration();
     error ZeroCommitment();
+    error ConflictingSelectorPolicy(bytes4 selector);
     error ReentrancyBlocked();
     error UnauthorizedPolicyCircuit(bytes32 got, bytes32 expected);
     error UnauthorizedSignerRoot(bytes32 got, bytes32 expected);

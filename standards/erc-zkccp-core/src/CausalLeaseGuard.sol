@@ -65,7 +65,9 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
             globalReduceOnlySelectors[_reduceOnlySelectors[i]] = true;
         }
         for (uint256 i = 0; i < _forbiddenSelectors.length; i++) {
-            globalForbiddenSelectors[_forbiddenSelectors[i]] = true;
+            bytes4 sel = _forbiddenSelectors[i];
+            if (globalReduceOnlySelectors[sel]) revert ConflictingSelectorPolicy(sel);
+            globalForbiddenSelectors[sel] = true;
         }
     }
 
