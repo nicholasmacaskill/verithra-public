@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-ccp-recursive-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53199824753",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53199824753",
+  "commitSha": "53c73895f7f09eabc03795d1c7b2bc050a1fc995",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T21:08:07.949Z",
+  "externalInputs": [
+    {
+      "kind": "inner-recursive-zkdsp-proof",
+      "circuit": "verithra_zkdsp_gate",
+      "recursiveVkHashId": "bn254fr:11cc273a6b1ca151360fc263735b2bbccb0c27b50a0f2c2f0731258b6ecc26a3",
+      "drandRound": 35343304
+    },
+    {
+      "kind": "inner-recursive-polygon-ivc-proof",
+      "circuit": "verithra_baseball_ivc",
+      "recursiveVkHashId": "bn254fr:2901338c2e22bce3b2ddcaafb9978080a5aa20ae82ca314ad1d3785ba6352029",
+      "totalPolygonTxs": 1138,
+      "baseballTxs": 962,
+      "lastBlock": 88635392
+    }
+  ],
+  "metrics": {
+    "provingSystem": "Noir 1.0.0 GA + Barretenberg 6.0.0 Recursive UltraHonk (Inner: noir-recursive Poseidon2 ZK · Outer: evm Keccak ZK)",
+    "outerUltrahonkGates": 1468855,
+    "proofBytes": 10688,
+    "vkBytes": 1888,
+    "outerVkSha256": "sha256:d9b01810e27efa90be056fb79f032c83ec16a3d08a1756cf27a462d69209a87d",
+    "fromSourceVkParityVerified": true,
+    "recursiveSolidityVerifierSha256": "sha256:8d0f3f751febc348f079297b98ffa13ca7c3977d550c6bc1febb850c680ba5e2",
+    "fromSourceSolidityParityVerified": true,
+    "nativeVerifyMs": 9.7,
+    "tamperAttacksRejected": "3/3",
+    "coupledBindingId": "bn254fr:2b68e77a7012313a9555ea84283faec63043bf712ea895f9f25f081ffc3968ff",
+    "foundryEvmTests": {
+      "passed": 14,
+      "failed": 0,
+      "total": 14
+    }
+  },
+  "observedFailureBoundaries": [
+    "Proves recursive UltraHonk-in-UltraHonk verification of both the Apple Silicon SEP zkDSP circuit and the final chunk of the exhaustive 1,138-tx Polygon Mainnet MiMC-5 IVC chain inside a single 10,688-byte EVM proof and enforces ERC-ZKCCP Safe Guard semantics across 14/14 Foundry EVM tests.",
+    "Recursive aggregation compresses verification cost into one EVM call (2.79M gas for proof verification, 4,319 median gas per Safe checkTransaction), but does not eliminate hardware-root trust in the Secure Enclave silicon or retroactively attest historical off-chain fills."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/ccp-recursive-master && (cd evm && forge test -v) && node verify-ccp-recursive.mjs",
+  "receiptSha256": "3d6bcfb728ebaf4aaf4d2f617ef69f66f9137620d1dc2bd380857c2adc65d960"
+}
