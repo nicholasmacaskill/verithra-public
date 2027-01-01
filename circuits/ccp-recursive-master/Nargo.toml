@@ -1,0 +1,6 @@
+[package]
+name = "verithra_ccp_recursive_master"
+type = "bin"
+authors = ["Flocano Labs // Verithra"]
+
+[dependencies]
