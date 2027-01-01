@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-phase3-ultrahonk-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53184349246",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53184349246",
+  "commitSha": "143714898308a7878f19a2970e0424c7d6e75983",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T18:59:58.893Z",
+  "externalInputs": [
+    {
+      "kind": "polygon-pos-mainnet-headers",
+      "chainId": 137,
+      "blocksVerifiedLive": 65,
+      "anonymitySetSize": 64,
+      "finalizedHeadBlock": 100081938,
+      "headerMerkleRoot": "keccak256:a2a8346fae789795e5b9614120b2ecda1f7d9afcfa5795359d2bd2448780acbc"
+    },
+    {
+      "kind": "zktls-venue-allowlist-merkle",
+      "venueCount": 16,
+      "allowlistRoot": "sha256:96904d66a9e8884f98db649f6829da3c476367dd5a78c4bec5d48577f40a0a35",
+      "attestationStatus": "LIVE_TLS13_CIRCUIT_SELF_TEST (EPHEMERAL_CI_NOTARY · READY_FOR_LIVE_BROKER_TLSN)"
+    }
+  ],
+  "metrics": {
+    "provingSystem": "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (EVM Keccak · Full Zero-Knowledge · Zero Local Toxic Waste)",
+    "polygonMptUltraHonkGates": 4094372,
+    "polygonMptVkBitExactMatch": true,
+    "polygonMptVerifyMs": 4.9,
+    "polygonMainnetBlocksVerifiedLive": "65/65",
+    "zktlsVenueBlindUltraHonkGates": 104605,
+    "zktlsVkBitExactMatch": true,
+    "zktlsVerifyMs": 7.1,
+    "adversarialTamperRejected": "4/4 (100.0%)",
+    "totalAuditWallMs": 1760.4
+  },
+  "observedFailureBoundaries": [
+    "Phase 3A cryptographically proves 4 real finalized Polygon Mainnet Polymarket fill receipts (March–June 2026) inside a 64-block anonymity set plus a 9-level finalized head account-state MPT proof confirming the exact same veiled proxy wallet contract; recursive IVC folding across all 1,037 fills is the next compute scaling stage.",
+    "Phase 3B verifies the Domain-Blind zkTLS secp256k1 Notary signature and 16-venue SHA-256 Merkle Allowlist circuit end-to-end against a live TLS 1.3 handshake using a reproducible CI dry-run Notary key; live third-party TLSNotary prop-broker notarization requires the operator to run the local broker session CLI once (zero circuit changes required)."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase3-ultrahonk && npm install && node verify-phase3.mjs",
+  "receiptSha256": "0f175bda7992ccbace5f3af7c90bd16f3f8be505bfc9f6e26a039028e0ffcb81"
+}
