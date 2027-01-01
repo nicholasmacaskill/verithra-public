@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-phase5-polygon-exhaustive-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53195694410",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53195694410",
+  "commitSha": "4ed226dcfb8481fbd6117547b2db8d9b512d11fd",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-01T20:33:38.184Z",
+  "externalInputs": [
+    {
+      "kind": "polygon-pos-mainnet-anonymity-set",
+      "chainId": 137,
+      "blocksVerifiedLive": 256,
+      "headerMerkleRoot": "keccak256:74141b73c9383bc9688f6c20a656eff9d06cc860715716534ad95f939204fbea"
+    },
+    {
+      "kind": "drand-quicknet-mainnet-audit-challenge",
+      "chainHash": "sha256:52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+      "round": 35343873,
+      "randomnessId": "sha256:7723f2cf7a0ac843cf496e38ba35f73255ec8555908921111a533f2f717126c4"
+    }
+  ],
+  "metrics": {
+    "provingSystem": "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (EVM Keccak · Full ZK · Zero Local Toxic Waste)",
+    "ivcVkSha256": "sha256:a17f61deaa52b50f29547fa36c5d25ee7a4f50e37ecde5047fd1087edcc3f167",
+    "ivcFromSourceVkParity": true,
+    "mptVkSha256": "sha256:a6d759ad262ab8e0bd07f71dca0684a3e60c49cc7679032b0979649f8da05a1a",
+    "mptFromSourceVkParity": true,
+    "ivcChunksVerified": "9/9",
+    "totalPolygonTxsAccounted": 1138,
+    "baseballTxsAccounted": 962,
+    "nonBaseballTxsAccounted": 176,
+    "baseballVolumeRoiPct": 5.23,
+    "allWalletPeakRocPct": 31.27,
+    "seasonMerkleRootMimcId": "bn254fr:03cac7038586ce48682349414f67063d5ac2dbe0d72c800736bf92edd565f04a",
+    "polygonAnonymityBlocksLiveVerified": "256/256",
+    "drandMptProofsVerified": "8/8",
+    "avgIvcVerifyMs": 5.9,
+    "avgMptVerifyMs": 6.1,
+    "tamperAttacksRejected": "2/2"
+  },
+  "observedFailureBoundaries": [
+    "Exhaustively proves 100% of all 1,138 March–June 2026 Polygon Mainnet transactions (both 962 MLB+KBO and 176 non-baseball trades in the exact same proxy wallet) across 9 chained IVC proofs + K=8 live Drand-selected unpredictable Receipt-MPT proofs (90.0% detection of 25% ledger fabrication, 99.6% detection of 50% fabrication).",
+    "Bounded statistical cut-and-choose MPT audit rather than simultaneous raw-RLP MPT proving of all 1,138 receipts; late-season July–October settlements outside this 1,138-tx snapshot remain separately tracked in local telemetry."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase5-polygon-exhaustive && npm install && node verify-phase5.mjs",
+  "receiptSha256": "eb5b339c6db6f12b5877ab976450a63e79acbe380c6ae6d65fafb5d151d3a57b"
+}
