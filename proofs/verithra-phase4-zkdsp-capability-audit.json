@@ -6,15 +6,16 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53191573984",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53191573984",
-  "commitSha": "6558dac2c496fc43f7a34f7f788d824c54b26bb0",
+  "githubRunId": "53195434105",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53195434105",
+  "commitSha": "a4f8453dd95291b815d3fa3bf4aad786f82f3845",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-01T19:59:27.201Z",
+  "timestampUtc": "2027-01-01T20:31:12.909Z",
   "externalInputs": [
     {
       "kind": "drand-quicknet-mainnet-beacons",
+      "chainHash": "sha256:52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
       "roundsVerifiedLive": [
         35343304,
         35343305,
@@ -38,19 +39,19 @@
         "seq": 1,
         "mode": "calm_speech",
         "gate_passed": true,
-        "verify_ms": 12.3
+        "verify_ms": 7.6
       },
       {
         "seq": 2,
         "mode": "reactive_spike",
         "gate_passed": false,
-        "verify_ms": 7
+        "verify_ms": 6.5
       },
       {
         "seq": 3,
         "mode": "recovery_speech",
         "gate_passed": true,
-        "verify_ms": 7.4
+        "verify_ms": 7
       }
     ],
     "tamperAttacksRejected": "4/4",
@@ -65,5 +66,5 @@
     "Does not claim mathematical proof of subjective inner human psychology or retroactively attest historical Nov–Dec 2026 local clips; applies strictly to forward hardware-attested capability epochs."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase4-zkdsp-capability && (cd evm && forge test -v) && node verify-phase4.mjs",
-  "receiptSha256": "f460833fb1b249c3887a50ce6f3c3b371b5eda27bec0b96de0ca2df6ea04c583"
+  "receiptSha256": "77218e7e7f7bd6cda9cd5afdecd3dca1db04f5a234c194e28bb9c056b1299f83"
 }
