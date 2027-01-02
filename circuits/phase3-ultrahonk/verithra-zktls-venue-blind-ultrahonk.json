@@ -16,8 +16,10 @@
     "public_inputs_sha256": "sha256:dc6504291fae08aeb225b85bb549117832a071925bc3ac62daedd8715c952ca8",
     "proof_bytes": 9152,
     "prove_ms": 572.1,
-    "verify_ms": 7.6,
-    "tamper_rejected": true
+    "verify_ms": 7.1,
+    "tamper_rejected": true,
+    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53184349246",
+    "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-phase3-ultrahonk-audit.json"
   },
   "public_inputs": {
     "notary_pubkey_x": "secp256k1x:1f9eaf2a065abc526cc173a3c3d96fecb0e4fcec82e4910d80830cac416ec853",

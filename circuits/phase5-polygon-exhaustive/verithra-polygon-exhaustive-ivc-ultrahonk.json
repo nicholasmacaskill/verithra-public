@@ -3,6 +3,8 @@
   "protocol": "Verithra Phase 5: Exhaustive 1,138-Tx Polygon IVC Accounting + Live Drand-Seeded Random MPT Audit (SZK-MPT)",
   "proving_system": "Noir 1.0.0 GA + Barretenberg 6.0.0 UltraHonk (-t evm, full ZK, zero local toxic waste)",
   "generated_at_utc": "2027-01-01T20:29:48.380Z",
+  "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722010",
+  "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-phase5-polygon-exhaustive-audit.json",
   "scope_and_soundness_disclosure": {
     "window_utc": "2026-03-08 to 2026-06-17 (blocks 83,913,240 to 88,635,392)",
     "exhaustive_accounting_coverage": "100% of all 1,138 unique Polygon Mainnet transactions (962 MLB+KBO + 176 non-baseball in the exact same proxy wallet; 1,317 fill+redeem events) verified across 9 chained IVC proofs with zero USD amounts exposed.",
@@ -3144,6 +3146,5 @@
       "receiptsRoot": "keccak256:52711fa29b0b6f20ee47044ec5792bbece837e00d838e000e262ff523795807f",
       "stateRoot": "keccak256:64bc32c3025e9521b561bc3f47296545635ea0b1c2ca641dda92e2a5b6589811"
     }
-  ],
-  "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722010"
+  ]
 }

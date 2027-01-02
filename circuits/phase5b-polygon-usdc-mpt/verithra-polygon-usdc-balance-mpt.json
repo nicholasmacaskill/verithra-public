@@ -27,8 +27,9 @@
     "vkBytes": 1888,
     "publicInputFieldsCount": 86,
     "proveMs": 178072,
-    "verifyMs": 378.4,
-    "tamperTestsRejected": 2
+    "verifyMs": 9.5,
+    "tamperTestsRejected": 2,
+    "localVerifyMs": 378.4
   },
   "vkSha256": "sha256:1657af9e790ed6ec7b7468ed4a7943f6ce1d835839cf6a200626163d17ac5bf9",
   "proofSha256": "sha256:02180a63e241f955f3a799614483708fe117d412751addf9ed2063c1b47cb7a3",
@@ -122,5 +123,7 @@
     "0x00000000000000000000000000000000000000000000000000000000000000e1",
     "0x0000000000000000000000000000000000000000000000000000000000000000"
   ],
-  "opsecGuarantee": "Zero live wallet address, zero transaction hashes, zero raw private storage keys published; keccak256(veiled_wallet || salt) matches Phase 3A & Phase 5A identically."
+  "opsecGuarantee": "Zero live wallet address, zero transaction hashes, zero raw private storage keys published; keccak256(veiled_wallet || salt) matches Phase 3A & Phase 5A identically.",
+  "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339721991",
+  "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-phase5b-polygon-usdc-mpt-audit.json"
 }
