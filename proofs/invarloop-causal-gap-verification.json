@@ -6,12 +6,12 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405282",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722019",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:49:07.332Z",
+  "timestampUtc": "2027-01-02T18:32:47.083Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
@@ -20,21 +20,21 @@
     },
     {
       "repo": "colinhacks/zod",
-      "pinnedCommitSha": "5a99d217c8632356dc8eebb9ba9cfc2259fcc936",
+      "pinnedCommitSha": "cd57d2a39dfafc622565e034719b3157b3f12365",
       "commitsScored": 100
     }
   ],
   "metrics": {
     "externalOssCommitsScored": 200,
     "highRiskFlaggedCommits": 69,
-    "fixTaggedCommitsObserved": 101,
-    "highRiskFixOverlap": 42,
-    "szzScoringP99Ms": 0.0164,
+    "fixTaggedCommitsObserved": 102,
+    "highRiskFixOverlap": 43,
+    "szzScoringP99Ms": 0.0073,
     "rogueSabotageCatchRatePct": 100
   },
   "observedFailureBoundaries": [
     "Heuristic prior SZZ weights calibrated on size/hunk features provide fast sub-millisecond risk triage across external OSS histories, but domain-specific optimal precision (e.g., 89.2% OOS on target fleet) requires per-repository GBDT/logistic refitting against historical fix-inducing commits."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
-  "receiptSha256": "b4c204f6d6549a2e982206cfd16822a0ade31e29225cccdba55cf6a1caba8eb9"
+  "receiptSha256": "a9418af0a0c726f281c99a7fff7c59fc85b324385ca1dbd1e4e5abbf15ae98ff"
 }

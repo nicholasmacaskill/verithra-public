@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405282",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722019",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:49:05.377Z",
+  "timestampUtc": "2027-01-02T18:32:45.068Z",
   "externalInputs": [
     {
       "kind": "synthetic-reference-server",
@@ -47,12 +47,12 @@
       "dualEngineMatrixParity": "6/6 (+0px overflow)",
       "clippedControls": 0
     },
-    "elapsedMs": 11172.8
+    "elapsedMs": 9404.7
   },
   "observedFailureBoundaries": [
     "Synthetic chaos personas replicate deterministic failure classes (TOCTOU booking races, stale JWT tab races, IDOR role probes, 390px WebKit overflow, 68-char Unicode mutation) on a sanitized reference app — they do not replace real user UX research or domain-specific production traffic distributions.",
     "Headless Linux WebKit approximates iOS Safari layout/CSS physics closely but does not reproduce hardware-specific iOS Safari GPU compositor bugs or native onscreen keyboard safe-area animations."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npx playwright install chromium webkit && npm run verify:chaos-swarm",
-  "receiptSha256": "5b6413574ec6035e4c11dc54a91208bd95f24daf016970b3a9e52cd427de99ce"
+  "receiptSha256": "5f42ba2c2765d0b5288c7a927d84b0fc61db55c5c6e2fb753126a16351140826"
 }

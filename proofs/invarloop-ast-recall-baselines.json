@@ -6,26 +6,26 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405282",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722019",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:49:08.077Z",
+  "timestampUtc": "2027-01-02T18:32:47.777Z",
   "externalInputs": [
     {
-      "kind": "disjoint-repoA-to-repoB-labeled-corpus-v0.5.1",
+      "kind": "disjoint-repoA-to-repoB-labeled-corpus-v0.5.2",
       "totalFiles": 56,
       "defects": 28,
       "safeControls": 28,
       "bugClasses": 7,
       "engineParitySha256": {
-        "ast.mjs": "sha256:bc6858642571c1c04c150988070f964eb6118c1a9705885bfa2641d17fc3aabf",
-        "antiunify.mjs": "sha256:a113ffcf3360b29ad6f7756b0fd7a19dbaeebc348b28e4ce9e37f2b75446a6a9",
-        "distill.mjs": "sha256:3ee3171ea1df91992bf4985a475b02b237a4c7aae91a4e19eaa941052afae716",
-        "immune.mjs": "sha256:b4b7fe4257e15e635ee5b7eea98ebedfb8e295e85c8aca4f9286b1b538d257c7",
+        "ast.mjs": "sha256:c1b6b9160329a9aa1aa5224230928017bd7dd23c758ba88d992c22e748490402",
+        "antiunify.mjs": "sha256:8171f5308c046f452a21d7e03babb2c6f2e200fd1114343e1ac91d6999dc8f07",
+        "distill.mjs": "sha256:321df89f99ed470f3a07da68d01182f61c8622ed7fb92bab815a4fbfcb283853",
+        "immune.mjs": "sha256:073595616bf03381042f7b3349c008e609b9b0074bcd084fad1c1537b70df7d5",
         "git.mjs": "sha256:27f96c78e51d3adc2e43b91e336ca81f9daf71ec8c9c990e58814babb0ef103d",
-        "eval-baselines.mjs": "sha256:fa3b085b582f338e0e8e2ef0654fa57d448bd11281750d22eae8382897c91a00"
+        "eval-baselines.mjs": "sha256:0561dfed1191aee203cfc0e25f8ca5788a7783b47cfe54a70109c9f48922fa81"
       }
     }
   ],
@@ -39,16 +39,20 @@
       "bugClassesEvaluated": 7
     },
     "distillationSummary": {
-      "rawCandidatesSynthesized": 11,
+      "noAlphaRawCandidates": 14,
+      "ungatedCandidatesSynthesized": 11,
       "invarLoopAntibodiesTransferred": 7,
+      "totalShippedCanonicalDetectors": 10,
       "canonicalDetectorAntibodies": 4,
       "multiSitePlotkinLggAntibodies": 3,
+      "nonIdentityPlotkinLggAntibodies": 2,
+      "firstSiteChangedPlotkinLggAntibodies": 2,
       "plotkinLggInvocations": 3,
       "nonlinearLggSynthesized": true,
       "scrubberRejected": 0,
       "proprietaryTokensProbed": 5
     },
-    "adversarialScrubberBypassesBlocked": "14/14",
+    "adversarialScrubberBypassesBlocked": "30/30",
     "systems": [
       {
         "system": "Comment-Stripped Regex-Diff Heuristic (Non-AST)",
@@ -61,7 +65,9 @@
         "intraProceduralRecallPct": 100,
         "f1Pct": 72.4,
         "privacyLeaks": 0,
-        "scanMs": 0.64,
+        "astQueryLeaks": 0,
+        "provenanceLeaks": 0,
+        "scanMs": 0.97,
         "falsePositives": [
           {
             "file": "src/safe/parse_try2.ts",
@@ -174,7 +180,9 @@
         "intraProceduralRecallPct": 57.1,
         "f1Pct": 60,
         "privacyLeaks": 0,
-        "scanMs": 2.41,
+        "astQueryLeaks": 0,
+        "provenanceLeaks": 0,
+        "scanMs": 3.55,
         "falsePositives": [],
         "falseNegatives": [
           {
@@ -276,7 +284,128 @@
         ]
       },
       {
-        "system": "Ablated InvarLoop (Gates, Normalization & Scrubber Disabled)",
+        "system": "Ablated InvarLoop A (No Alpha-Norm, No Gates, No Scrubber)",
+        "tp": 12,
+        "fp": 1,
+        "fn": 16,
+        "tn": 27,
+        "precisionPct": 92.3,
+        "recallPct": 42.9,
+        "intraProceduralRecallPct": 57.1,
+        "f1Pct": 58.5,
+        "privacyLeaks": 5,
+        "astQueryLeaks": 5,
+        "provenanceLeaks": 5,
+        "scanMs": 9.91,
+        "falsePositives": [
+          {
+            "file": "src/safe/benign_math_max.ts",
+            "stratum": "benign_stdlib",
+            "bugClass": "benign_stdlib",
+            "note": ""
+          }
+        ],
+        "falseNegatives": [
+          {
+            "file": "src/webhooks/parse1.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/webhooks/parse2.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/webhooks/parse3.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash1.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash2.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash3.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/logic/selfcmp1.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "redundant_self_comparison",
+            "reason": "missed"
+          },
+          {
+            "file": "src/logic/selfcmp2.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "redundant_self_comparison",
+            "reason": "missed"
+          },
+          {
+            "file": "src/logic/selfcmp3.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "redundant_self_comparison",
+            "reason": "missed"
+          },
+          {
+            "file": "src/hard/fn1_json_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unprotected_json_parse",
+            "reason": "First-class function alias (`const decode = JSON.parse; decode(raw)`)"
+          },
+          {
+            "file": "src/hard/fn2_md5_dynamic.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "weak_crypto_md5",
+            "reason": "Computed non-literal algorithm expression (`const alg = 'm' + 'd5'`)"
+          },
+          {
+            "file": "src/hard/fn3_selfcmp_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "redundant_self_comparison",
+            "reason": "Aliased variable self-comparison (`const alias = x; return x === alias`)"
+          },
+          {
+            "file": "src/hard/fn4_shell_tainted_var.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "shell_template_interpolation",
+            "reason": "Dataflow indirection through local string variable (`const cmd = ...; execSync(cmd)`)"
+          },
+          {
+            "file": "src/hard/fn5_fetch_helper.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "Unbounded fetch hidden in generic utility filename outside scanner/worker/route scope"
+          },
+          {
+            "file": "src/hard/fn6_jsx_spread.tsx",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "jsx_target_blank_noopener",
+            "reason": "JSX object spread hides `target: '_blank'` from static attribute check"
+          },
+          {
+            "file": "src/app/api/invoices/route.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "Cross-file wrapper factory (`createElevatedClient()`) obscures service-role identifier"
+          }
+        ]
+      },
+      {
+        "system": "Ablated InvarLoop B (Alpha-Norm On, No Gates, No Scrubber)",
         "tp": 21,
         "fp": 5,
         "fn": 7,
@@ -285,8 +414,10 @@
         "recallPct": 75,
         "intraProceduralRecallPct": 100,
         "f1Pct": 77.8,
-        "privacyLeaks": 5,
-        "scanMs": 3.81,
+        "privacyLeaks": 4,
+        "astQueryLeaks": 0,
+        "provenanceLeaks": 4,
+        "scanMs": 2.86,
         "falsePositives": [
           {
             "file": "src/safe/parse_caller_try.ts",
@@ -365,7 +496,7 @@
         ]
       },
       {
-        "system": "InvarLoop One-Way Glass v0.5.1 (Hybrid Canonical + Gated Plotkin LGG + Scrubber)",
+        "system": "InvarLoop One-Way Glass v0.5.2 (Hybrid Canonical + Gated Plotkin LGG + Scrubber)",
         "tp": 21,
         "fp": 1,
         "fn": 7,
@@ -375,7 +506,9 @@
         "intraProceduralRecallPct": 100,
         "f1Pct": 84,
         "privacyLeaks": 0,
-        "scanMs": 1.72,
+        "astQueryLeaks": 0,
+        "provenanceLeaks": 0,
+        "scanMs": 1.9,
         "falsePositives": [
           {
             "file": "src/safe/parse_caller_try.ts",
@@ -434,8 +567,9 @@
   "observedFailureBoundaries": [
     "Explicitly publishes honest <100% total recall (75.0% overall, 100.0% intra-procedural across 21/21 intra-procedural defects): 7 inter-procedural and dynamic-indirection defects (function aliases, computed string concatenation, aliased self-comparison, local tainted variables, cross-file wrapper factories, JSX spread props, and out-of-scope utility filenames) are intentionally missed by intra-procedural TypeScript AST matching.",
     "Explicitly publishes 1 intra-procedural context-dependent false positive (95.5% precision, 21/22): a helper calling bare JSON.parse() whose same-file caller wraps it in try/catch triggers a conservative warning without inter-procedural call-graph exception propagation.",
-    "Hybrid architecture honestly documented: 4 canonical structural AST detectors + 3 genuine multi-site (k=2) Plotkin LGG classes (including nonlinear `$0 === $0` self-comparison synthesis). Beats fair Comment-Stripped Regex-Diff (72.4% F1), Standard 4-Rule Static Linter (60.0% F1), and Ablated Ungated/Unscrubbed InvarLoop (77.8% F1, 5/5 authentic unscrubbed AST-term leaks) while achieving 84.0% F1, 0/5 leaks, and 14/14 adversarial Purity Scrubber bypass blocks."
+    "Hybrid architecture honestly documented: 4 of 10 shipped canonical structural AST detectors evaluated in Experiment II + 3 multi-site (k=2) Plotkin LGG classes, including 2 strictly non-identity LGG generalizations (JSON.parse($0.$PROP) ⊔ JSON.parse($0) -> JSON.parse($0), and nonlinear $0.$PROP === $0.$PROP ⊔ $0 === $0 -> $0 === $0) where replacing antiUnifyAll with group[0].term breaks Repo B recall.",
+    "5-system causal ablation separates alpha-normalization from structural gates & scrubber: Ablated A (No Alpha-Norm) leaks 5/5 tokens directly inside astQuery.targetTerm AND collapses Repo B recall to 42.9% (58.5% F1); Ablated B (Alpha-Norm On, No Gates/Scrubber) restores 75.0% recall (0/5 astQuery leaks) but suffers 5 FPs (77.8% F1) and 4/5 unscrubbed rule-provenance leaks; Full One-Way Glass v0.5.2 achieves 84.0% F1, 0/5 astQuery & provenance leaks, and 30/30 adversarial Purity Scrubber bypass blocks."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:ast-baselines",
-  "receiptSha256": "36d9c4f19e657cede988e8f40bff2e0ac2cb9ab8e16ab21588e6189a2f940eed"
+  "receiptSha256": "93269f718e25b3c4dcb87726b48df9570007759a26ab465489a68b9c9facfa7a"
 }

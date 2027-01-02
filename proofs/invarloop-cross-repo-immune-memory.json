@@ -6,12 +6,12 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405282",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722019",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:48:53.873Z",
+  "timestampUtc": "2027-01-02T18:32:35.234Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
@@ -25,7 +25,7 @@
     },
     {
       "repo": "colinhacks/zod",
-      "pinnedCommitSha": "5a99d217c8632356dc8eebb9ba9cfc2259fcc936",
+      "pinnedCommitSha": "cd57d2a39dfafc622565e034719b3157b3f12365",
       "filesScanned": 150
     },
     {
@@ -56,16 +56,18 @@
       "shell_template_interpolation": 0
     },
     "oneWayGlassPurityPassPct": 100,
-    "liveOssAstExpressionsDistilled": 40,
-    "liveOssTermsPassingScrubber": 40,
+    "liveOssAstExpressionsDistilled": 42,
+    "liveOssTermsPassingScrubber": 42,
+    "reposContributingLiveOssSamples": 6,
     "purityLeaksDetected": 0,
-    "elapsedMs": 8430.2,
+    "elapsedMs": 9675.3,
     "perRepoSummary": [
       {
         "repo": "honojs/hono",
         "headSha": "120a57190e71",
         "filesScanned": 150,
         "findings": 15,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 1,
           "unbounded_fetch_timeout": 9,
@@ -78,6 +80,7 @@
         "headSha": "a2e9af9e1019",
         "filesScanned": 150,
         "findings": 8,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 4,
           "unbounded_fetch_timeout": 2,
@@ -87,9 +90,10 @@
       },
       {
         "repo": "colinhacks/zod",
-        "headSha": "5a99d217c863",
+        "headSha": "cd57d2a39dfa",
         "filesScanned": 150,
         "findings": 6,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 4,
           "unbounded_fetch_timeout": 0,
@@ -102,6 +106,7 @@
         "headSha": "8148ef012fd5",
         "filesScanned": 44,
         "findings": 1,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 0,
           "unbounded_fetch_timeout": 0,
@@ -114,6 +119,7 @@
         "headSha": "82fcffbb9d57",
         "filesScanned": 146,
         "findings": 7,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 1,
           "unbounded_fetch_timeout": 0,
@@ -126,6 +132,7 @@
         "headSha": "e41be63e2214",
         "filesScanned": 150,
         "findings": 10,
+        "liveOssDistilled": 7,
         "byRule": {
           "unprotected_json_parse": 6,
           "unbounded_fetch_timeout": 4,
@@ -141,5 +148,5 @@
     "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit TypeScript suppression comments on wire-compatibility shims; production triage separates hand-authored vs generated directories."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:oss-ast",
-  "receiptSha256": "7061f1ee020fa4edb5074d183b0af5cb736e4b1217f6158ba0f862d90b7ea7fb"
+  "receiptSha256": "0840bff628240342fa336efc631a79901bef2343888b6999cdc7a8091a981590"
 }

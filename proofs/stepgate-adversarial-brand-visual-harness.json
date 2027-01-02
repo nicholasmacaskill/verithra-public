@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405282",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722019",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:49:05.378Z",
+  "timestampUtc": "2027-01-02T18:32:45.069Z",
   "externalInputs": [
     {
       "kind": "synthetic-reference-server",
@@ -46,11 +46,11 @@
     ],
     "unicodeRtl68CharMutationPass": true,
     "clippedControlsAfterHardening": 0,
-    "elapsedMs": 11172.8
+    "elapsedMs": 9404.7
   },
   "observedFailureBoundaries": [
     "Perceptual brand scoring and native macOS PDFKit raster inspection require Apple Silicon macOS runners; this Linux GitHub Actions witness verifies deterministic DOM geometry, dual-engine WebKit/Chromium occlusion parity, 68-char Unicode stress, and tabnabbing invariants."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npx playwright install chromium webkit && npm run verify:chaos-swarm",
-  "receiptSha256": "d1dd8237fdeb64d3fec9a3f7ce225d68db5ffa52f6539d4b1388e13cd5fb349e"
+  "receiptSha256": "44ed9756dad443e22065d983d6b64ff4c44bb679fb364b766464c5c4e7dc421f"
 }
