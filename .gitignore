@@ -3,3 +3,8 @@
 Cargo.lock
 standards/erc-zkccp-core/out/
 standards/erc-zkccp-core/cache/
+benchmarks/zk-lease-verifier-pareto/canonical_lease_noir/target/
+benchmarks/zk-lease-verifier-pareto/evm/out/
+benchmarks/zk-lease-verifier-pareto/evm/cache/
+verification/node_modules/
+verification/package-lock.json

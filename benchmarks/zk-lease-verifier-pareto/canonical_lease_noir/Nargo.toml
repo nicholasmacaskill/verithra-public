@@ -1,0 +1,7 @@
+[package]
+name = "canonical_lease_noir"
+type = "bin"
+authors = ["Flocano Labs // Verithra"]
+compiler_version = ">=1.0.0"
+
+[dependencies]

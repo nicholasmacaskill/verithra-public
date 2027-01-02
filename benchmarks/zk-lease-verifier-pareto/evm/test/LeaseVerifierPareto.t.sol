@@ -3,6 +3,7 @@ pragma solidity ^0.8.27;
 
 import {Groth16LeaseVerifier} from "../src/Groth16LeaseVerifier.sol";
 import {PlonkLeaseVerifier} from "../src/PlonkLeaseVerifier.sol";
+import {CanonicalHonkLeaseVerifier} from "../src/CanonicalHonkLeaseVerifier.sol";
 import {HonkVerifier} from "../src/HonkVerifier.sol";
 import {RecursiveHonkVerifier} from "../src/RecursiveHonkVerifier.sol";
 
@@ -17,17 +18,21 @@ interface VmPareto {
 }
 
 /// @title LeaseVerifierParetoTest
-/// @notice Apples-to-apples Foundry EVM gas, bytecode, and soundness benchmark across FOUR real
-///         Solidity ZK verifiers for ERC-ZKCCP forward capability leases:
+/// @notice Apples-to-apples Foundry EVM gas, bytecode, and soundness benchmark across FIVE real
+///         Solidity 0.8.27 ZK verifiers for ERC-ZKCCP forward capability leases:
+///           [Strict Identical 7-Input Canonical Lease Circuit — Exact Same 7 Public Inputs]
 ///           1. Groth16 (BN254, circuit-specific Phase-2 gas-floor reference)
 ///           2. Universal BN254 PLONK (EF PSE Round-80 MPC, zero circuit-specific toxic waste)
-///           3. Direct Noir UltraHonk (`HonkVerifier.sol`, Apple SEP P-256 + Drand zkDSP)
-///           4. Recursive UltraHonk-in-UltraHonk (`RecursiveHonkVerifier.sol`, cross-domain master)
+///           3. Canonical 7-Input Noir UltraHonk (`CanonicalHonkLeaseVerifier.sol`, 2,789 gates)
+///           [Rich Non-Native & Cross-Domain Recursive Workload Frontier]
+///           4. Direct Noir UltraHonk (`HonkVerifier.sol`, 97,496-gate Apple SEP P-256 + Drand zkDSP)
+///           5. Recursive UltraHonk-in-UltraHonk (`RecursiveHonkVerifier.sol`, 1,468,855-gate master)
 contract LeaseVerifierParetoTest {
     VmPareto constant vm = VmPareto(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     Groth16LeaseVerifier internal g16;
     PlonkLeaseVerifier internal plonk;
+    CanonicalHonkLeaseVerifier internal canonicalHonk;
     HonkVerifier internal honk;
     RecursiveHonkVerifier internal recHonk;
 
@@ -39,6 +44,9 @@ contract LeaseVerifierParetoTest {
     uint256[24] internal plonkProof;
     uint256[7] internal plonkPub;
 
+    bytes internal canonicalHonkProof;
+    bytes32[] internal canonicalHonkPub;
+
     bytes internal honkProof;
     bytes32[] internal honkPub;
 
@@ -48,6 +56,7 @@ contract LeaseVerifierParetoTest {
     function setUp() public {
         g16 = new Groth16LeaseVerifier();
         plonk = new PlonkLeaseVerifier();
+        canonicalHonk = new CanonicalHonkLeaseVerifier();
         honk = new HonkVerifier();
         recHonk = new RecursiveHonkVerifier();
 
@@ -73,14 +82,26 @@ contract LeaseVerifierParetoTest {
         string[] memory gPub = vm.parseJsonStringArray(pareto, ".groth16.pubSignals");
         for (uint256 i = 0; i < 7; i++) g16Pub[i] = vm.parseUint(gPub[i]);
 
-        // 3. Load Direct Noir UltraHonk proof (Phase 4 zkDSP)
+        // 3. Load Canonical 7-Input Noir UltraHonk proof (exact same 7 public inputs!)
+        string memory cNoir = vm.readFile("../canonical-noir-ultrahonk-proof.json");
+        canonicalHonkProof = vm.parseBytes(string.concat("0x", vm.parseJsonString(cNoir, ".proof_hex")));
+        string[] memory cPub = vm.parseJsonStringArray(cNoir, ".public_inputs_hex");
+        canonicalHonkPub = new bytes32[](cPub.length);
+        for (uint256 i = 0; i < cPub.length; i++) {
+            canonicalHonkPub[i] = vm.parseBytes32(string.concat("0x", cPub[i]));
+            // Enforce exact bit-for-bit public input parity across all 3 identical-circuit backends
+            require(uint256(canonicalHonkPub[i]) == g16Pub[i], "Noir vs Groth16 pub mismatch");
+            require(uint256(canonicalHonkPub[i]) == plonkPub[i], "Noir vs PLONK pub mismatch");
+        }
+
+        // 4. Load Direct Noir UltraHonk proof (Phase 4 zkDSP: 97,496 gates)
         string memory zkdsp = vm.readFile("../../../circuits/phase4-zkdsp-capability/verithra-zkdsp-capability-ultrahonk.json");
         honkProof = vm.parseBytes(string.concat("0x", vm.parseJsonString(zkdsp, ".sessions[0].proof_hex")));
         string[] memory hPub = vm.parseJsonStringArray(zkdsp, ".sessions[0].public_inputs_hex");
         honkPub = new bytes32[](hPub.length);
         for (uint256 i = 0; i < hPub.length; i++) honkPub[i] = vm.parseBytes32(string.concat("0x", hPub[i]));
 
-        // 4. Load Recursive UltraHonk-in-UltraHonk proof (Phase 6 Master)
+        // 5. Load Recursive UltraHonk-in-UltraHonk proof (Phase 6 Master: 1,468,855 gates)
         string memory rec = vm.readFile("../../../circuits/ccp-recursive-master/verithra-ccp-recursive-master.json");
         recProof = vm.parseBytes(string.concat("0x", vm.parseJsonString(rec, ".proof_hex")));
         string[] memory rPub = vm.parseJsonStringArray(rec, ".public_inputs_hex");
@@ -106,7 +127,18 @@ contract LeaseVerifierParetoTest {
         require(!plonk.verifyProof(plonkProof, forged), "forged Universal PLONK must fail");
     }
 
-    function test_03_DirectUltraHonk_VerifyGenuineAndRejectTamper() public {
+    function test_03_CanonicalNoirUltraHonk_VerifyGenuineAndRejectTamper() public {
+        require(address(canonicalHonk).code.length < 24576, "EIP-170");
+        require(canonicalHonk.verify(canonicalHonkProof, canonicalHonkPub), "genuine Canonical Noir UltraHonk must pass");
+
+        bytes32[] memory forged = new bytes32[](canonicalHonkPub.length);
+        for (uint256 i = 0; i < canonicalHonkPub.length; i++) forged[i] = canonicalHonkPub[i];
+        forged[6] = bytes32(uint256(0)); // flip gatePassed
+        vm.expectRevert();
+        canonicalHonk.verify(canonicalHonkProof, forged);
+    }
+
+    function test_04_DirectUltraHonk_VerifyGenuineAndRejectTamper() public {
         require(address(honk).code.length < 24576, "EIP-170");
         require(honk.verify(honkProof, honkPub), "genuine Direct UltraHonk must pass");
 
@@ -117,7 +149,7 @@ contract LeaseVerifierParetoTest {
         honk.verify(honkProof, forged);
     }
 
-    function test_04_RecursiveUltraHonk_VerifyGenuineAndRejectTamper() public {
+    function test_05_RecursiveUltraHonk_VerifyGenuineAndRejectTamper() public {
         require(address(recHonk).code.length < 24576, "EIP-170");
         require(recHonk.verify(recProof, recPub), "genuine Recursive UltraHonk must pass");
 
@@ -137,11 +169,15 @@ contract LeaseVerifierParetoTest {
         require(plonk.verifyProof(plonkProof, plonkPub));
     }
 
-    function test_Bench_03_DirectUltraHonk_SingleVerify() public view {
+    function test_Bench_03_CanonicalNoirUltraHonk_SingleVerify() public view {
+        require(canonicalHonk.verify(canonicalHonkProof, canonicalHonkPub));
+    }
+
+    function test_Bench_04_DirectUltraHonk_SingleVerify() public view {
         require(honk.verify(honkProof, honkPub));
     }
 
-    function test_Bench_04_RecursiveUltraHonk_SingleVerify() public view {
+    function test_Bench_05_RecursiveUltraHonk_SingleVerify() public view {
         require(recHonk.verify(recProof, recPub));
     }
 }

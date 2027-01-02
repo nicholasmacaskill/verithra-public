@@ -84,7 +84,7 @@ function main() {
       halmosProperties.push(m[1]);
       halmosPaths += Number(m[2]);
     }
-    if (halmosFailed > 0 || halmosPassed < 17 || halmosPaths < 100) {
+    if (halmosFailed > 0 || halmosPassed < 20 || halmosPaths < 100) {
       throw new Error(
         `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}, paths=${halmosPaths}`
       );
@@ -150,9 +150,9 @@ function main() {
         zeroDomainTelemetryCoupling: true,
       },
       observedFailureBoundaries: [
-        `Formally checks ${halmosPassed} core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.`,
+        `Formally proves ${halmosPassed} core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, v2.0 ABI pinning, Mode B semantic monotonicity, concrete adapter domain-packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..20 via vm.store base case + 1-step induction over all reachable storage states) via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 bytecode.`,
         `Additionally fuzzes 4 stateful invariants across ${totalFuzzCalls.toLocaleString()} randomized adversarial EVM calls (${totalInvariantAssertions.toLocaleString()} total invariant checks) with 0 violations.`,
-        "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master.",
+        "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master. Residual trusted computing base: Solc 0.8.27 compiler semantics, EVM execution semantics, and Halmos/Z3 SMT solver soundness.",
       ],
       reproduceCommand:
         "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",

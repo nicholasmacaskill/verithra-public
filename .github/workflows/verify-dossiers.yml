@@ -46,6 +46,10 @@ jobs:
         working-directory: verification
         run: npm run verify:haip-szz
 
+      - name: Run Suite 1D — 4-System AST Precision, Recall, F1 & Leakage Baselines
+        working-directory: verification
+        run: npm run verify:ast-baselines
+
       - name: Generate Sigstore Build Provenance Attestation for Receipts
         uses: actions/attest-build-provenance@v2
         with:

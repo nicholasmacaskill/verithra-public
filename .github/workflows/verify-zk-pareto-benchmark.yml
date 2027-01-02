@@ -1,4 +1,4 @@
-name: Verify 4-Way EVM ZK Lease Verifier Pareto Benchmark
+name: Verify 5-Way EVM ZK Lease Verifier Pareto Benchmark
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
 jobs:
   verify-zk-pareto-benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,18 +29,42 @@ jobs:
       - name: Install Foundry (forge)
         uses: foundry-rs/foundry-toolchain@v1
 
-      - name: Run 4-Verifier Foundry EVM Pareto Benchmark (Groth16 vs Universal PLONK vs Direct UltraHonk vs Recursive UltraHonk)
+      - name: Install Official GA Noir (nargo 1.0.0) & Barretenberg (bb 6.0.0)
+        run: |
+          curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          export PATH="$HOME/.nargo/bin:$PATH"
+          noirup -v 1.0.0
+          curl -L https://raw.githubusercontent.com/AztecProtocol/aztec-packages/refs/heads/next/barretenberg/bbup/install | bash
+          export PATH="$HOME/.bb:$PATH"
+          bbup -v 6.0.0
+          echo "$HOME/.nargo/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.bb" >> "$GITHUB_PATH"
+          nargo --version
+          bb --version
+
+      - name: Recompile canonical_lease_noir & Verify Bit-Exact VK/Solidity Parity on x86_64
+        working-directory: benchmarks/zk-lease-verifier-pareto/canonical_lease_noir
+        run: |
+          nargo test
+          nargo compile
+          mkdir -p /tmp/recomp_canonical_noir_vk
+          bb write_vk -t evm -b target/canonical_lease_noir.json -o /tmp/recomp_canonical_noir_vk
+          bb write_solidity_verifier -t evm -k /tmp/recomp_canonical_noir_vk/vk -o /tmp/recomp_canonical_noir_vk/RawCanonicalHonkVerifier.sol
+
+      - name: Run 5-Verifier Foundry EVM Pareto Benchmark (Groth16 vs Universal PLONK vs Canonical/Direct/Recursive UltraHonk)
         working-directory: benchmarks/zk-lease-verifier-pareto/evm
         run: |
           forge test -vv --gas-report | tee /tmp/pareto_gas_report.txt
           forge test --json > /tmp/pareto_forge_summary.json
 
-      - name: Compile Permanent Pareto Benchmark Receipt
+      - name: Compile Permanent 5-Verifier Pareto Benchmark Receipt
         working-directory: benchmarks/zk-lease-verifier-pareto
         run: |
           node verify-pareto-benchmark.mjs \
             --forge-summary /tmp/pareto_forge_summary.json \
             --gas-report /tmp/pareto_gas_report.txt \
+            --recomputed-vk /tmp/recomp_canonical_noir_vk/vk \
+            --recomputed-sol /tmp/recomp_canonical_noir_vk/RawCanonicalHonkVerifier.sol \
             --write-receipt ../../proofs/zk-lease-verifier-pareto-audit.json
 
       - name: Generate Sigstore Build Provenance Attestation
@@ -48,13 +72,13 @@ jobs:
         with:
           subject-path: "proofs/zk-lease-verifier-pareto-audit.json"
 
-      - name: Commit Permanent 4-Verifier Pareto CI Receipt via github-actions[bot]
+      - name: Commit Permanent 5-Verifier Pareto CI Receipt via github-actions[bot]
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add proofs/zk-lease-verifier-pareto-audit.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(proofs): commit third-party 4-way EVM ZK verifier Pareto benchmark CI receipt [skip ci]"
+            git commit -m "chore(proofs): commit third-party 5-way apples-to-apples EVM ZK verifier Pareto benchmark CI receipt [skip ci]"
             git pull --rebase origin main
             git push
           fi

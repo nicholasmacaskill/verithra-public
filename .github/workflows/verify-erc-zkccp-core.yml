@@ -47,7 +47,7 @@ jobs:
           forge test -vv --gas-report
           forge test --json > /tmp/erc_zkccp_core_forge.json
 
-      - name: Run a16z Halmos Z3 SMT Symbolic Formal Verification (14/14 Symbolic Checks)
+      - name: Run a16z Halmos Z3 SMT Symbolic Formal Verification (20/20 Proofs incl. Inductive Bytecode INV-18..20)
         working-directory: standards/erc-zkccp-core
         run: |
           forge clean
