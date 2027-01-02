@@ -114,6 +114,45 @@ contract ExternalCallerHelper {
     }
 }
 
+/// @dev Executes Mode B pre-check, inner state mutation, and post-check inside ONE atomic EVM transaction
+///      so EIP-1153 transient storage persists across the full Safe lifecycle even under `forge --isolate`/`--gas-report`.
+contract ModeBSafeAtomicSimulator {
+    function execNestedAttack(CausalLeaseGuard g, address target, bytes calldata data) external {
+        g.checkTransaction(target, 0, data, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this));
+        g.checkTransaction(target, 0, data, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this));
+    }
+
+    function execMonotonicAndModuleFollowUp(
+        CausalLeaseGuard g,
+        MutableMockExposureOracle expOracle,
+        address target,
+        bytes calldata data,
+        uint256 midExposure,
+        uint256 finalExposure
+    ) external {
+        g.checkTransaction(target, 0, data, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this));
+        expOracle.setExposure(midExposure);
+        g.checkAfterExecution(bytes32(uint256(1)), true);
+
+        // Immediate follow-up inside the SAME tx proves checkAfterExecution cleared EIP-1153 transient lock
+        g.checkModuleTransaction(target, 0, data, 0, address(0x1111));
+        expOracle.setExposure(finalExposure);
+        g.checkAfterModuleExecution(bytes32(uint256(2)), true);
+    }
+
+    function execModuleExposureIncrease(
+        CausalLeaseGuard g,
+        MutableMockExposureOracle expOracle,
+        address target,
+        bytes calldata data,
+        uint256 spikedExposure
+    ) external {
+        g.checkModuleTransaction(target, 0, data, 0, address(0x1111));
+        expOracle.setExposure(spikedExposure);
+        g.checkAfterModuleExecution(bytes32(uint256(3)), true);
+    }
+}
+
 contract CausalLeaseGuardTest {
     VmCore constant vm = VmCore(address(uint160(uint256(keccak256("hevm cheat code")))));
 
@@ -707,12 +746,13 @@ contract CausalLeaseGuardTest {
 
     function test_V22TransientModeBAndModuleGuardEnforceMonotonicityAndResetCleanly() public {
         MutableMockExposureOracle expOracle = new MutableMockExposureOracle();
+        ModeBSafeAtomicSimulator safeSim = new ModeBSafeAtomicSimulator();
         ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](1);
         policies[0] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET,
             SEL_ERC4626_WITHDRAW,
             ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
-            ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, address(this))
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, address(safeSim))
         );
         bytes4[] memory forbidden = new bytes4[](0);
 
@@ -723,33 +763,27 @@ contract CausalLeaseGuardTest {
             LEASE_DURATION,
             COOLDOWN_DURATION,
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
-            ICausalLeaseGuard.SemanticConfig(address(this), expOracle),
+            ICausalLeaseGuard.SemanticConfig(address(safeSim), expOracle),
             policies,
             forbidden
         );
 
         bytes memory goodExit =
-            abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(100), address(this), address(this));
+            abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(100), address(safeSim), address(safeSim));
 
-        // 1. Mode B checkTransaction -> Nested blocked -> checkAfterExecution (100 -> 40) clears EIP-1153 transient lock
+        // 1. Nested checkTransaction inside a single EVM transaction MUST revert NestedExecutionBlocked
         expOracle.setExposure(100);
-        semGuard.checkTransaction(
-            VAULT_TARGET, 0, goodExit, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
-        );
         vm.expectRevert(ICausalLeaseGuard.NestedExecutionBlocked.selector);
-        semGuard.checkTransaction(
-            VAULT_TARGET, 0, goodExit, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
-        );
-        expOracle.setExposure(40);
-        semGuard.checkAfterExecution(bytes32(uint256(1)), true);
+        safeSim.execNestedAttack(semGuard, VAULT_TARGET, goodExit);
 
-        // 2. ModuleGuard parity: immediate follow-up checkModuleTransaction proves transient lock cleared & enforces monotonicity!
-        semGuard.checkModuleTransaction(VAULT_TARGET, 0, goodExit, 0, address(0x1111));
-        expOracle.setExposure(90);
-        vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.ExposureIncreased.selector, 40, 90));
-        semGuard.checkAfterModuleExecution(bytes32(uint256(2)), true);
+        // 2. Monotonic decrease (100 -> 40) clears EIP-1153 transient lock so same-tx ModuleGuard (40 -> 20) succeeds
+        safeSim.execMonotonicAndModuleFollowUp(semGuard, expOracle, VAULT_TARGET, goodExit, 40, 20);
 
-        // 3. Mode A with non-zero guardedAccount enforces UnauthorizedGuardCaller (closes L-01)
+        // 3. ModuleGuard exposure increase (20 -> 90) MUST revert ExposureIncreased(20, 90)
+        vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.ExposureIncreased.selector, 20, 90));
+        safeSim.execModuleExposureIncrease(semGuard, expOracle, VAULT_TARGET, goodExit, 90);
+
+        // 4. Mode A with non-zero guardedAccount enforces UnauthorizedGuardCaller (closes L-01)
         CausalLeaseGuard boundModeA = new CausalLeaseGuard(
             oracle,
             VK_HASH,
@@ -757,13 +791,15 @@ contract CausalLeaseGuardTest {
             LEASE_DURATION,
             COOLDOWN_DURATION,
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
-            ICausalLeaseGuard.SemanticConfig(address(this), IExposureOracle(address(0))),
+            ICausalLeaseGuard.SemanticConfig(address(safeSim), IExposureOracle(address(0))),
             policies,
             forbidden
         );
         ExternalCallerHelper outsider = new ExternalCallerHelper();
         vm.expectRevert(
-            abi.encodeWithSelector(ICausalLeaseGuard.UnauthorizedGuardCaller.selector, address(outsider), address(this))
+            abi.encodeWithSelector(
+                ICausalLeaseGuard.UnauthorizedGuardCaller.selector, address(outsider), address(safeSim)
+            )
         );
         outsider.callCheckTx(boundModeA, VAULT_TARGET, goodExit);
     }
