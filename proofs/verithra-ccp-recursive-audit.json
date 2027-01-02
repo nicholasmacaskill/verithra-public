@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405231",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405231",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339721980",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339721980",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:48:43.970Z",
+  "timestampUtc": "2027-01-02T18:32:12.590Z",
   "externalInputs": [
     {
       "kind": "inner-recursive-zkdsp-proof",
@@ -42,7 +42,7 @@
     "fromSourceVkParityVerified": true,
     "recursiveSolidityVerifierSha256": "sha256:0f54a75642f1d3e4544a7fddf50558496c8eb403a33579a68e60c2bbf014b17f",
     "fromSourceSolidityParityVerified": true,
-    "nativeVerifyMs": 12.1,
+    "nativeVerifyMs": 10.6,
     "tamperAttacksRejected": "5/5",
     "coupledBindingId": "bn254fr:0dadb2b9a74693906c5e6779fd3f0fdb952e0a086775f2f294c1872ad7fc4cca",
     "foundryEvmTests": {
@@ -56,5 +56,5 @@
     "Recursive aggregation compresses verification into one EVM call while explicitly anchoring chunk 8 to Phase 5 chunk 7's verified state commitment (rather than folding chunks 0-7 inside the same recursive proof); hardware-root trust in Secure Enclave silicon and off-chain fill origin remain outside the ZK statement."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/ccp-recursive-master && (cd evm && forge test -v) && node verify-ccp-recursive.mjs",
-  "receiptSha256": "507cc837a5e92e19ee05cbf37c29bd00971029e05b56878c8c9ea8b496a057a5"
+  "receiptSha256": "eee5a99894b34e1d5b2ea2333bd15f96488d61441c900901e8c35fe12686365b"
 }
