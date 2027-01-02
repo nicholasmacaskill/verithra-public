@@ -6,18 +6,18 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53249366774",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53249366774",
-  "commitSha": "44e09170605c77184e454858871669745b9bb67a",
+  "githubRunId": "53322676434",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676434",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T04:41:12.498Z",
+  "timestampUtc": "2027-01-02T16:12:50.124Z",
   "externalInputs": [
     {
       "kind": "domain-agnostic-erc-zkccp-core",
       "causalLeaseGuardSha256": "sha256:9a0a0460a5262260c49bd4a8506621cbb0469dfb0a8516eb6ec580c24fb9b735",
       "interfaceSha256": "sha256:fe53eab6e94629537e5e9e2e6f9b8eb5f4afbac9a0cc5f3c71c2bb0e4610e259",
-      "symbolicProofSuiteSha256": "sha256:3da02044dbcd80e72fcd65ad915440708d4f934fe27819a2ab72961ebeeab603"
+      "symbolicProofSuiteSha256": "sha256:98341813e4e23a51a5820a9568770fa602abf64f378eba4cec466e1d7d6d0f1c"
     }
   ],
   "metrics": {
@@ -34,9 +34,9 @@
     "totalAdversarialFuzzCalls": 128000,
     "totalInvariantAssertions": 512000,
     "invariantViolations": 0,
-    "halmosZ3FormalProofsPassed": 17,
+    "halmosZ3FormalProofsPassed": 20,
     "halmosZ3FormalProofsFailed": 0,
-    "halmosSymbolicPathsProven": 229,
+    "halmosSymbolicPathsProven": 380,
     "halmosPropertiesProven": [
       "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown",
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked",
@@ -46,7 +46,10 @@
       "check_INV15_CalldataRecipientPinningAndDirtyBitsAlwaysEnforced",
       "check_INV16_ExactCalldataLengthBlocksTruncationAndSmuggling",
       "check_INV17_SemanticExposureMonotonicityAndNestingBlocked",
+      "check_INV18_UnboundedInductiveStorageInvariantOnSubmitLeaseProof",
+      "check_INV19_UnboundedInductiveExecutionSafetyAndExitLiveness",
       "check_INV1_ReduceOnlyExitLiveness",
+      "check_INV20_UnboundedInductiveModeBSemanticMonotonicity",
       "check_INV2_RiskOpeningFailsClosed",
       "check_INV3_DelegateCallUnconditionallyBanned",
       "check_INV4_ForbiddenSelectorAlwaysBlocked",
@@ -60,10 +63,10 @@
     "zeroDomainTelemetryCoupling": true
   },
   "observedFailureBoundaries": [
-    "Formally checks 17 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (229 symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.",
+    "Formally proves 20 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, v2.0 ABI pinning, Mode B semantic monotonicity, concrete adapter domain-packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..20 via vm.store base case + 1-step induction over all reachable storage states) via a16z Halmos Z3 SMT symbolic execution (380 symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 bytecode.",
     "Additionally fuzzes 4 stateful invariants across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
-    "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master."
+    "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master. Residual trusted computing base: Solc 0.8.27 compiler semantics, EVM execution semantics, and Halmos/Z3 SMT solver soundness."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",
-  "receiptSha256": "ad9ed864d70c9dd7f7b0b7cdcb94bbe5ad5f562fe377a974b9443e4e43405e26"
+  "receiptSha256": "0aff1567f6d75e2592143c6eae16bd75fd3a1a845372a5b3bbd42353e7a72f2f"
 }
