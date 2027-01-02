@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "erc-zkccp-lean4-formal-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53247521264",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53247521264",
+  "commitSha": "d3e741a8c36cc465aee4b5e071edbe930b1a8446",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-02T04:22:02.789Z",
+  "externalInputs": [
+    {
+      "kind": "lean4-kernel-unbounded-inductive-proofs",
+      "toolchain": "leanprover/lean4:v4.14.0",
+      "leanVersion": "Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)",
+      "sourceSha256": {
+        "Model.lean": "7f25a15e9be6fcb780a3c0e2d14bf5c4863bc294be058299f66e9ce4e5f00e1e",
+        "Theorems.lean": "62ced43f30d7cfa8369e8c39271cc9105f38e974993dd5304ee2991bbbb342cd",
+        "VerifyAxioms.lean": "189fa087a410766fb77ad42d3fbc9682cdf8acc7403f34e054de3c0cedca8646"
+      }
+    }
+  ],
+  "metrics": {
+    "theoremsProven": 19,
+    "expectedTheorems": 19,
+    "sorryCount": 0,
+    "customAxiomCount": 0,
+    "allowedFoundationalAxiomsOnly": true,
+    "unboundedTraceInduction": true,
+    "cleanBuildMs": 2131,
+    "verifiedTheorems": [
+      {
+        "name": "ErcZkccp.theorem1_retroactive_unanchored_impossibility",
+        "axioms": []
+      },
+      {
+        "name": "ErcZkccp.theorem2a_asynchronous_liveness_lower_bound",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem2b_unbounded_state_invariant",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem2c_unbounded_risk_opening_strictly_bounded",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem2c_tight_upper_bound",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem2d_unbounded_monotonic_anti_deletion",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem2e_withheld_and_future_beacon_rejection",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3a_unbounded_reduce_only_exit_liveness",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3b_delegatecall_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3b_safe_gas_refund_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3b_payable_reduce_only_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3b_global_forbidden_overrides_target_policy",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem3c_short_calldata_never_reduce_only",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem4_failed_gate_revokes_lease_and_enforces_cooldown",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem5_cross_chain_rejected",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem5_cross_vault_rejected",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem5_plonk_adapter_zero_aliasing",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem5_ultrahonk_adapter_zero_aliasing",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem6_hybrid_game_hop_bound",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  "observedFailureBoundaries": [
+    "Lean 4 machine-checks unbounded inductive safety, liveness, anti-deletion, domain-separation, canonical BN254_R adapter injectivity, and hybrid game-hop algebra over a 1-to-1 mathematical model of CausalLeaseGuard.sol v1.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 compiler conformance is independently verified by a16z Halmos Z3 (14/14, 210 paths), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
+    "Theorem 6 machine-checks the exact multi-hop hybrid reduction inequality under standard cryptographic assumptions (SNARK knowledge soundness, stateful monotonic hardware EUF-CMA, chain-digest collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core/formal && node verify-lean4.mjs",
+  "receiptSha256": "59141642f5a878d87c9d3bdcca7ce665d07c25d10b44c60ad14560f62e04ee66"
+}
