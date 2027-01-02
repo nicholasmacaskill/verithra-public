@@ -1,6 +1,6 @@
 ---
 title: Causal Capability Lease Guard
-description: Time-bounded ZK capability lease guard with domain separation, beacon-anchored expiry, reduce-only liveness, and DelegateCall rejection
+description: Time-bounded ZK capability lease guard with domain separation, beacon-anchored expiry, ABI-pinned reduce-only liveness, semantic exposure monotonicity, and DelegateCall rejection
 author: Nicholas Alexander MacAskill (@nicholasmacaskill)
 status: Draft
 type: Standards Track
@@ -26,7 +26,7 @@ This ERC resolves both failure modes via amortized, beacon-anchored capability l
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-### Core Interfaces (`IERC165`, `ILeaseVerifier`, and `ICausalLeaseGuard`)
+### Core Interfaces (`IERC165`, `ILeaseVerifier`, `IExposureOracle`, and `ICausalLeaseGuard` v2.0)
 
 ```solidity
 // SPDX-License-Identifier: CC0-1.0
@@ -46,6 +46,11 @@ interface ILeaseVerifier {
     ) external view returns (bool);
 }
 
+interface IExposureOracle {
+    /// @notice Reports an account's aggregate gross risk exposure for post-execution monotonicity (`post <= pre`).
+    function currentExposure(address account) external view returns (uint256);
+}
+
 interface ICausalLeaseGuard is IERC165 {
     enum ExecutionClass {
         RISK_OPENING,
@@ -53,10 +58,23 @@ interface ICausalLeaseGuard is IERC165 {
         FORBIDDEN
     }
 
+    struct ReduceOnlyConstraint {
+        uint32 exactCalldataLength; // 0 = unconstrained; >0 = MUST equal data.length (anti-smuggling)
+        bool pinAddressWord;        // true = ABI word at 4 + pinnedWordIndex*32 MUST equal pinnedAddress with clean upper 96 bits
+        uint8 pinnedWordIndex;      // e.g., 1 for ERC-4626 withdraw(assets, receiver, owner)
+        address pinnedAddress;      // Required beneficiary (e.g., guarded Safe)
+    }
+
     struct PolicyEntry {
         address target;
         bytes4 selector;
         ExecutionClass executionClass;
+        ReduceOnlyConstraint constraint;
+    }
+
+    struct SemanticConfig {
+        address guardedAccount;
+        IExposureOracle exposureOracle;
     }
 
     struct BeaconConfig {
@@ -87,6 +105,10 @@ interface ICausalLeaseGuard is IERC165 {
     error ZeroSelectorReduceOnly(address target);
     error DuplicatePolicyEntry(address target, bytes4 selector);
     error ConflictingSelectorPolicy(address target, bytes4 selector);
+    error ConstraintOnNonReduceOnly(address target, bytes4 selector);
+    error ZeroPinnedAddress(address target, bytes4 selector);
+    error InvalidPinOffset(address target, bytes4 selector);
+    error ZeroGuardedAccount();
 
     // Runtime State-Machine & Guard Errors
     error ReentrancyBlocked();
@@ -107,6 +129,12 @@ interface ICausalLeaseGuard is IERC165 {
     error DelegateCallForbidden();
     error GasRefundForbidden();
     error NonZeroValueOnReduceOnly();
+    error CalldataLengthMismatch(uint256 gotLength, uint32 expectedLength);
+    error DirtyAddressBits();
+    error UnauthorizedRecipient(address got, address expected);
+    error UnauthorizedGuardCaller(address caller, address expectedAccount);
+    error NestedExecutionBlocked();
+    error ExposureIncreased(uint256 preExposure, uint256 postExposure);
 
     event CapabilityLeaseUnlocked(
         uint64 indexed seq,
@@ -130,6 +158,8 @@ interface ICausalLeaseGuard is IERC165 {
     function beaconGenesis() external view returns (uint64);
     function beaconPeriod() external view returns (uint64);
     function maxClockSkew() external view returns (uint64);
+    function guardedAccount() external view returns (address);
+    function exposureOracle() external view returns (IExposureOracle);
     function lastVerifiedSeq() external view returns (uint64);
     function lastBeaconRound() external view returns (uint64);
     function lastChainHead() external view returns (bytes32);
@@ -139,6 +169,7 @@ interface ICausalLeaseGuard is IERC165 {
     function submitLeaseProof(bytes calldata proof, LeaseEnvelope calldata env) external;
     function isRiskEntryUnlocked() external view returns (bool);
     function classifyCall(address target, bytes4 selector) external view returns (ExecutionClass);
+    function getReduceOnlyConstraint(address target, bytes4 selector) external view returns (ReduceOnlyConstraint memory);
     function enforceExecutionPolicy(address target, bytes4 selector) external view;
 
     function checkTransaction(
@@ -153,7 +184,7 @@ interface ICausalLeaseGuard is IERC165 {
         address payable refundReceiver,
         bytes memory signatures,
         address msgSender
-    ) external view;
+    ) external;
 
     function checkAfterExecution(bytes32 txHash, bool success) external;
 }
@@ -164,7 +195,7 @@ interface ICausalLeaseGuard is IERC165 {
 Compliant implementations MUST implement [ERC-165](./eip-165.md) `supportsInterface(bytes4)` and MUST return:
 - `true` for `0x01ffc9a7` (`type(IERC165).interfaceId`),
 - `true` for `0xe6d7a83a` (Safe `ITransactionGuard`: `0x75f0bb52 ^ 0x93271368`),
-- `true` for `0xcfb68153` (`type(ICausalLeaseGuard).interfaceId`), and
+- `true` for `0xfbc86f80` (`type(ICausalLeaseGuard).interfaceId` v2.0), and
 - `false` for `0xffffffff`.
 
 ### Initial State & Configuration Requirements
@@ -209,11 +240,19 @@ Upon deployment, a compliant guard MUST initialize `lastVerifiedSeq == 0`, `last
 4. **`checkTransaction(...)`:**
    - MUST revert `DelegateCallForbidden()` unconditionally whenever `operation != 0`.
    - MUST revert `GasRefundForbidden()` unconditionally whenever `gasPrice != 0 || gasToken != address(0) || refundReceiver != payable(address(0))` (blocking `Safe.handlePayment` native/[ERC-20](./eip-20.md) treasury drain even during lockdown or `REDUCE_ONLY` exits).
+   - If `exposureOracle != address(0)` (Mode B), MUST revert `UnauthorizedGuardCaller` if `msg.sender != guardedAccount`, and MUST revert `NestedExecutionBlocked` if a prior `REDUCE_ONLY` execution has not completed `checkAfterExecution`.
    - MUST derive `selector = data.length >= 4 ? bytes4(data[:4]) : bytes4(0)`.
-   - If `classifyCall(to, selector) == ExecutionClass.REDUCE_ONLY`: MUST revert `NonZeroValueOnReduceOnly()` if `value != 0`, and otherwise MUST return cleanly (never reverting due to expiry, cooldown, or prover outage).
+   - If `classifyCall(to, selector) == ExecutionClass.REDUCE_ONLY`:
+     - MUST revert `NonZeroValueOnReduceOnly()` if `value != 0`.
+     - If `constraint.exactCalldataLength != 0`, MUST revert `CalldataLengthMismatch` unless `data.length == constraint.exactCalldataLength` (closing trailing-byte and dynamic multicall smuggling).
+     - If `constraint.pinAddressWord == true`, MUST extract the 32-byte ABI word at `4 + constraint.pinnedWordIndex * 32`, revert `DirtyAddressBits()` if `(word >> 160) != 0`, and revert `UnauthorizedRecipient` if `address(uint160(word)) != constraint.pinnedAddress` (enabling raw [ERC-4626](./eip-4626.md) `withdraw`/`redeem` pinned to the Safe without wrapper contracts).
+     - If `exposureOracle != address(0)`, MUST snapshot `_preExposureSnapshot = exposureOracle.currentExposure(guardedAccount)` and set `_pendingMonotonicCheck = true`.
+     - Otherwise MUST return cleanly (never reverting due to expiry, cooldown, or prover outage).
    - Otherwise MUST invoke `enforceExecutionPolicy(to, selector)`.
-5. **`checkAfterExecution(bytes32 txHash, bool success)`:** MAY be a gas-free no-op (`pure`) or enforce optional post-execution state invariants.
-6. **Deployer Policy Constraints (`MUST NOT`):** Deployers MUST NOT classify generic batch/router selectors (`multicall`, `batch`, `execute`, `multiSend`), token `approve`/`permit`, or unconstrained arbitrary-recipient withdrawal selectors (such as raw [ERC-4626](./eip-4626.md) `withdraw(uint256,address,address)` or `redeem` where `receiver` is attacker-controlled) as `REDUCE_ONLY`. For [ERC-4626](./eip-4626.md) vaults, `REDUCE_ONLY` exits MUST target an audited recipient-locked wrapper contract whose beneficiary is hardcoded to the guarded smart account.
+5. **`checkAfterExecution(bytes32 txHash, bool success)`:**
+   - In Mode A (`exposureOracle == address(0)`), returns immediately with zero storage writes.
+   - In Mode B (`exposureOracle != address(0)`), MUST verify `msg.sender == guardedAccount`, clear `_pendingMonotonicCheck = false` if active, read `postExposure = exposureOracle.currentExposure(guardedAccount)`, and revert `ExposureIncreased(_preExposureSnapshot, postExposure)` if `postExposure > _preExposureSnapshot`.
+6. **Deployer Policy Constraints (`MUST NOT`):** Deployers MUST NOT classify generic batch/router selectors (`multicall`, `batch`, `execute`, `multiSend`) or token `approve`/`permit` as `REDUCE_ONLY`. Raw [ERC-4626](./eip-4626.md) `withdraw(uint256,address,address)` / `redeem(uint256,address,address)` selectors MUST either configure a v2.0 `ReduceOnlyConstraint` (`exactCalldataLength = 100`, `pinAddressWord = true`, `pinnedWordIndex = 1`, `pinnedAddress = safe`) or route through an audited recipient-locked wrapper.
 
 ## Rationale
 
@@ -231,7 +270,7 @@ Upon deployment, a compliant guard MUST initialize `lastVerifiedSeq == 0`, `last
 
 ## Test Cases
 
-Normative test vectors verifying all state transitions, [ERC-165](./eip-165.md) Safe `v1.5.0` `setGuard` acceptance, Safe `gasPrice`/`gasToken`/`refundReceiver` and payable `value` drain rejection, withheld/future beacon rejection, constructor boundary checks, non-canonical `>= BN254_R` adapter rejection, stateful adversarial invariant fuzzing, and symbolic Z3 proofs over a 1–2 transaction horizon from `setUp()` with unbounded 256-bit symbolic inputs (`bounds: []`) are provided alongside the reference contracts in `standards/erc-zkccp-core/test/` (`CausalLeaseGuard.t.sol`, `CausalLeaseGuardInvariant.t.sol`, and `CausalLeaseGuardSymbolic.t.sol`). Unbounded trace-induction formal proofs (`19/19` theorems over arbitrary finite traces, `0` `sorry`, `0` custom axioms) are machine-checked in Lean 4 (`v4.14.0`) under `standards/erc-zkccp-core/formal/` (`ErcZkccp/Model.lean`, `ErcZkccp/Theorems.lean`, and `ErcZkccp/VerifyAxioms.lean`).
+Normative test vectors verifying all state transitions, [ERC-165](./eip-165.md) Safe `v1.5.0` `setGuard` acceptance, Safe `gasPrice`/`gasToken`/`refundReceiver` and payable `value` drain rejection, withheld/future beacon rejection, constructor boundary checks, non-canonical `>= BN254_R` adapter rejection, v2.0 ABI calldata length/clean-bits recipient pinning, Mode B `checkAfterExecution` exposure monotonicity and anti-nesting, stateful adversarial invariant fuzzing (`128,000` calls), and `17/17` symbolic Z3 proofs over a 1–2 transaction horizon from `setUp()` with unbounded 256-bit symbolic inputs (`bounds: []`) are provided alongside the reference contracts in `standards/erc-zkccp-core/test/` (`CausalLeaseGuard.t.sol`, `CausalLeaseGuardInvariant.t.sol`, and `CausalLeaseGuardSymbolic.t.sol`). Unbounded trace-induction formal proofs (`25/25` theorems over arbitrary finite traces, `0` `sorry`, `0` custom axioms) are machine-checked in Lean 4 (`v4.14.0`) under `standards/erc-zkccp-core/formal/` (`ErcZkccp/Model.lean`, `ErcZkccp/Theorems.lean`, and `ErcZkccp/VerifyAxioms.lean`).
 
 ## Reference Implementation
 

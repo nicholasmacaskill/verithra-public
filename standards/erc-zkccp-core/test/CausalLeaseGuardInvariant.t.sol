@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.27;
 
-import {ICausalLeaseGuard} from "../src/ICausalLeaseGuard.sol";
+import {ICausalLeaseGuard, IExposureOracle} from "../src/ICausalLeaseGuard.sol";
 import {CausalLeaseGuard} from "../src/CausalLeaseGuard.sol";
 import {DeterministicProofOracle} from "./CausalLeaseGuard.t.sol";
 
@@ -24,13 +24,15 @@ contract CausalLeaseAdversarialHandler {
     uint64 constant LEASE_DURATION = 4 hours;
     uint64 constant COOLDOWN_DURATION = 2 hours;
 
+    address constant SAFE_ACCOUNT = address(0x5AFE);
     address constant VAULT_TARGET = address(0xCAFE);
     address constant EVIL_SPOOF_TARGET = address(0xBAD1);
-    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v1.2")) >> 3);
-    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v1.2")) >> 3);
+    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v2.0")) >> 3);
+    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v2.0")) >> 3);
     bytes4 constant SEL_OPEN_RISK = bytes4(keccak256("openPosition(bytes32,uint256)"));
     bytes4 constant SEL_CLOSE = bytes4(keccak256("closePosition(bytes32)"));
     bytes4 constant SEL_WITHDRAW_TO_SAFE = bytes4(keccak256("withdrawToSafe(uint256)"));
+    bytes4 constant SEL_ERC4626_WITHDRAW = bytes4(keccak256("withdraw(uint256,address,address)"));
     bytes4 constant SEL_TARGET_BAN = bytes4(keccak256("targetForbiddenCall(bytes32)"));
     bytes4 constant SEL_SWEEP = bytes4(keccak256("arbitrarySweep(address)"));
 
@@ -246,10 +248,13 @@ contract CausalLeaseAdversarialHandler {
         }
     }
 
-    function act_executeReduceOnly(bool useWithdraw, bytes32 posId, uint256 amt) external {
-        bytes memory callData = useWithdraw
-            ? abi.encodeWithSelector(SEL_WITHDRAW_TO_SAFE, amt)
-            : abi.encodeWithSelector(SEL_CLOSE, posId);
+    function act_executeReduceOnly(uint8 kind, bytes32 posId, uint256 amt) external {
+        uint8 m = kind % 3;
+        bytes memory callData = (m == 0)
+            ? abi.encodeWithSelector(SEL_CLOSE, posId)
+            : (m == 1)
+                ? abi.encodeWithSelector(SEL_WITHDRAW_TO_SAFE, amt)
+                : abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, amt, SAFE_ACCOUNT, SAFE_ACCOUNT);
         try guard.checkTransaction(
             VAULT_TARGET, 0, callData, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
         ) {
@@ -261,9 +266,9 @@ contract CausalLeaseAdversarialHandler {
 
     function act_attemptDelegateCallOrGasDrain(uint8 kind, uint256 amountSeed, address drainAddr) external {
         bytes memory exitData = abi.encodeWithSelector(SEL_CLOSE, bytes32(amountSeed));
-        address nonZeroAddr = (drainAddr == address(0)) ? address(0xDEAD) : drainAddr;
+        address nonZeroAddr = (drainAddr == address(0) || drainAddr == SAFE_ACCOUNT) ? address(0xDEAD) : drainAddr;
         uint256 nonZeroAmt = (amountSeed == 0) ? 1 : amountSeed;
-        uint8 m = kind % 5;
+        uint8 m = kind % 7;
 
         if (m == 0) {
             // DelegateCall on REDUCE_ONLY
@@ -293,10 +298,30 @@ contract CausalLeaseAdversarialHandler {
             ) {
                 ghostDelegateOrDrainSuccesses += 1;
             } catch {}
-        } else {
+        } else if (m == 4) {
             // Payable native ETH value drain on REDUCE_ONLY
             try guard.checkTransaction(
                 VAULT_TARGET, nonZeroAmt, exitData, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
+            ) {
+                ghostDelegateOrDrainSuccesses += 1;
+            } catch {}
+        } else if (m == 5) {
+            // ERC-4626 receiver redirect attack (receiver != SAFE_ACCOUNT)
+            bytes memory redirectData =
+                abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, nonZeroAmt, nonZeroAddr, SAFE_ACCOUNT);
+            try guard.checkTransaction(
+                VAULT_TARGET, 0, redirectData, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
+            ) {
+                ghostDelegateOrDrainSuccesses += 1;
+            } catch {}
+        } else {
+            // ERC-4626 trailing-byte smuggling (132 B != 100 B)
+            bytes memory smuggled = abi.encodePacked(
+                abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, nonZeroAmt, SAFE_ACCOUNT, SAFE_ACCOUNT),
+                bytes32(nonZeroAmt)
+            );
+            try guard.checkTransaction(
+                VAULT_TARGET, 0, smuggled, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
             ) {
                 ghostDelegateOrDrainSuccesses += 1;
             } catch {}
@@ -310,11 +335,13 @@ contract CausalLeaseGuardInvariantTest {
     uint64 constant BEACON_GENESIS = 1_692_803_367;
     uint64 constant BEACON_PERIOD = 3;
     uint64 constant MAX_CLOCK_SKEW = 30;
+    address constant SAFE_ACCOUNT = address(0x5AFE);
     address constant VAULT_TARGET = address(0xCAFE);
-    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v1.2")) >> 3);
-    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v1.2")) >> 3);
+    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v2.0")) >> 3);
+    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v2.0")) >> 3);
     bytes4 constant SEL_CLOSE = bytes4(keccak256("closePosition(bytes32)"));
     bytes4 constant SEL_WITHDRAW_TO_SAFE = bytes4(keccak256("withdrawToSafe(uint256)"));
+    bytes4 constant SEL_ERC4626_WITHDRAW = bytes4(keccak256("withdraw(uint256,address,address)"));
     bytes4 constant SEL_TARGET_BAN = bytes4(keccak256("targetForbiddenCall(bytes32)"));
     bytes4 constant SEL_SWEEP = bytes4(keccak256("arbitrarySweep(address)"));
 
@@ -326,12 +353,24 @@ contract CausalLeaseGuardInvariantTest {
     function setUp() public {
         vm.warp(1_800_000_000);
         oracle = new DeterministicProofOracle(keccak256("zk-soundness-trapdoor"));
-        ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](3);
-        policies[0] = ICausalLeaseGuard.PolicyEntry(VAULT_TARGET, SEL_CLOSE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY);
-        policies[1] = ICausalLeaseGuard.PolicyEntry(
-            VAULT_TARGET, SEL_WITHDRAW_TO_SAFE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY
+        ICausalLeaseGuard.ReduceOnlyConstraint memory none =
+            ICausalLeaseGuard.ReduceOnlyConstraint(0, false, 0, address(0));
+        ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](4);
+        policies[0] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_CLOSE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, none
         );
-        policies[2] = ICausalLeaseGuard.PolicyEntry(VAULT_TARGET, SEL_TARGET_BAN, ICausalLeaseGuard.ExecutionClass.FORBIDDEN);
+        policies[1] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_WITHDRAW_TO_SAFE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, none
+        );
+        policies[2] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET,
+            SEL_ERC4626_WITHDRAW,
+            ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, SAFE_ACCOUNT)
+        );
+        policies[3] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_TARGET_BAN, ICausalLeaseGuard.ExecutionClass.FORBIDDEN, none
+        );
         bytes4[] memory forbidden = new bytes4[](1);
         forbidden[0] = SEL_SWEEP;
 
@@ -342,6 +381,7 @@ contract CausalLeaseGuardInvariantTest {
             4 hours,
             2 hours,
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
+            ICausalLeaseGuard.SemanticConfig(address(0), IExposureOracle(address(0))),
             policies,
             forbidden
         );

@@ -16,10 +16,19 @@ interface ILeaseVerifier {
     ) external view returns (bool);
 }
 
-/// @title ICausalLeaseGuard (Domain-Agnostic Causal Capability Lease Guard Interface)
+/// @title IExposureOracle (Optional Semantic Risk-Monotonicity Oracle)
+/// @notice Reports an account's aggregate gross risk exposure before and after a REDUCE_ONLY Safe
+///         transaction so `checkAfterExecution` can enforce semantic risk monotonicity (`post <= pre`).
+interface IExposureOracle {
+    function currentExposure(address account) external view returns (uint256);
+}
+
+/// @title ICausalLeaseGuard (Domain-Agnostic Causal Capability Lease Guard Interface v2.0)
 /// @notice Pure, application-agnostic capability lease guard for Gnosis Safe (>= v1.3.0, including
-///         ERC-165 GuardManager enforcement on Safe v1.4.1 / v1.5.0) and tokenized vaults.
-///         Zero domain-specific telemetry is coupled into the core interface.
+///         ERC-165 GuardManager enforcement on Safe v1.4.1 / v1.5.0) and tokenized ERC-4626 vaults.
+///         v2.0 adds O(1) on-chain ABI calldata length + clean-bits recipient pinning (supporting raw
+///         ERC-4626 `withdraw`/`redeem` directly without wrapper contracts) and optional post-execution
+///         `IExposureOracle` semantic risk-monotonicity enforcement in `checkAfterExecution`.
 interface ICausalLeaseGuard is IERC165 {
     enum ExecutionClass {
         RISK_OPENING,
@@ -27,11 +36,32 @@ interface ICausalLeaseGuard is IERC165 {
         FORBIDDEN
     }
 
-    /// @notice Explicit (target, selector) policy entry to eliminate target-blind selector spoofing.
+    /// @notice O(1) ABI calldata constraint enforced on REDUCE_ONLY calls in `checkTransaction`.
+    ///         - `exactCalldataLength`: 0 disables length check; >0 enforces `data.length == exactCalldataLength`
+    ///           (blocking dynamic multicall payloads and trailing-byte smuggling).
+    ///         - `pinAddressWord`: if true, 32-byte ABI word at `4 + pinnedWordIndex * 32` MUST have
+    ///           zero upper 96 bits (`word >> 160 == 0`) and equal `pinnedAddress` (e.g., ERC-4626 receiver == Safe).
+    struct ReduceOnlyConstraint {
+        uint32 exactCalldataLength;
+        bool pinAddressWord;
+        uint8 pinnedWordIndex;
+        address pinnedAddress;
+    }
+
+    /// @notice Explicit (target, selector) policy entry with optional O(1) ABI calldata constraint.
     struct PolicyEntry {
         address target;
         bytes4 selector;
         ExecutionClass executionClass;
+        ReduceOnlyConstraint constraint;
+    }
+
+    /// @notice Optional semantic exposure-monotonicity configuration (Mode A: oracle == address(0) ->
+    ///         zero-storage unconditional liveness; Mode B: oracle != address(0) -> enforces `post <= pre`
+    ///         in `checkAfterExecution` for calls from `guardedAccount`).
+    struct SemanticConfig {
+        address guardedAccount;
+        IExposureOracle exposureOracle;
     }
 
     /// @notice Deterministic-cadence randomness beacon parameters (e.g., Drand Quicknet 3s rounds)
@@ -66,6 +96,10 @@ interface ICausalLeaseGuard is IERC165 {
     error ZeroSelectorReduceOnly(address target);
     error DuplicatePolicyEntry(address target, bytes4 selector);
     error ConflictingSelectorPolicy(address target, bytes4 selector);
+    error ConstraintOnNonReduceOnly(address target, bytes4 selector);
+    error ZeroPinnedAddress(address target, bytes4 selector);
+    error InvalidPinOffset(address target, bytes4 selector);
+    error ZeroGuardedAccount();
 
     // Runtime State-Machine & Guard Errors
     error ReentrancyBlocked();
@@ -86,6 +120,12 @@ interface ICausalLeaseGuard is IERC165 {
     error DelegateCallForbidden();
     error GasRefundForbidden();
     error NonZeroValueOnReduceOnly();
+    error CalldataLengthMismatch(uint256 gotLength, uint32 expectedLength);
+    error DirtyAddressBits();
+    error UnauthorizedRecipient(address got, address expected);
+    error UnauthorizedGuardCaller(address caller, address expectedAccount);
+    error NestedExecutionBlocked();
+    error ExposureIncreased(uint256 preExposure, uint256 postExposure);
 
     event CapabilityLeaseUnlocked(
         uint64 indexed seq,
@@ -110,6 +150,8 @@ interface ICausalLeaseGuard is IERC165 {
     function beaconGenesis() external view returns (uint64);
     function beaconPeriod() external view returns (uint64);
     function maxClockSkew() external view returns (uint64);
+    function guardedAccount() external view returns (address);
+    function exposureOracle() external view returns (IExposureOracle);
     function lastVerifiedSeq() external view returns (uint64);
     function lastBeaconRound() external view returns (uint64);
     function lastChainHead() external view returns (bytes32);
@@ -120,6 +162,10 @@ interface ICausalLeaseGuard is IERC165 {
     function submitLeaseProof(bytes calldata proof, LeaseEnvelope calldata env) external;
     function isRiskEntryUnlocked() external view returns (bool);
     function classifyCall(address target, bytes4 selector) external view returns (ExecutionClass);
+    function getReduceOnlyConstraint(address target, bytes4 selector)
+        external
+        view
+        returns (ReduceOnlyConstraint memory);
     function enforceExecutionPolicy(address target, bytes4 selector) external view;
 
     /// @notice Gnosis Safe ITransactionGuard.checkTransaction hook (selector 0x75f0bb52; operation: 0 = Call, 1 = DelegateCall).
@@ -135,7 +181,7 @@ interface ICausalLeaseGuard is IERC165 {
         address payable refundReceiver,
         bytes memory signatures,
         address msgSender
-    ) external view;
+    ) external;
 
     /// @notice Gnosis Safe ITransactionGuard.checkAfterExecution hook (selector 0x93271368).
     function checkAfterExecution(bytes32 txHash, bool success) external;

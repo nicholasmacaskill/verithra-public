@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.27;
 
-import {ICausalLeaseGuard, ILeaseVerifier} from "../src/ICausalLeaseGuard.sol";
+import {ICausalLeaseGuard, IExposureOracle, ILeaseVerifier} from "../src/ICausalLeaseGuard.sol";
 import {CausalLeaseGuard} from "../src/CausalLeaseGuard.sol";
 import {PlonkLeaseAdapter, IRawSnarkPlonkVerifier} from "../src/adapters/PlonkLeaseAdapter.sol";
 import {UltraHonkLeaseAdapter, IRawUltraHonkVerifier} from "../src/adapters/UltraHonkLeaseAdapter.sol";
@@ -132,6 +132,39 @@ contract SymbolicAlwaysTruePlonk is IRawSnarkPlonkVerifier {
     }
 }
 
+contract SymbolicMutableExposureOracle is IExposureOracle {
+    uint256 public exposure;
+
+    function setExposure(uint256 _exp) external {
+        exposure = _exp;
+    }
+
+    function currentExposure(address) external view returns (uint256) {
+        return exposure;
+    }
+}
+
+contract SymbolicExternalCaller {
+    function callCheckTx(CausalLeaseGuard g, address target, bytes calldata data) external returns (bool ok, bytes memory ret) {
+        (ok, ret) = address(g).call(
+            abi.encodeWithSelector(
+                ICausalLeaseGuard.checkTransaction.selector,
+                target,
+                0,
+                data,
+                0,
+                0,
+                0,
+                0,
+                address(0),
+                payable(address(0)),
+                bytes(""),
+                address(this)
+            )
+        );
+    }
+}
+
 /// @title CausalLeaseGuardSymbolicTest (a16z Halmos Z3 SMT Formal Verification Suite — 14/14 Proofs)
 /// @notice Mathematically proves 14 core ERC-ZKCCP invariants over 1-to-2 transition horizons from
 ///         setUp() across the full 256-bit symbolic input space (`bounds: []`, 0 counterexamples):
@@ -152,11 +185,13 @@ contract CausalLeaseGuardSymbolicTest {
     uint64 constant LEASE_DURATION = 4 hours;
     uint64 constant COOLDOWN_DURATION = 2 hours;
 
+    address constant SAFE_ACCOUNT = address(0x5AFE);
     address constant VAULT_TARGET = address(0xCAFE);
-    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v1.2")) >> 3);
-    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v1.2")) >> 3);
+    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v2.0")) >> 3);
+    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v2.0")) >> 3);
     bytes4 constant SEL_CLOSE = bytes4(keccak256("closePosition(bytes32)"));
     bytes4 constant SEL_WITHDRAW_TO_SAFE = bytes4(keccak256("withdrawToSafe(uint256)"));
+    bytes4 constant SEL_ERC4626_WITHDRAW = bytes4(keccak256("withdraw(uint256,address,address)"));
     bytes4 constant SEL_TARGET_BAN = bytes4(keccak256("targetForbiddenCall(bytes32)"));
     bytes4 constant SEL_SWEEP = bytes4(keccak256("arbitrarySweep(address)"));
 
@@ -165,12 +200,24 @@ contract CausalLeaseGuardSymbolicTest {
 
     function setUp() public {
         verifier = new SymbolicLeaseVerifier();
-        ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](3);
-        policies[0] = ICausalLeaseGuard.PolicyEntry(VAULT_TARGET, SEL_CLOSE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY);
-        policies[1] = ICausalLeaseGuard.PolicyEntry(
-            VAULT_TARGET, SEL_WITHDRAW_TO_SAFE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY
+        ICausalLeaseGuard.ReduceOnlyConstraint memory none =
+            ICausalLeaseGuard.ReduceOnlyConstraint(0, false, 0, address(0));
+        ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](4);
+        policies[0] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_CLOSE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, none
         );
-        policies[2] = ICausalLeaseGuard.PolicyEntry(VAULT_TARGET, SEL_TARGET_BAN, ICausalLeaseGuard.ExecutionClass.FORBIDDEN);
+        policies[1] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_WITHDRAW_TO_SAFE, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, none
+        );
+        policies[2] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET,
+            SEL_ERC4626_WITHDRAW,
+            ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, SAFE_ACCOUNT)
+        );
+        policies[3] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET, SEL_TARGET_BAN, ICausalLeaseGuard.ExecutionClass.FORBIDDEN, none
+        );
         bytes4[] memory forbidden = new bytes4[](1);
         forbidden[0] = SEL_SWEEP;
 
@@ -181,6 +228,7 @@ contract CausalLeaseGuardSymbolicTest {
             LEASE_DURATION,
             COOLDOWN_DURATION,
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
+            ICausalLeaseGuard.SemanticConfig(address(0), IExposureOracle(address(0))),
             policies,
             forbidden
         );
@@ -206,8 +254,8 @@ contract CausalLeaseGuardSymbolicTest {
         uint256 gasPrice,
         address gasToken,
         address payable refundReceiver
-    ) internal view returns (bool ok, bytes memory ret) {
-        (ok, ret) = address(guard).staticcall(
+    ) internal returns (bool ok, bytes memory ret) {
+        (ok, ret) = address(guard).call(
             abi.encodeWithSelector(
                 ICausalLeaseGuard.checkTransaction.selector,
                 target,
@@ -227,7 +275,6 @@ contract CausalLeaseGuardSymbolicTest {
 
     function _callCheckTx(address target, uint256 value, bytes memory data, uint8 op)
         internal
-        view
         returns (bool ok, bytes memory ret)
     {
         return _callCheckTxFull(target, value, data, op, 0, address(0), payable(address(0)));
@@ -753,6 +800,7 @@ contract CausalLeaseGuardSymbolicTest {
             LEASE_DURATION,
             COOLDOWN_DURATION,
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
+            ICausalLeaseGuard.SemanticConfig(address(0), IExposureOracle(address(0))),
             policies,
             forbidden
         );
@@ -898,7 +946,7 @@ contract CausalLeaseGuardSymbolicTest {
         address gasToken,
         address payable refundReceiver,
         uint256 ethValue
-    ) public view {
+    ) public {
         if (gasPrice != 0 || gasToken != address(0) || refundReceiver != payable(address(0))) {
             (bool okRefund, bytes memory retRefund) = _callCheckTxFull(
                 VAULT_TARGET, 0, abi.encodeWithSelector(SEL_CLOSE), 0, gasPrice, gasToken, refundReceiver
@@ -957,6 +1005,135 @@ contract CausalLeaseGuardSymbolicTest {
         } else {
             assert(ok);
             assert(guard.leaseExpiresAt() == bt1 + LEASE_DURATION);
+        }
+    }
+
+    /// @notice INV-15 (v2.0 O(1) ABI Calldata Recipient Pinning & Dirty Upper-96-Bit Rejection):
+    ///         Over full 256-bit symbolic (assets, rawReceiverWord, owner) for raw ERC-4626
+    ///         withdraw(uint256,address,address) registered with (exactLen=100, pinWord=1, pinned=SAFE_ACCOUNT):
+    ///           - dirty upper 96 bits -> ALWAYS reverts DirtyAddressBits()
+    ///           - receiver != SAFE_ACCOUNT -> ALWAYS reverts UnauthorizedRecipient
+    ///           - clean receiver == SAFE_ACCOUNT -> ALWAYS succeeds even in genesis lockdown!
+    function check_INV15_CalldataRecipientPinningAndDirtyBitsAlwaysEnforced(
+        uint256 assets,
+        uint256 rawReceiverWord,
+        address owner
+    ) public {
+        bytes memory data = abi.encodePacked(
+            SEL_ERC4626_WITHDRAW, assets, rawReceiverWord, uint256(uint160(owner))
+        );
+        (bool ok, bytes memory ret) = _callCheckTx(VAULT_TARGET, 0, data, 0);
+
+        if ((rawReceiverWord >> 160) != 0) {
+            assert(!ok);
+            assert(ret.length == 4 && bytes4(ret) == ICausalLeaseGuard.DirtyAddressBits.selector);
+        } else if (address(uint160(rawReceiverWord)) != SAFE_ACCOUNT) {
+            assert(!ok);
+            assert(ret.length >= 4 && bytes4(ret) == ICausalLeaseGuard.UnauthorizedRecipient.selector);
+        } else {
+            assert(ok);
+        }
+    }
+
+    /// @notice INV-16 (v2.0 Exact Calldata Length Blocks Truncation & Trailing Multicall Smuggling):
+    ///         Over symbolic (assets, owner, smuggledWord), exact 100 B ERC-4626 withdraw to SAFE_ACCOUNT
+    ///         ALWAYS succeeds while truncated (68 B) and trailing-smuggled (132 B) ALWAYS revert
+    ///         CalldataLengthMismatch.
+    function check_INV16_ExactCalldataLengthBlocksTruncationAndSmuggling(
+        uint256 assets,
+        address owner,
+        bytes32 smuggledWord
+    ) public {
+        bytes memory good = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, assets, SAFE_ACCOUNT, owner);
+        (bool okGood, ) = _callCheckTx(VAULT_TARGET, 0, good, 0);
+        assert(okGood);
+
+        bytes memory smuggled = abi.encodePacked(good, smuggledWord);
+        (bool okSmug, bytes memory retSmug) = _callCheckTx(VAULT_TARGET, 0, smuggled, 0);
+        assert(!okSmug);
+        assert(retSmug.length >= 4 && bytes4(retSmug) == ICausalLeaseGuard.CalldataLengthMismatch.selector);
+
+        bytes memory truncated = abi.encodePacked(SEL_ERC4626_WITHDRAW, assets, uint256(uint160(SAFE_ACCOUNT)));
+        (bool okTrunc, bytes memory retTrunc) = _callCheckTx(VAULT_TARGET, 0, truncated, 0);
+        assert(!okTrunc);
+        assert(retTrunc.length >= 4 && bytes4(retTrunc) == ICausalLeaseGuard.CalldataLengthMismatch.selector);
+    }
+
+    /// @notice INV-17 (v2.0 Semantic Exposure-Delta Monotonicity in checkAfterExecution & Nesting Block):
+    ///         In Mode B (exposureOracle != address(0)):
+    ///           (a) External non-guardedAccount callers ALWAYS revert UnauthorizedGuardCaller;
+    ///           (b) Nested checkTransaction before checkAfterExecution ALWAYS reverts NestedExecutionBlocked;
+    ///           (c) checkAfterExecution ALWAYS reverts ExposureIncreased iff postExp > preExp and ALWAYS
+    ///               succeeds iff postExp <= preExp (clearing pending flag for subsequent exits).
+    function check_INV17_SemanticExposureMonotonicityAndNestingBlocked(
+        uint256 preExp,
+        uint256 postExp,
+        uint256 assets
+    ) public {
+        SymbolicMutableExposureOracle expOracle = new SymbolicMutableExposureOracle();
+        ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](1);
+        policies[0] = ICausalLeaseGuard.PolicyEntry(
+            VAULT_TARGET,
+            SEL_ERC4626_WITHDRAW,
+            ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, address(this))
+        );
+        bytes4[] memory forbidden = new bytes4[](0);
+
+        CausalLeaseGuard semGuard = new CausalLeaseGuard(
+            verifier,
+            VK_HASH,
+            SIGNER_ROOT,
+            LEASE_DURATION,
+            COOLDOWN_DURATION,
+            ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
+            ICausalLeaseGuard.SemanticConfig(address(this), expOracle),
+            policies,
+            forbidden
+        );
+
+        bytes memory exitData = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, assets, address(this), address(this));
+
+        // (a) Unauthorized external caller rejected
+        SymbolicExternalCaller outsider = new SymbolicExternalCaller();
+        (bool okOut, bytes memory retOut) = outsider.callCheckTx(semGuard, VAULT_TARGET, exitData);
+        assert(!okOut);
+        assert(retOut.length >= 4 && bytes4(retOut) == ICausalLeaseGuard.UnauthorizedGuardCaller.selector);
+
+        // (b) Authorized pre-check snapshots preExp & blocks nested re-entry
+        expOracle.setExposure(preExp);
+        semGuard.checkTransaction(
+            VAULT_TARGET, 0, exitData, 0, 0, 0, 0, address(0), payable(address(0)), bytes(""), address(this)
+        );
+        (bool okNested, bytes memory retNested) = address(semGuard).call(
+            abi.encodeWithSelector(
+                ICausalLeaseGuard.checkTransaction.selector,
+                VAULT_TARGET,
+                0,
+                exitData,
+                0,
+                0,
+                0,
+                0,
+                address(0),
+                payable(address(0)),
+                bytes(""),
+                address(this)
+            )
+        );
+        assert(!okNested);
+        assert(retNested.length == 4 && bytes4(retNested) == ICausalLeaseGuard.NestedExecutionBlocked.selector);
+
+        // (c) Post-check enforces exact monotonicity postExp <= preExp
+        expOracle.setExposure(postExp);
+        (bool okAfter, bytes memory retAfter) = address(semGuard).call(
+            abi.encodeWithSelector(ICausalLeaseGuard.checkAfterExecution.selector, bytes32(uint256(1)), true)
+        );
+        if (postExp > preExp) {
+            assert(!okAfter);
+            assert(retAfter.length >= 4 && bytes4(retAfter) == ICausalLeaseGuard.ExposureIncreased.selector);
+        } else {
+            assert(okAfter);
         }
     }
 }

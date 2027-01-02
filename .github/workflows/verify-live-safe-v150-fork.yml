@@ -1,9 +1,10 @@
-name: Verify Live Canonical Safe v1.5.0 + Real EF PSE R80 PLONK + CausalLeaseGuard v1.2 (Base & Polygon Forks)
+name: Verify Live Canonical Safe v1.5.0 + Real EF PSE R80 PLONK + CausalLeaseGuard v2.0 (Base & Polygon Forks)
 
 on:
   push:
     branches: [main]
     paths:
+      - "standards/erc-zkccp-core/src/**"
       - "standards/erc-zkccp-core/script/**"
       - "standards/erc-zkccp-core/scripts/**"
       - ".github/workflows/verify-live-safe-v150-fork.yml"
@@ -71,16 +72,19 @@ jobs:
               ],
               metrics: {
                 safeVersionVerified: "1.5.0",
+                guardVersionVerified: "2.0",
                 baseMainnetForkTotalGas: base.totalGasUsed,
                 polygonMainnetForkTotalGas: poly.totalGasUsed,
-                baseChecksPassed: 9,
-                polygonChecksPassed: 9,
+                baseChecksPassed: 13,
+                polygonChecksPassed: 13,
                 realEfPseR80PlonkProofsVerifiedOnForks: 4,
                 erc165SetGuardZeroGs300: true,
+                rawErc4626CalldataPinningVerifiedLive: true,
+                semanticExposureMonotonicityVerifiedLive: true,
                 reduceOnlyExitLiveDuringCooldown: true
               },
               observedFailureBoundaries: [
-                "Executes real EF PSE Round-80 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard acceptance, genesis block, PLONK unlock, failed-gate cooldown lock, DelegateCall & gas-refund reverts, and REDUCE_ONLY exit liveness during cooldown.",
+                "Executes real EF PSE Round-80 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard acceptance, genesis block, PLONK unlock, failed-gate cooldown lock, DelegateCall & gas-refund reverts, raw ERC-4626 recipient redirect/dirty-bits/trailing-smuggling reverts, Mode B checkAfterExecution ExposureIncreased revert, and raw ERC-4626 withdraw(100, safe, safe) exit liveness during cooldown (26/26 checks).",
                 "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast uses the exact same script with --mode broadcast and an isolated sandbox deployer."
               ],
               reproduceCommand: "git clone https://github.com/nicholasmacaskill/verithra-public.git && node verithra-public/standards/erc-zkccp-core/scripts/live-safe-v150-plonk-harness.mjs --mode fork --network base"

@@ -26,3 +26,9 @@ CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
 #print axioms ErcZkccp.theorem5_plonk_adapter_zero_aliasing
 #print axioms ErcZkccp.theorem5_ultrahonk_adapter_zero_aliasing
 #print axioms ErcZkccp.theorem6_hybrid_game_hop_bound
+#print axioms ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts
+#print axioms ErcZkccp.theorem7b_dirty_address_bits_always_reverts
+#print axioms ErcZkccp.theorem7c_unauthorized_recipient_always_reverts
+#print axioms ErcZkccp.theorem7d_pinned_erc4626_exit_unconditionally_live
+#print axioms ErcZkccp.theorem7e_semantic_exposure_increase_and_nesting_blocked
+#print axioms ErcZkccp.theorem7f_semantic_monotonic_exit_succeeds_and_clears_lock

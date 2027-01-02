@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.27;
 
-import {IERC165, ICausalLeaseGuard, ILeaseVerifier} from "./ICausalLeaseGuard.sol";
+import {IERC165, ICausalLeaseGuard, IExposureOracle, ILeaseVerifier} from "./ICausalLeaseGuard.sol";
 
-/// @title CausalLeaseGuard (ERC-ZKCCP Pure Core Reference Implementation v1.2)
+/// @title CausalLeaseGuard (ERC-ZKCCP Pure Core Reference Implementation v2.0)
 /// @notice Domain-agnostic, ERC-165-compliant, non-reentrant forward capability lease guard:
 ///         1. RISK_OPENING calls revert unless a valid, fresh, beacon-anchored, domain-separated,
 ///            monotonically chained ZK lease is active.
 ///         2. Beacon-anchored expiry (`leaseExpiresAt = beaconTime + sessionLeaseDuration`) closes
 ///            withheld-proof replay attacks in O(1) gas with zero external timestamp oracles.
 ///         3. REDUCE_ONLY calls are strictly scoped to explicit audited non-zero `(target, selector)` pairs
-///            with `value == 0` and ALWAYS bypass proof, expiry, and cooldown checks (zero exit deadlock).
-///         4. DelegateCall (`operation != 0`) and Safe gas refunds (`gasPrice`, `gasToken`, `refundReceiver`)
+///            with `value == 0`, optional O(1) exact calldata-length & clean-bits ABI recipient pinning
+///            (supporting raw ERC-4626 `withdraw`/`redeem` with `receiver == safe`), and ALWAYS bypass
+///            proof, expiry, and cooldown checks (zero exit deadlock).
+///         4. Optional `IExposureOracle` semantic monotonicity in `checkAfterExecution` enforces
+///            `postExposure <= preExposure` on every REDUCE_ONLY call from `guardedAccount` while
+///            blocking nested/reentrant Safe execution.
+///         5. DelegateCall (`operation != 0`) and Safe gas refunds (`gasPrice`, `gasToken`, `refundReceiver`)
 ///            ALWAYS revert unconditionally (eliminating Safe.handlePayment drain during lockdown).
-///         5. ERC-165 `supportsInterface` supports `IERC165` (0x01ffc9a7), Safe `ITransactionGuard`
+///         6. ERC-165 `supportsInterface` supports `IERC165` (0x01ffc9a7), Safe `ITransactionGuard`
 ///            (0xe6d7a83a, required by Safe v1.4.1/v1.5.0 `GuardManager.setGuard`), and `ICausalLeaseGuard`.
 contract CausalLeaseGuard is ICausalLeaseGuard {
     bytes4 public constant SAFE_TRANSACTION_GUARD_INTERFACE_ID = 0xe6d7a83a;
@@ -34,6 +39,8 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
     uint64 public immutable beaconGenesis;
     uint64 public immutable beaconPeriod;
     uint64 public immutable maxClockSkew;
+    address public immutable guardedAccount;
+    IExposureOracle public immutable exposureOracle;
 
     uint64 public lastVerifiedSeq;
     uint64 public lastBeaconRound;
@@ -44,9 +51,16 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
     uint64 public totalUnlockedLeases;
     uint64 public totalCooldownLocks;
 
+    // Mode B semantic risk-monotonicity transient snapshot (untouched when exposureOracle == address(0))
+    bool private _pendingMonotonicCheck;
+    uint256 private _preExposureSnapshot;
+
     /// @notice Primary (target, selector)-scoped execution policy table.
     ///         Defaults to ExecutionClass.RISK_OPENING (0) for all unregistered calls (fail-closed).
     mapping(address => mapping(bytes4 => ExecutionClass)) public callPolicies;
+
+    /// @notice Optional O(1) ABI calldata-length and clean-bits recipient-pinning constraints for REDUCE_ONLY calls.
+    mapping(address => mapping(bytes4 => ReduceOnlyConstraint)) internal _reduceOnlyConstraints;
 
     /// @notice Global FORBIDDEN selectors blocked across ALL targets (e.g., sweep, multicall, Safe admin).
     mapping(bytes4 => bool) public globalForbiddenSelectors;
@@ -65,6 +79,7 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
         uint64 _sessionLeaseDuration,
         uint64 _cooldownDuration,
         BeaconConfig memory _beacon,
+        SemanticConfig memory _semantic,
         PolicyEntry[] memory _initialPolicies,
         bytes4[] memory _globalForbiddenSelectors
     ) {
@@ -79,6 +94,9 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
         if (_beacon.period == 0 || _beacon.period > MAX_BEACON_PERIOD || _beacon.maxClockSkew > MAX_CLOCK_SKEW) {
             revert InvalidBeaconConfig();
         }
+        if (address(_semantic.exposureOracle) != address(0) && _semantic.guardedAccount == address(0)) {
+            revert ZeroGuardedAccount();
+        }
 
         leaseVerifier = _leaseVerifier;
         expectedPolicyVkHash = _expectedPolicyVkHash;
@@ -88,6 +106,8 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
         beaconGenesis = _beacon.genesis;
         beaconPeriod = _beacon.period;
         maxClockSkew = _beacon.maxClockSkew;
+        guardedAccount = _semantic.guardedAccount;
+        exposureOracle = _semantic.exposureOracle;
 
         for (uint256 i = 0; i < _globalForbiddenSelectors.length; i++) {
             globalForbiddenSelectors[_globalForbiddenSelectors[i]] = true;
@@ -102,11 +122,28 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
             ) {
                 revert DuplicatePolicyEntry(entry.target, entry.selector);
             }
-            if (entry.executionClass == ExecutionClass.REDUCE_ONLY) {
+            ReduceOnlyConstraint memory c = entry.constraint;
+            bool hasConstraint = c.exactCalldataLength != 0 || c.pinAddressWord || c.pinnedAddress != address(0);
+            if (entry.executionClass != ExecutionClass.REDUCE_ONLY) {
+                if (hasConstraint) revert ConstraintOnNonReduceOnly(entry.target, entry.selector);
+            } else {
                 if (entry.selector == bytes4(0)) revert ZeroSelectorReduceOnly(entry.target);
                 if (globalForbiddenSelectors[entry.selector]) {
                     revert ConflictingSelectorPolicy(entry.target, entry.selector);
                 }
+                if (c.exactCalldataLength != 0 && c.exactCalldataLength < 4) {
+                    revert InvalidPinOffset(entry.target, entry.selector);
+                }
+                if (c.pinAddressWord) {
+                    if (c.pinnedAddress == address(0)) {
+                        revert ZeroPinnedAddress(entry.target, entry.selector);
+                    }
+                    uint256 requiredLen = 4 + (uint256(c.pinnedWordIndex) + 1) * 32;
+                    if (uint256(c.exactCalldataLength) < requiredLen) {
+                        revert InvalidPinOffset(entry.target, entry.selector);
+                    }
+                }
+                _reduceOnlyConstraints[entry.target][entry.selector] = c;
             }
             callPolicies[entry.target][entry.selector] = entry.executionClass;
         }
@@ -204,6 +241,15 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
     }
 
     /// @inheritdoc ICausalLeaseGuard
+    function getReduceOnlyConstraint(address target, bytes4 selector)
+        external
+        view
+        returns (ReduceOnlyConstraint memory)
+    {
+        return _reduceOnlyConstraints[target][selector];
+    }
+
+    /// @inheritdoc ICausalLeaseGuard
     function enforceExecutionPolicy(address target, bytes4 selector) public view {
         ExecutionClass cls = classifyCall(target, selector);
         if (cls == ExecutionClass.REDUCE_ONLY) {
@@ -221,6 +267,26 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
         }
     }
 
+    function _enforceReduceOnlyCalldata(
+        address to,
+        bytes4 selector,
+        bytes calldata data
+    ) internal view {
+        ReduceOnlyConstraint memory c = _reduceOnlyConstraints[to][selector];
+        if (c.exactCalldataLength != 0 && data.length != uint256(c.exactCalldataLength)) {
+            revert CalldataLengthMismatch(data.length, c.exactCalldataLength);
+        }
+        if (c.pinAddressWord) {
+            uint256 offset = 4 + uint256(c.pinnedWordIndex) * 32;
+            uint256 word = uint256(bytes32(data[offset:offset + 32]));
+            if ((word >> 160) != 0) revert DirtyAddressBits();
+            address actualRecipient = address(uint160(word));
+            if (actualRecipient != c.pinnedAddress) {
+                revert UnauthorizedRecipient(actualRecipient, c.pinnedAddress);
+            }
+        }
+    }
+
     /// @inheritdoc ICausalLeaseGuard
     function checkTransaction(
         address to,
@@ -234,20 +300,48 @@ contract CausalLeaseGuard is ICausalLeaseGuard {
         address payable refundReceiver,
         bytes memory,
         address
-    ) external view {
+    ) external {
         if (operation != 0) revert DelegateCallForbidden();
         if (gasPrice != 0 || gasToken != address(0) || refundReceiver != payable(address(0))) {
             revert GasRefundForbidden();
         }
+        bool hasOracle = address(exposureOracle) != address(0);
+        if (hasOracle) {
+            if (msg.sender != guardedAccount) {
+                revert UnauthorizedGuardCaller(msg.sender, guardedAccount);
+            }
+            if (_pendingMonotonicCheck) revert NestedExecutionBlocked();
+        }
+
         bytes4 selector = data.length >= 4 ? bytes4(data[:4]) : bytes4(0);
         ExecutionClass cls = classifyCall(to, selector);
         if (cls == ExecutionClass.REDUCE_ONLY) {
             if (value != 0) revert NonZeroValueOnReduceOnly();
+            _enforceReduceOnlyCalldata(to, selector, data);
+            if (hasOracle) {
+                _preExposureSnapshot = exposureOracle.currentExposure(guardedAccount);
+                _pendingMonotonicCheck = true;
+            }
             return;
         }
         enforceExecutionPolicy(to, selector);
     }
 
     /// @inheritdoc ICausalLeaseGuard
-    function checkAfterExecution(bytes32, bool) external pure {}
+    function checkAfterExecution(bytes32, bool) external {
+        if (address(exposureOracle) == address(0)) {
+            return;
+        }
+        if (msg.sender != guardedAccount) {
+            revert UnauthorizedGuardCaller(msg.sender, guardedAccount);
+        }
+        if (!_pendingMonotonicCheck) {
+            return;
+        }
+        _pendingMonotonicCheck = false;
+        uint256 postExposure = exposureOracle.currentExposure(guardedAccount);
+        if (postExposure > _preExposureSnapshot) {
+            revert ExposureIncreased(_preExposureSnapshot, postExposure);
+        }
+    }
 }

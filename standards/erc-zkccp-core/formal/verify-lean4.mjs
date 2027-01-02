@@ -35,6 +35,12 @@ const EXPECTED_THEOREMS = [
   "ErcZkccp.theorem5_plonk_adapter_zero_aliasing",
   "ErcZkccp.theorem5_ultrahonk_adapter_zero_aliasing",
   "ErcZkccp.theorem6_hybrid_game_hop_bound",
+  "ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts",
+  "ErcZkccp.theorem7b_dirty_address_bits_always_reverts",
+  "ErcZkccp.theorem7c_unauthorized_recipient_always_reverts",
+  "ErcZkccp.theorem7d_pinned_erc4626_exit_unconditionally_live",
+  "ErcZkccp.theorem7e_semantic_exposure_increase_and_nesting_blocked",
+  "ErcZkccp.theorem7f_semantic_monotonic_exit_succeeds_and_clears_lock",
 ];
 
 function getArg(flag) {

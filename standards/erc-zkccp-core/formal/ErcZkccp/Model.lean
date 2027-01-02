@@ -27,7 +27,18 @@ inductive ExecutionClass where
   | forbidden
   deriving DecidableEq, Repr
 
-/-- Mirror of immutable constructor configuration of `CausalLeaseGuard.sol` v1.2. -/
+/-- Mirror of `ICausalLeaseGuard.ReduceOnlyConstraint` (ERC-ZKCCP v2.0). -/
+structure ReduceOnlyConstraint where
+  exactCalldataLength : Nat
+  pinAddressWord : Bool
+  pinnedWordIndex : Nat
+  pinnedAddress : Nat
+  deriving DecidableEq, Repr
+
+def ReduceOnlyConstraint.none : ReduceOnlyConstraint :=
+  { exactCalldataLength := 0, pinAddressWord := false, pinnedWordIndex := 0, pinnedAddress := 0 }
+
+/-- Mirror of immutable constructor configuration of `CausalLeaseGuard.sol` v2.0. -/
 structure Config where
   chainId : Nat
   guardAddress : Nat
@@ -38,10 +49,13 @@ structure Config where
   beaconGenesis : Nat
   beaconPeriod : Nat
   maxClockSkew : Nat
+  guardedAccount : Nat
+  hasExposureOracle : Bool
   globalForbidden : Nat → Bool
   callPolicies : Nat → Nat → ExecutionClass
+  reduceOnlyConstraints : Nat → Nat → ReduceOnlyConstraint
 
-/-- Constructor validation invariants enforced at deployment (`CausalLeaseGuard.constructor`). -/
+/-- Constructor validation invariants enforced at deployment (`CausalLeaseGuard.constructor` v2.0). -/
 structure Config.WellFormed (cfg : Config) : Prop where
   vk_nonzero : cfg.expectedPolicyVkHash ≠ 0
   signer_nonzero : cfg.authorizedSignerRoot ≠ 0
@@ -52,10 +66,18 @@ structure Config.WellFormed (cfg : Config) : Prop where
   period_pos : 0 < cfg.beaconPeriod
   period_bounded : cfg.beaconPeriod ≤ MAX_BEACON_PERIOD
   skew_bounded : cfg.maxClockSkew ≤ MAX_CLOCK_SKEW
+  oracle_requires_account : cfg.hasExposureOracle = true → cfg.guardedAccount ≠ 0
   reduce_only_nonzero_sel :
     ∀ target sel, cfg.callPolicies target sel = .reduceOnly → sel ≠ 0
   reduce_only_not_globally_forbidden :
     ∀ target sel, cfg.callPolicies target sel = .reduceOnly → cfg.globalForbidden sel = false
+  pin_well_formed :
+    ∀ target sel,
+      let c := cfg.reduceOnlyConstraints target sel
+      c.pinAddressWord = true →
+        cfg.callPolicies target sel = .reduceOnly ∧
+        c.pinnedAddress ≠ 0 ∧
+        4 + (c.pinnedWordIndex + 1) * 32 ≤ c.exactCalldataLength
 
 /-- Mirror of mutable on-chain storage state of `CausalLeaseGuard.sol` v1.2. -/
 structure GuardState where
@@ -120,6 +142,12 @@ inductive GuardError where
   | delegateCallForbidden
   | gasRefundForbidden
   | nonZeroValueOnReduceOnly
+  | calldataLengthMismatch
+  | dirtyAddressBits
+  | unauthorizedRecipient
+  | unauthorizedGuardCaller
+  | nestedExecutionBlocked
+  | exposureIncreased
   deriving DecidableEq, Repr
 
 /-- Deterministic O(1) wall-clock beacon timestamp (`beaconGenesis + round * beaconPeriod`). -/
@@ -213,12 +241,13 @@ def enforceExecutionPolicy
       else
         .ok ()
 
-/-- Parameters of Safe `ITransactionGuard.checkTransaction`. -/
+/-- Parameters of Safe `ITransactionGuard.checkTransaction` (v2.0 includes pinned ABI word). -/
 structure SafeTxCall where
   to : Nat
   value : Nat
   dataLen : Nat
   rawSelector : Nat
+  pinnedWordRaw : Nat
   operation : Nat
   gasPrice : Nat
   gasToken : Nat
@@ -229,7 +258,7 @@ structure SafeTxCall where
 def effectiveSelector (tx : SafeTxCall) : Nat :=
   if tx.dataLen ≥ 4 then tx.rawSelector else 0
 
-/-- Exact mirror of `CausalLeaseGuard.checkTransaction`. -/
+/-- Exact mirror of `CausalLeaseGuard.checkTransaction` Mode A (zero-storage ABI-constrained v2.0). -/
 def checkTransaction
     (cfg : Config)
     (nowTs : Nat)
@@ -246,8 +275,75 @@ def checkTransaction
         if tx.value ≠ 0 then
           .error .nonZeroValueOnReduceOnly
         else
-          .ok ()
+          let c := cfg.reduceOnlyConstraints tx.to sel
+          if c.exactCalldataLength ≠ 0 ∧ tx.dataLen ≠ c.exactCalldataLength then
+            .error .calldataLengthMismatch
+          else if c.pinAddressWord = true then
+            if tx.pinnedWordRaw / (2 ^ 160) ≠ 0 then
+              .error .dirtyAddressBits
+            else if tx.pinnedWordRaw % (2 ^ 160) ≠ c.pinnedAddress then
+              .error .unauthorizedRecipient
+            else
+              .ok ()
+          else
+            .ok ()
     | _ => enforceExecutionPolicy cfg nowTs st tx.to sel
+
+/-- Mode B Semantic Exposure-Monotonicity transient lock & snapshot (`CausalLeaseGuard` v2.0). -/
+structure SemanticSnapshot where
+  pendingMonotonicCheck : Bool
+  preExposure : Nat
+  deriving DecidableEq, Repr
+
+def SemanticSnapshot.idle : SemanticSnapshot :=
+  { pendingMonotonicCheck := false, preExposure := 0 }
+
+/-- Exact mirror of Mode B `checkTransaction` pre-check (when `cfg.hasExposureOracle = true`). -/
+def checkTransactionModeB
+    (cfg : Config)
+    (caller : Nat)
+    (preExp : Nat)
+    (nowTs : Nat)
+    (st : GuardState)
+    (snap : SemanticSnapshot)
+    (tx : SafeTxCall) : Except GuardError SemanticSnapshot :=
+  if tx.operation ≠ 0 then
+    .error .delegateCallForbidden
+  else if tx.gasPrice ≠ 0 ∨ tx.gasToken ≠ 0 ∨ tx.refundReceiver ≠ 0 then
+    .error .gasRefundForbidden
+  else if cfg.hasExposureOracle = true ∧ caller ≠ cfg.guardedAccount then
+    .error .unauthorizedGuardCaller
+  else if cfg.hasExposureOracle = true ∧ snap.pendingMonotonicCheck = true then
+    .error .nestedExecutionBlocked
+  else
+    match checkTransaction cfg nowTs st tx with
+    | .error e => .error e
+    | .ok () =>
+        let sel := effectiveSelector tx
+        match classifyCall cfg tx.to sel with
+        | .reduceOnly =>
+            if cfg.hasExposureOracle = true then
+              .ok { pendingMonotonicCheck := true, preExposure := preExp }
+            else
+              .ok snap
+        | _ => .ok snap
+
+/-- Exact mirror of `CausalLeaseGuard.checkAfterExecution` (v2.0 semantic exposure monotonicity). -/
+def checkAfterExecution
+    (cfg : Config)
+    (caller : Nat)
+    (postExp : Nat)
+    (snap : SemanticSnapshot) : Except GuardError SemanticSnapshot :=
+  if cfg.hasExposureOracle = false then
+    .ok snap
+  else if caller ≠ cfg.guardedAccount then
+    .error .unauthorizedGuardCaller
+  else if snap.pendingMonotonicCheck = false then
+    .ok snap
+  else if postExp > snap.preExposure then
+    .error .exposureIncreased
+  else
+    .ok { pendingMonotonicCheck := false, preExposure := snap.preExposure }
 
 /-- Exact canonical scalar-field & length gate of `PlonkLeaseAdapter.verifyLease`. -/
 def plonkAdapterCanonicalGate (proof : ProofPayload) (env : LeaseEnvelope) : Bool :=

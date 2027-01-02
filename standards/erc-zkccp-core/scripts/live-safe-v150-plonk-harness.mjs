@@ -306,9 +306,9 @@ async function main() {
     const s1 = cubicStep(20270101n, signerKeySecret, 1013904223n);
     const signerRoot = cubicStep(s1, domainPolicyDigest253, 1664525n);
 
-    // 6. Deploy CausalLeaseGuard v1.2 at predictedGuardAddr!
-    const withdrawSel = vault.interface.getFunction("withdrawToSafe").selector;
-    const setGuardSel = safe.interface.getFunction("setGuard").selector;
+    // 6. Deploy CausalLeaseGuard v2.0 in Mode B (IExposureOracle = vault, guardedAccount = safe) at predictedGuardAddr!
+    const withdraw4626Sel = vault.interface.getFunction("withdraw").selector;
+    const sneakyIncSel = vault.interface.getFunction("sneakyRiskIncrease").selector;
     const guardFactory = new ContractFactory(artifacts.guard.abi, artifacts.guard.bytecode, deployer);
     const guard = await guardFactory.deploy(
       adapterAddr,
@@ -317,24 +317,38 @@ async function main() {
       3600, // 1h session lease
       1800, // 30m cooldown
       { genesis: DRAND_QUICKNET_GENESIS, period: DRAND_QUICKNET_PERIOD, maxClockSkew: 60 },
-      [{ target: vaultAddr, selector: withdrawSel, executionClass: 1 }], // REDUCE_ONLY strictly scoped to (vault, withdrawToSafe)
-      [] // keep setGuard allowed once at setup or ban after — demo keeps policies minimal
+      { guardedAccount: safeProxyAddr, exposureOracle: vaultAddr }, // Mode B semantic post-check monotonicity!
+      [
+        {
+          target: vaultAddr,
+          selector: withdraw4626Sel,
+          executionClass: 1, // REDUCE_ONLY: raw ERC-4626 withdraw(assets, receiver, owner) pinned to Safe!
+          constraint: { exactCalldataLength: 100, pinAddressWord: true, pinnedWordIndex: 1, pinnedAddress: safeProxyAddr },
+        },
+        {
+          target: vaultAddr,
+          selector: sneakyIncSel,
+          executionClass: 1, // Misbehaving REDUCE_ONLY target proved blocked by checkAfterExecution ExposureIncreased!
+          constraint: { exactCalldataLength: 0, pinAddressWord: false, pinnedWordIndex: 0, pinnedAddress: "0x0000000000000000000000000000000000000000" },
+        },
+      ],
+      []
     );
-    await recordTx("deploy_CausalLeaseGuard_v1.2", Promise.resolve(guard.deploymentTransaction()));
+    await recordTx("deploy_CausalLeaseGuard_v2.0", Promise.resolve(guard.deploymentTransaction()));
     const guardAddr = await guard.getAddress();
     if (guardAddr.toLowerCase() !== predictedGuardAddr.toLowerCase()) {
       throw new Error(`Guard address mismatch: ${guardAddr} !== ${predictedGuardAddr}`);
     }
-    console.log(`✓ CausalLeaseGuard v1.2 deployed at exact predicted address ${guardAddr}`);
+    console.log(`✓ CausalLeaseGuard v2.0 (Mode B Semantic + ABI Pinning) deployed at exact predicted address ${guardAddr}`);
 
-    // 7. Attach CausalLeaseGuard v1.2 to REAL Canonical Safe v1.5.0 via Safe.execTransaction(setGuard)
+    // 7. Attach CausalLeaseGuard v2.0 to REAL Canonical Safe v1.5.0 via Safe.execTransaction(setGuard)
     //    (Triggers Safe v1.5.0 ERC-165 check: supportsInterface(0xe6d7a83a) == true!)
     const setGuardData = safe.interface.encodeFunctionData("setGuard", [guardAddr]);
     await recordTx(
       "safe_v1.5.0_setGuard_ERC165_pass",
       safe.execTransaction(safeProxyAddr, 0, setGuardData, 0, 0, 0, 0, "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", prevalidatedSig(deployerAddr))
     );
-    console.log("✓ REAL Canonical Safe v1.5.0 accepted CausalLeaseGuard v1.2 via ERC-165 (0xe6d7a83a) — ZERO GS300!");
+    console.log("✓ REAL Canonical Safe v1.5.0 accepted CausalLeaseGuard v2.0 via ERC-165 (0xe6d7a83a) — ZERO GS300!");
 
     // Helper for Safe.execTransaction
     const execSafe = (to, data, { op = 0, gasPrice = 0, staticOnly = false } = {}) => {
@@ -342,7 +356,16 @@ async function main() {
       return staticOnly ? safe.execTransaction.staticCall(...args) : safe.execTransaction(...args);
     };
     const openData = vault.interface.encodeFunctionData("openPosition", [100n]);
-    const reduceData = vault.interface.encodeFunctionData("withdrawToSafe", [100n]);
+    const reduceData = vault.interface.encodeFunctionData("withdraw", [100n, safeProxyAddr, safeProxyAddr]);
+    const attackerAddr = "0x" + "0".repeat(36) + "dEaD";
+    const redirectData = vault.interface.encodeFunctionData("withdraw", [100n, attackerAddr, safeProxyAddr]);
+    const smuggledData = reduceData + "0000000000000000000000000000000000000000000000000000000000001337";
+    const dirtyWord = (1n << 160n) | BigInt(safeProxyAddr);
+    const dirtyBitsData = solidityPacked(
+      ["bytes4", "uint256", "uint256", "uint256"],
+      [withdraw4626Sel, 100n, dirtyWord, BigInt(safeProxyAddr)]
+    );
+    const sneakyIncData = vault.interface.encodeFunctionData("sneakyRiskIncrease", [50n]);
 
     // 8. Verify GENESIS RISK_OPENING reverts live!
     let genesisBlocked = false;
@@ -390,21 +413,31 @@ async function main() {
     await recordTx("submitLeaseProof_2_REAL_PLONK_COOLDOWN", guard.submitLeaseProof(proof2, env2));
     console.log("✓ REAL EF PSE Round-80 BN254 PLONK Proof #2 (gatePassed=false) revoked lease & locked cooldown LIVE!");
 
-    // 12. Verify cooldown blocks RISK_OPENING, DelegateCall, AND Safe gasPrice > 0 refund!
+    // 12. Verify cooldown blocks RISK_OPENING, DelegateCall, Safe gasPrice>0, ERC-4626 redirect/smuggling/dirty-bits, AND sneaky exposure increase!
     let cooldownRiskBlocked = false, delCallBlocked = false, gasRefundBlocked = false;
+    let redirectBlocked = false, smuggledBlocked = false, dirtyBitsBlocked = false, exposureIncBlocked = false;
     try { await execSafe(vaultAddr, openData, { staticOnly: true }); } catch { cooldownRiskBlocked = true; }
     try { await execSafe(vaultAddr, reduceData, { op: 1, staticOnly: true }); } catch { delCallBlocked = true; }
     try { await execSafe(vaultAddr, reduceData, { gasPrice: 1, staticOnly: true }); } catch { gasRefundBlocked = true; }
-    if (!cooldownRiskBlocked || !delCallBlocked || !gasRefundBlocked) {
-      throw new Error(`Cooldown check failed: risk=${cooldownRiskBlocked}, del=${delCallBlocked}, gas=${gasRefundBlocked}`);
+    try { await execSafe(vaultAddr, redirectData, { staticOnly: true }); } catch { redirectBlocked = true; }
+    try { await execSafe(vaultAddr, smuggledData, { staticOnly: true }); } catch { smuggledBlocked = true; }
+    try { await execSafe(vaultAddr, dirtyBitsData, { staticOnly: true }); } catch { dirtyBitsBlocked = true; }
+    try { await execSafe(vaultAddr, sneakyIncData, { staticOnly: true }); } catch { exposureIncBlocked = true; }
+    if (
+      !cooldownRiskBlocked || !delCallBlocked || !gasRefundBlocked ||
+      !redirectBlocked || !smuggledBlocked || !dirtyBitsBlocked || !exposureIncBlocked
+    ) {
+      throw new Error(
+        `v2.0 Cooldown/Semantic check failed: risk=${cooldownRiskBlocked}, del=${delCallBlocked}, gas=${gasRefundBlocked}, redirect=${redirectBlocked}, smuggled=${smuggledBlocked}, dirty=${dirtyBitsBlocked}, expInc=${exposureIncBlocked}`
+      );
     }
-    console.log("✓ [CHECK 3/5] Cooldown blocked RISK_OPENING, DelegateCall, AND Safe gasPrice>0 refund LIVE!");
+    console.log("✓ [CHECK 3/5] Cooldown blocked RISK_OPENING, DelegateCall, gasPrice>0, ERC-4626 redirect, trailing smuggling, dirty-bits, AND checkAfterExecution exposure increase LIVE!");
 
-    // 13. Execute target-scoped REDUCE_ONLY (`withdrawToSafe(100)`) LIVE through Safe v1.5.0 DURING COOLDOWN!
-    await recordTx("safe_exec_REDUCE_ONLY_during_cooldown", execSafe(vaultAddr, reduceData));
+    // 13. Execute RAW ERC-4626 `withdraw(100, safe, safe)` (100 B pinned + Mode B monotonicity) LIVE through Safe v1.5.0 DURING COOLDOWN!
+    await recordTx("safe_exec_RAW_ERC4626_REDUCE_ONLY_during_cooldown", execSafe(vaultAddr, reduceData));
     const expAfterReduce = await vault.openExposure();
     if (expAfterReduce !== 0n) throw new Error(`Expected openExposure=0 after REDUCE_ONLY, got ${expAfterReduce}`);
-    console.log("✓ [CHECK 4/5] Target-scoped REDUCE_ONLY exit SUCCEEDED LIVE through Safe v1.5.0 during active cooldown (openExposure=0)!");
+    console.log("✓ [CHECK 4/5] Raw ERC-4626 withdraw(100, safe, safe) SUCCEEDED LIVE through Safe v1.5.0 during active cooldown (openExposure=0)!");
 
     const feeData = await provider.getFeeData();
     const gasPriceWei = feeData.gasPrice || 10000000n;
@@ -427,7 +460,7 @@ async function main() {
       deployedContracts: {
         plonkLeaseVerifier: plonkVerifierAddr,
         plonkLeaseAdapter: adapterAddr,
-        causalLeaseGuardV12: guardAddr,
+        causalLeaseGuardV20: guardAddr,
         sandboxRecipientLockedVault: vaultAddr,
       },
       plonkProvingSystem: "Universal BN254 PLONK (EF PSE Round-80 ppot_0080_12.ptau)",
@@ -441,7 +474,11 @@ async function main() {
         cooldownRiskOpeningReverted: cooldownRiskBlocked,
         delegateCallReverted: delCallBlocked,
         safeGasRefundReverted: gasRefundBlocked,
-        reduceOnlyExitSucceededDuringCooldown: true,
+        erc4626RedirectToAttackerReverted: redirectBlocked,
+        erc4626TrailingSmugglingReverted: smuggledBlocked,
+        erc4626DirtyHighBitsReverted: dirtyBitsBlocked,
+        checkAfterExecutionExposureIncreaseReverted: exposureIncBlocked,
+        rawErc4626PinnedExitSucceededDuringCooldown: true,
       },
       totalGasUsed: Number(totalGasUsed),
       transactions: txLog,

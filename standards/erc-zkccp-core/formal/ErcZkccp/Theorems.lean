@@ -373,11 +373,12 @@ theorem theorem2e_withheld_and_future_beacon_rejection
 
 /-! ## Theorem 3 — Unbounded Target-Scoped `REDUCE_ONLY` Exit Liveness & Safe Drain Immunity -/
 
-/-- Theorem 3A (Unbounded `REDUCE_ONLY` Exit Liveness):
+/-- Theorem 3A (Unbounded `REDUCE_ONLY` Exit Liveness — Unconstrained & ABI-Constrained):
     For EVERY well-formed `cfg`, EVERY reachable state `st` (after arbitrary `n` transitions,
     regardless of `leaseExpiresAt`, `cooldownUntil`, or a permanently dead verifier), and EVERY
     timestamp `nowTs`, any standard Safe call (`op = 0`, `value = 0`, zero gas refunds, `dataLen ≥ 4`)
-    matching an audited `REDUCE_ONLY` `(to, sel)` pair unconditionally returns `.ok ()`. -/
+    matching an audited `REDUCE_ONLY` `(to, sel)` pair and satisfying its `ReduceOnlyConstraint`
+    unconditionally returns `.ok ()`. -/
 theorem theorem3a_unbounded_reduce_only_exit_liveness
     {cfg : Config} {verifier : VerifierOracle} {tr : List TraceStep} {st : GuardState}
     {nowTs : Nat} {tx : SafeTxCall}
@@ -387,12 +388,33 @@ theorem theorem3a_unbounded_reduce_only_exit_liveness
     (hVal : tx.value = 0)
     (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
     (hData : tx.dataLen ≥ 4)
-    (hReduce : cfg.callPolicies tx.to tx.rawSelector = .reduceOnly) :
+    (hReduce : cfg.callPolicies tx.to tx.rawSelector = .reduceOnly)
+    (hLen : let c := cfg.reduceOnlyConstraints tx.to tx.rawSelector
+            c.exactCalldataLength = 0 ∨ tx.dataLen = c.exactCalldataLength)
+    (hPin : let c := cfg.reduceOnlyConstraints tx.to tx.rawSelector
+            c.pinAddressWord = false ∨
+              (tx.pinnedWordRaw / (2 ^ 160) = 0 ∧ tx.pinnedWordRaw % (2 ^ 160) = c.pinnedAddress)) :
     checkTransaction cfg nowTs st tx = .ok () := by
   have hNotForb : cfg.globalForbidden tx.rawSelector = false :=
     hWf.reduce_only_not_globally_forbidden tx.to tx.rawSelector hReduce
   unfold checkTransaction effectiveSelector classifyCall
-  simp [hOp, hVal, hGas.1, hGas.2.1, hGas.2.2, hData, hNotForb, hReduce]
+  simp only [hOp, ne_eq, not_true_eq_false, ↓reduceIte, hGas.1, hGas.2.1, hGas.2.2, or_self,
+             hData, hNotForb, hReduce, hVal]
+  have hNotLenBad : ¬ ((cfg.reduceOnlyConstraints tx.to tx.rawSelector).exactCalldataLength ≠ 0 ∧
+                       tx.dataLen ≠ (cfg.reduceOnlyConstraints tx.to tx.rawSelector).exactCalldataLength) := by
+    intro hBad
+    cases hLen with
+    | inl hZ => exact hBad.1 hZ
+    | inr hEq => exact hBad.2 hEq
+  rw [if_neg hNotLenBad]
+  cases hPin with
+  | inl hNoPin =>
+      simp [hNoPin]
+  | inr hPinOk =>
+      by_cases hP : (cfg.reduceOnlyConstraints tx.to tx.rawSelector).pinAddressWord = true
+      · rw [if_pos hP]
+        simp [hPinOk.1, hPinOk.2]
+      · rw [if_neg hP]; simp
 
 /-- Theorem 3B (Unconditional `DelegateCall`, Safe Gas-Refund, Payable `REDUCE_ONLY`, & Global `FORBIDDEN` Immunity):
     Holds identically across ALL reachable states, ALL timestamps, and ALL target policies. -/
@@ -561,5 +583,121 @@ theorem theorem6_hybrid_game_hop_bound
     (hGame4Zero : g4 = 0) :
     g0 ≤ advSnark + advSig + advCr + advBcn := by
   omega
+
+/-! ## Theorem 7 (ERC-ZKCCP v2.0) — Calldata Anti-Smuggling, Recipient Pinning & Semantic Risk Monotonicity -/
+
+/-- Theorem 7A: Any `REDUCE_ONLY` call whose calldata length differs from `exactCalldataLength > 0`
+    (truncation or trailing/multicall smuggling) unconditionally reverts `.error .calldataLengthMismatch`. -/
+theorem theorem7a_calldata_length_smuggling_always_reverts
+    {cfg : Config} {nowTs : Nat} {st : GuardState} {tx : SafeTxCall}
+    (hOp : tx.operation = 0)
+    (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
+    (hVal : tx.value = 0)
+    (hCls : classifyCall cfg tx.to (effectiveSelector tx) = .reduceOnly)
+    (hLenPos : (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).exactCalldataLength ≠ 0)
+    (hLenMis : tx.dataLen ≠ (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).exactCalldataLength) :
+    checkTransaction cfg nowTs st tx = .error .calldataLengthMismatch := by
+  unfold checkTransaction
+  simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hCls, hVal, hLenPos, hLenMis]
+
+/-- Theorem 7B: Any pinned `REDUCE_ONLY` call carrying dirty upper 96 bits (`word / 2^160 ≠ 0`)
+    unconditionally reverts `.error .dirtyAddressBits`. -/
+theorem theorem7b_dirty_address_bits_always_reverts
+    {cfg : Config} {nowTs : Nat} {st : GuardState} {tx : SafeTxCall}
+    (hOp : tx.operation = 0)
+    (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
+    (hVal : tx.value = 0)
+    (hCls : classifyCall cfg tx.to (effectiveSelector tx) = .reduceOnly)
+    (hLenOk : tx.dataLen = (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).exactCalldataLength)
+    (hPinOn : (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).pinAddressWord = true)
+    (hDirty : tx.pinnedWordRaw / (2 ^ 160) ≠ 0) :
+    checkTransaction cfg nowTs st tx = .error .dirtyAddressBits := by
+  unfold checkTransaction
+  simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hCls, hVal, hLenOk, hPinOn, hDirty]
+
+/-- Theorem 7C: Any clean-bits pinned `REDUCE_ONLY` call redirecting recipient away from `pinnedAddress`
+    (e.g., ERC-4626 `withdraw(assets, attacker, safe)`) unconditionally reverts `.error .unauthorizedRecipient`. -/
+theorem theorem7c_unauthorized_recipient_always_reverts
+    {cfg : Config} {nowTs : Nat} {st : GuardState} {tx : SafeTxCall}
+    (hOp : tx.operation = 0)
+    (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
+    (hVal : tx.value = 0)
+    (hCls : classifyCall cfg tx.to (effectiveSelector tx) = .reduceOnly)
+    (hLenOk : tx.dataLen = (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).exactCalldataLength)
+    (hPinOn : (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).pinAddressWord = true)
+    (hClean : tx.pinnedWordRaw / (2 ^ 160) = 0)
+    (hBadRecip : tx.pinnedWordRaw % (2 ^ 160) ≠ (cfg.reduceOnlyConstraints tx.to (effectiveSelector tx)).pinnedAddress) :
+    checkTransaction cfg nowTs st tx = .error .unauthorizedRecipient := by
+  unfold checkTransaction
+  simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hCls, hVal, hLenOk, hPinOn, hClean, hBadRecip]
+
+/-- Theorem 7D: Across ALL unbounded reachable states, a well-formed raw ERC-4626 `REDUCE_ONLY` exit
+    with exact length `100 B` and clean `receiver == pinnedAddress` unconditionally returns `.ok ()`. -/
+theorem theorem7d_pinned_erc4626_exit_unconditionally_live
+    {cfg : Config} {verifier : VerifierOracle} {tr : List TraceStep} {st : GuardState}
+    {nowTs : Nat} {tx : SafeTxCall}
+    (hWf : cfg.WellFormed)
+    (hReach : Reachable cfg verifier tr st)
+    (hOp : tx.operation = 0)
+    (hVal : tx.value = 0)
+    (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
+    (hReduce : cfg.callPolicies tx.to tx.rawSelector = .reduceOnly)
+    (hLenExact : tx.dataLen = (cfg.reduceOnlyConstraints tx.to tx.rawSelector).exactCalldataLength)
+    (hLenGe4 : tx.dataLen ≥ 4)
+    (hClean : tx.pinnedWordRaw / (2 ^ 160) = 0)
+    (hGoodRecip : tx.pinnedWordRaw % (2 ^ 160) = (cfg.reduceOnlyConstraints tx.to tx.rawSelector).pinnedAddress) :
+    checkTransaction cfg nowTs st tx = .ok () :=
+  theorem3a_unbounded_reduce_only_exit_liveness hWf hReach hOp hVal hGas hLenGe4 hReduce
+    (Or.inr hLenExact) (Or.inr ⟨hClean, hGoodRecip⟩)
+
+/-- Theorem 7E (Semantic Risk Monotonicity & Anti-Nesting):
+    In Mode B (`hasExposureOracle = true`):
+      (1) Unauthorized callers revert `.error .unauthorizedGuardCaller`;
+      (2) Nested calls while `pendingMonotonicCheck = true` revert `.error .nestedExecutionBlocked`;
+      (3) Any `REDUCE_ONLY` execution whose `postExp > preExp` reverts `.error .exposureIncreased`. -/
+theorem theorem7e_semantic_exposure_increase_and_nesting_blocked
+    {cfg : Config} {caller : Nat} {preExp postExp nowTs : Nat}
+    {st : GuardState} {snap snapPre : SemanticSnapshot} {tx : SafeTxCall}
+    (hOracle : cfg.hasExposureOracle = true)
+    (hOp : tx.operation = 0)
+    (hGas : tx.gasPrice = 0 ∧ tx.gasToken = 0 ∧ tx.refundReceiver = 0)
+    (hCallerOk : caller = cfg.guardedAccount)
+    (hSnapIdle : snap.pendingMonotonicCheck = false)
+    (hCls : classifyCall cfg tx.to (effectiveSelector tx) = .reduceOnly)
+    (hPreOk : checkTransaction cfg nowTs st tx = .ok ())
+    (hSnapEq : checkTransactionModeB cfg caller preExp nowTs st snap tx = .ok snapPre)
+    (hInc : postExp > preExp) :
+    (∀ badCaller, badCaller ≠ cfg.guardedAccount →
+      checkTransactionModeB cfg badCaller preExp nowTs st snap tx = .error .unauthorizedGuardCaller) ∧
+    (checkTransactionModeB cfg caller preExp nowTs st snapPre tx = .error .nestedExecutionBlocked) ∧
+    (checkAfterExecution cfg caller postExp snapPre = .error .exposureIncreased) := by
+  have hSnapVal : snapPre = { pendingMonotonicCheck := true, preExposure := preExp } := by
+    unfold checkTransactionModeB at hSnapEq
+    simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hOracle, hCallerOk, hSnapIdle, hPreOk, hCls] at hSnapEq
+    exact hSnapEq.symm
+  refine ⟨?_, ?_, ?_⟩
+  · intro badCaller hNe
+    unfold checkTransactionModeB
+    simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hOracle, hNe]
+  · rw [hSnapVal]
+    unfold checkTransactionModeB
+    simp [hOp, hGas.1, hGas.2.1, hGas.2.2, hOracle, hCallerOk]
+  · rw [hSnapVal]
+    unfold checkAfterExecution
+    simp [hOracle, hCallerOk, hInc]
+
+/-- Theorem 7F (Semantic Monotonic Exit Completes & Resets Pending Lock):
+    Whenever `postExp ≤ preExp`, `checkAfterExecution` succeeds and returns `pendingMonotonicCheck = false`,
+    preventing permanent guard lockup across arbitrary sequences of `REDUCE_ONLY` exits. -/
+theorem theorem7f_semantic_monotonic_exit_succeeds_and_clears_lock
+    {cfg : Config} {caller preExp postExp : Nat}
+    (hOracle : cfg.hasExposureOracle = true)
+    (hCallerOk : caller = cfg.guardedAccount)
+    (hMono : postExp ≤ preExp) :
+    checkAfterExecution cfg caller postExp { pendingMonotonicCheck := true, preExposure := preExp } =
+      .ok { pendingMonotonicCheck := false, preExposure := preExp } := by
+  unfold checkAfterExecution
+  have hNotGt : ¬ (postExp > preExp) := by omega
+  simp [hOracle, hCallerOk, hNotGt]
 
 end ErcZkccp

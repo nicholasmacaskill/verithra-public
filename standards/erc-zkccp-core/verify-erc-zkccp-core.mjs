@@ -54,7 +54,7 @@ function main() {
     }
   }
 
-  if (failed > 0 || unitPassed < 8 || invPassed < 1 || totalFuzzCalls < 100000) {
+  if (failed > 0 || unitPassed < 10 || invPassed < 1 || totalFuzzCalls < 100000) {
     throw new Error(
       `ERC-ZKCCP Core verification failed: unit=${unitPassed}, invEntries=${invPassed}, calls=${totalFuzzCalls}, failed=${failed}`
     );
@@ -84,7 +84,7 @@ function main() {
       halmosProperties.push(m[1]);
       halmosPaths += Number(m[2]);
     }
-    if (halmosFailed > 0 || halmosPassed < 14 || halmosPaths < 80) {
+    if (halmosFailed > 0 || halmosPassed < 17 || halmosPaths < 100) {
       throw new Error(
         `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}, paths=${halmosPaths}`
       );
