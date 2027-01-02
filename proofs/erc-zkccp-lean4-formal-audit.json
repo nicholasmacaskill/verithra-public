@@ -6,32 +6,32 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53247521264",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53247521264",
-  "commitSha": "d3e741a8c36cc465aee4b5e071edbe930b1a8446",
+  "githubRunId": "53249366749",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53249366749",
+  "commitSha": "44e09170605c77184e454858871669745b9bb67a",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T04:22:02.789Z",
+  "timestampUtc": "2027-01-02T04:39:59.237Z",
   "externalInputs": [
     {
       "kind": "lean4-kernel-unbounded-inductive-proofs",
       "toolchain": "leanprover/lean4:v4.14.0",
       "leanVersion": "Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)",
       "sourceSha256": {
-        "Model.lean": "7f25a15e9be6fcb780a3c0e2d14bf5c4863bc294be058299f66e9ce4e5f00e1e",
-        "Theorems.lean": "62ced43f30d7cfa8369e8c39271cc9105f38e974993dd5304ee2991bbbb342cd",
-        "VerifyAxioms.lean": "189fa087a410766fb77ad42d3fbc9682cdf8acc7403f34e054de3c0cedca8646"
+        "Model.lean": "6b9251ac28ad25b1667a49f11d508bc21da5dd8fcb161b0c5dfc7e2d4723badc",
+        "Theorems.lean": "01c67b1c30456373a4d09e232b4d2902d24bda47adb546f8d6d2267876ee98d7",
+        "VerifyAxioms.lean": "8d449b67f52e69bcae094078f488c6f061e5c5838b35382a5bd64229e07d74ae"
       }
     }
   ],
   "metrics": {
-    "theoremsProven": 19,
-    "expectedTheorems": 19,
+    "theoremsProven": 25,
+    "expectedTheorems": 25,
     "sorryCount": 0,
     "customAxiomCount": 0,
     "allowedFoundationalAxiomsOnly": true,
     "unboundedTraceInduction": true,
-    "cleanBuildMs": 2131,
+    "cleanBuildMs": 3634,
     "verifiedTheorems": [
       {
         "name": "ErcZkccp.theorem1_retroactive_unanchored_impossibility",
@@ -87,7 +87,8 @@
       {
         "name": "ErcZkccp.theorem3a_unbounded_reduce_only_exit_liveness",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
@@ -163,6 +164,44 @@
           "propext",
           "Quot.sound"
         ]
+      },
+      {
+        "name": "ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem7b_dirty_address_bits_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem7c_unauthorized_recipient_always_reverts",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem7d_pinned_erc4626_exit_unconditionally_live",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem7e_semantic_exposure_increase_and_nesting_blocked",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem7f_semantic_monotonic_exit_succeeds_and_clears_lock",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
       }
     ]
   },
@@ -171,5 +210,5 @@
     "Theorem 6 machine-checks the exact multi-hop hybrid reduction inequality under standard cryptographic assumptions (SNARK knowledge soundness, stateful monotonic hardware EUF-CMA, chain-digest collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core/formal && node verify-lean4.mjs",
-  "receiptSha256": "59141642f5a878d87c9d3bdcca7ce665d07c25d10b44c60ad14560f62e04ee66"
+  "receiptSha256": "1cea381967b2c8d46d9894046f4152363745dec2dce212be049504c75bed6c61"
 }
