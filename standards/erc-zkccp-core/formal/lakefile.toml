@@ -1,0 +1,6 @@
+name = "erc_zkccp_formal"
+version = "1.2.0"
+defaultTargets = ["ErcZkccp"]
+
+[[lean_lib]]
+name = "ErcZkccp"
