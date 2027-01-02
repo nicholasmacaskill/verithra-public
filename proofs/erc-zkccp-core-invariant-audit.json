@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334835849",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334835849",
-  "commitSha": "37234d0f2fb86d060f3bbaeb46500e07d03cfd99",
+  "githubRunId": "53335270863",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53335270863",
+  "commitSha": "edcb4203447a97f45fc4da9808399291e192b339",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:53:36.949Z",
+  "timestampUtc": "2027-01-02T17:56:57.872Z",
   "externalInputs": [
     {
       "kind": "domain-agnostic-erc-zkccp-core",
@@ -36,7 +36,7 @@
     "invariantViolations": 0,
     "halmosZ3FormalProofsPassed": 21,
     "halmosZ3FormalProofsFailed": 0,
-    "halmosSymbolicPathsProven": 412,
+    "halmosSymbolicPathsProven": 346,
     "halmosPropertiesProven": [
       "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown",
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked",
@@ -60,14 +60,38 @@
       "check_INV8_CrossChainAndCrossVaultReplayRejected",
       "check_INV9_UnregisteredTargetCannotSpoofReduceOnlySelector"
     ],
+    "halmosPerPropertyPaths": {
+      "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown": 21,
+      "check_INV11_ReentrancyOnSubmitLeaseProofBlocked": 9,
+      "check_INV12_AdapterDomainPackingAndAntiMalleability": 5,
+      "check_INV13_SafeGasRefundAndReduceOnlyValueAlwaysBlocked": 10,
+      "check_INV14_WithheldStaleAndFutureBeaconProofsAlwaysRejected": 12,
+      "check_INV15_CalldataRecipientPinningAndDirtyBitsAlwaysEnforced": 5,
+      "check_INV16_ExactCalldataLengthBlocksTruncationAndSmuggling": 1,
+      "check_INV17_SemanticExposureMonotonicityAndNestingBlocked": 2,
+      "check_INV18_UnboundedInductiveStorageInvariantOnSubmitLeaseProof": 75,
+      "check_INV19_UnboundedInductiveExecutionSafetyAndExitLiveness": 43,
+      "check_INV1_ReduceOnlyExitLiveness": 11,
+      "check_INV20_UnboundedInductiveModeBSemanticMonotonicity": 9,
+      "check_INV21_UnboundedSafeSelfCallBlockAndModuleGuardParity": 11,
+      "check_INV2_RiskOpeningFailsClosed": 27,
+      "check_INV3_DelegateCallUnconditionallyBanned": 11,
+      "check_INV4_ForbiddenSelectorAlwaysBlocked": 9,
+      "check_INV5_StaleBeaconAndReplayAlwaysRevert": 27,
+      "check_INV6_InvalidProofCannotMutateOrGriefState": 15,
+      "check_INV7_CooldownLockPreventsPrematureUnlock": 15,
+      "check_INV8_CrossChainAndCrossVaultReplayRejected": 6,
+      "check_INV9_UnregisteredTargetCannotSpoofReduceOnlySelector": 22
+    },
+    "halmosLoopUnrollingWarnings": 0,
     "halmosBoundsEmpty": true,
     "zeroDomainTelemetryCoupling": true
   },
   "observedFailureBoundaries": [
-    "Formally proves 21 core safety, Mode A exit-liveness, replay-resistance, beacon-anchored monotonic cooldown revocation, reentrancy, Safe self-call blocking, Safe v1.5.0 IModuleGuard parity, gas-refund blocking, v2.2 multi-word ABI pinning (receiver + owner), EIP-1153 transient Mode B monotonicity & lock-reset, concrete 7-input PLONK & UltraHonk adapter domain packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..21 via vm.store base case + 1-step induction over Slots 0..3) via a16z Halmos Z3 SMT symbolic execution (412 symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 Cancun bytecode.",
+    "Formally proves 21 core safety, Mode A exit-liveness, replay-resistance, beacon-anchored monotonic cooldown revocation, reentrancy, Safe self-call blocking, Safe v1.5.0 IModuleGuard parity, gas-refund blocking, v2.2 multi-word ABI pinning (receiver + owner), EIP-1153 transient Mode B monotonicity & lock-reset, concrete 7-input PLONK & UltraHonk adapter domain packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..21 via vm.store base case + 1-step induction over Slots 0..3) via a16z Halmos Z3 SMT symbolic execution (346 symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 Cancun bytecode.",
     "Additionally fuzzes 4 stateful invariants across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
     "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle on fixed-immutable guard deployments while INV-12 symbolically verifies concrete 7-input PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; Mode B exit liveness requires a non-reverting share/unit-denominated exposure oracle. Residual trusted computing base: Solc 0.8.27 compiler semantics, Cancun EVM execution semantics, Halmos/Z3 SMT solver soundness, and underlying SNARK circuit soundness."
   ],
-  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --contract CausalLeaseGuardSymbolicTest --statistics",
-  "receiptSha256": "8eb42023aa12078679fc0f4996cb140ddfb588f59c7d990d5a9ba9577bb0c825"
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --loop 16 --contract CausalLeaseGuardSymbolicTest --statistics",
+  "receiptSha256": "c2eccc26eef81043f13fee7a67cd5ed87a88eea0ee9ffc6102233fe1de1ca17c"
 }
