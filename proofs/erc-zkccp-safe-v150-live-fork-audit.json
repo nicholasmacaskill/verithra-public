@@ -1,50 +1,52 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.2.0",
   "dossierId": "erc-zkccp-safe-v150-live-fork-audit",
   "provenanceTier": [
     "CRYPTOGRAPHIC_PRE_REGISTRATION",
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53249366720",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53249366720",
-  "commitSha": "44e09170605c77184e454858871669745b9bb67a",
+  "githubRunId": "53334405376",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405376",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T04:42:06.950Z",
+  "timestampUtc": "2027-01-02T17:50:22.504Z",
   "externalInputs": [
     {
       "network": "Base Mainnet",
       "chainId": 8453,
-      "forkedBlock": 78372269,
+      "forkedBlock": 78608687,
       "canonicalSafeFactoryV150": "0x14F2982D601c9458F93bd70B218933A6f8165e7b",
       "canonicalSafeL2V150": "0xEdd160fEBBD92E350D4D398fb636302fccd67C7e"
     },
     {
       "network": "Polygon PoS Mainnet",
       "chainId": 137,
-      "forkedBlock": 100106224,
+      "forkedBlock": 100137756,
       "canonicalSafeFactoryV150": "0x14F2982D601c9458F93bd70B218933A6f8165e7b",
       "canonicalSafeL2V150": "0xEdd160fEBBD92E350D4D398fb636302fccd67C7e"
     }
   ],
   "metrics": {
     "safeVersionVerified": "1.5.0",
-    "guardVersionVerified": "2.0",
-    "baseMainnetForkTotalGas": 5369352,
-    "polygonMainnetForkTotalGas": 5369306,
-    "baseChecksPassed": 13,
-    "polygonChecksPassed": 13,
-    "realEfPseR80PlonkProofsVerifiedOnForks": 4,
-    "erc165SetGuardZeroGs300": true,
-    "rawErc4626CalldataPinningVerifiedLive": true,
-    "semanticExposureMonotonicityVerifiedLive": true,
+    "guardVersionVerified": "2.2",
+    "baseMainnetForkTotalGas": 5635141,
+    "polygonMainnetForkTotalGas": 5640049,
+    "baseChecksPassed": 16,
+    "polygonChecksPassed": 16,
+    "realEfPseR80Mimc5PlonkProofsVerifiedOnForks": 4,
+    "erc165SetGuardAndSetModuleGuardZeroGs300": true,
+    "safeSelfCallBlockedDuringActiveLease": true,
+    "rawErc4626DualWordPinningVerifiedLive": true,
+    "eip1153TransientSemanticMonotonicityVerifiedLive": true,
+    "exactRevertSelectorsVerified": true,
     "reduceOnlyExitLiveDuringCooldown": true
   },
   "observedFailureBoundaries": [
-    "Executes real EF PSE Round-80 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard acceptance, genesis block, PLONK unlock, failed-gate cooldown lock, DelegateCall & gas-refund reverts, raw ERC-4626 recipient redirect/dirty-bits/trailing-smuggling reverts, Mode B checkAfterExecution ExposureIncreased revert, and raw ERC-4626 withdraw(100, safe, safe) exit liveness during cooldown (26/26 checks).",
-    "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast uses the exact same script with --mode broadcast and an isolated sandbox deployer."
+    "Executes real EF PSE Round-80 110-round MiMC-5 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard & setModuleGuard acceptance, exact decoded custom-error reverts across all negative invariants (genesis block, active-lease Safe self-call block, cooldown block, DelegateCall & funded gas-refund block, ERC-4626 receiver redirect, owner spoofing, trailing smuggling, dirty-bits, EIP-1153 Mode B ExposureIncreased), and raw ERC-4626 withdraw(100, safe, safe) exit liveness during cooldown (32/32 checks).",
+    "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast is safety-gated behind explicit --allow-benchmark-circuit opt-in."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && node verithra-public/standards/erc-zkccp-core/scripts/live-safe-v150-plonk-harness.mjs --mode fork --network base",
-  "receiptSha256": "1fb4ed866ddb8fceed5d272bb963d0f10eaf4eadbc468012f90a86054fd898da"
+  "receiptSha256": "6c3d5f9f54be1421a0b024e1ed27e4de211f0563852b5cf5fa16e186e6c723d0"
 }
