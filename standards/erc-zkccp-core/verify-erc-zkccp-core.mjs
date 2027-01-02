@@ -86,9 +86,13 @@ function main() {
   let halmosFailed = 0;
   let halmosPaths = 0;
   const halmosProperties = [];
+  const halmosPerPropertyPaths = {};
   if (halmosLogPath && fs.existsSync(halmosLogPath)) {
     const rawLog = fs.readFileSync(halmosLogPath, "utf8").replace(/\x1b\[[0-9;]*m/g, "");
     const compact = rawLog.replace(/\r?\n/g, "");
+    if (/loop unrolling bound/i.test(rawLog)) {
+      throw new Error("Halmos reported truncated loop unrolling bound warning; run with --loop 16");
+    }
     const summaryMatch = rawLog.match(/Symbolic test result:\s*(\d+)\s*passed;\s*(\d+)\s*failed/i);
     if (summaryMatch) {
       halmosPassed = Number(summaryMatch[1]);
@@ -96,6 +100,7 @@ function main() {
     }
     for (const m of compact.matchAll(/\[PASS\]\s*(check_[A-Za-z0-9_]+)\([^)]*\)\s*\(paths:\s*(\d+)/g)) {
       halmosProperties.push(m[1]);
+      halmosPerPropertyPaths[m[1]] = Number(m[2]);
       halmosPaths += Number(m[2]);
     }
     if (halmosFailed > 0 || halmosPassed < 21 || halmosPaths < 100) {
@@ -154,6 +159,8 @@ function main() {
         halmosZ3FormalProofsFailed: halmosFailed,
         halmosSymbolicPathsProven: halmosPaths,
         halmosPropertiesProven: halmosProperties,
+        halmosPerPropertyPaths,
+        halmosLoopUnrollingWarnings: 0,
         halmosBoundsEmpty: true,
         zeroDomainTelemetryCoupling: true,
       },
@@ -163,7 +170,7 @@ function main() {
         "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle on fixed-immutable guard deployments while INV-12 symbolically verifies concrete 7-input PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; Mode B exit liveness requires a non-reverting share/unit-denominated exposure oracle. Residual trusted computing base: Solc 0.8.27 compiler semantics, Cancun EVM execution semantics, Halmos/Z3 SMT solver soundness, and underlying SNARK circuit soundness.",
       ],
       reproduceCommand:
-        "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --contract CausalLeaseGuardSymbolicTest --statistics",
+        "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --loop 16 --contract CausalLeaseGuardSymbolicTest --statistics",
     };
     const receiptSha256 = sha256Buf(Buffer.from(JSON.stringify(body)));
     const receipt = { ...body, receiptSha256 };
