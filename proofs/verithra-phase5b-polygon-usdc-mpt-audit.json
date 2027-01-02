@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53237084019",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53237084019",
-  "commitSha": "1c1394184b283a93957496c0335ec8dd9d5871f5",
+  "githubRunId": "53339721991",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339721991",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T02:40:49.662Z",
+  "timestampUtc": "2027-01-02T18:32:31.659Z",
   "externalInputs": [
     {
       "kind": "polygon-mainnet-finalized-state-and-usdc-storage-mpt",
@@ -28,7 +28,7 @@
     "circuitGates": 3036346,
     "proofBytes": 11072,
     "vkBytes": 1888,
-    "verifyMs": 12,
+    "verifyMs": 9.5,
     "fromSourceVkParity": true,
     "usdcAccountMptHops": 9,
     "proxyAccountMptHops": 9,
@@ -42,5 +42,5 @@
     "Proving historical start-of-epoch (#83,913,239) and end-of-epoch (#88,635,393) archival Storage-MPT boundary conservation requires an authenticated Polygon archive node (free public RPCs prune historical state >128 blocks); this exact circuit natively supports both zero-balance exclusion and non-zero leaf-inclusion storage proofs once archive eth_getProof witnesses are supplied."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase5b-polygon-usdc-mpt && npm install && node verify-phase5b.mjs",
-  "receiptSha256": "ced603737eba7c51aa478f4795208dda1d89c211d23570e328ae74191046e8eb"
+  "receiptSha256": "d20d6ac0ba8f3184cd60a93ea38f3693601e316e023e99c1f368661dee577342"
 }
