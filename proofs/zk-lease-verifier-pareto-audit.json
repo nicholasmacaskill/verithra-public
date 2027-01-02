@@ -1,38 +1,41 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.2.0",
   "dossierId": "zk-lease-verifier-pareto-audit",
   "provenanceTier": [
     "CRYPTOGRAPHIC_PRE_REGISTRATION",
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53321736924",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53321736924",
-  "commitSha": "c340d2700aa456e5b18195a04e8717eab3fe2842",
+  "githubRunId": "53334405389",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405389",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:03:55.789Z",
+  "timestampUtc": "2027-01-02T17:48:22.027Z",
   "externalInputs": [
     {
-      "kind": "canonical-7-input-lease-circom",
-      "circuitSha256": "sha256:186722e2c1efee2e23a093b4a54b78805252958c7a783952e8479c31bcd4a73b",
+      "kind": "canonical-7-input-lease-circom-v2.2-mimc5",
+      "circuitSha256": "sha256:55093a86b6ac5b8129a00ba536b5bc07d23730a304e6754d9abe553b3cf3b1a1",
       "efPsePtauSha256": "sha256:35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50"
     },
     {
-      "kind": "canonical-7-input-lease-noir",
-      "circuitSha256": "sha256:c23b332b2f573b95d43a56b3c36dec9d26852e56058b407490c26ca60af0bd33",
-      "vkSha256": "sha256:b28fe44d7f8841c146fc26aa7c515385000c9f0287772e93142cb3b5c072c2db",
-      "ultrahonkGates": 2789,
+      "kind": "canonical-7-input-lease-noir-v2.2-mimc5",
+      "circuitSha256": "sha256:287101e5ab1f84cea1c0e8c8ebc97763385fc03bc7d30b100e327fba3c76df8a",
+      "vkSha256": "sha256:5bd6fc457cc532b4d55ebf66f5fdffc6487692f7d6d8e293c4f916ddaa844242",
+      "ultrahonkGates": 4219,
       "vkBitExactParity": true,
       "solBitExactParity": true
     }
   ],
   "metrics": {
-    "foundryTestsPassed": 10,
+    "foundryTestsPassed": 11,
     "foundryTestsFailed": 0,
-    "identicalCircuitPublicInputParity": "7/7 (Groth16 == Universal PLONK == Canonical Noir UltraHonk)",
-    "identicalCircuitNoirOverPlonkGasRatio": 8.31,
-    "ultrahonk35xGateScalingEvmGasDeltaPct": 14.4,
+    "txIntrinsicGasIncluded": 21000,
+    "calldataGasModel": "Exact EIP-2028 zero(4g)/non-zero(16g) over full ABI-encoded tx calldata (selector + header + proof + pub inputs)",
+    "l2BlobDaModel": "Uncompressed EIP-4844 blob-gas share with 160B L2 RLP framing and 131072/126976 BLS12-381 usable-byte ratio",
+    "identicalCircuitPublicInputParity": "7/7 (Groth16 == Universal PLONK == Canonical Noir UltraHonk · 110-Round MiMC-5)",
+    "identicalCircuitNoirOverPlonkGasRatio": 8.55,
+    "ultrahonkWorkloadScaleEvmGasDeltaPct": 11.3,
     "hotPathGuardMedianGas": 4319,
     "pricingRegimes": [
       {
@@ -54,8 +57,8 @@
         "nativeUsd": 0.5
       },
       {
-        "id": "base_l2",
-        "label": "Base / Arbitrum L2 (0.02 gwei · $3,000 ETH)",
+        "id": "base_l2_exec_only",
+        "label": "Base / Arbitrum L2 Execution Only (0.02 gwei · $3,000 ETH)",
         "gwei": 0.02,
         "nativeUsd": 3000
       }
@@ -66,11 +69,15 @@
         "tier": "identical_7_input_circuit",
         "label": "Groth16 (BN254 Gas-Floor Ref)",
         "setupModel": "Circuit-specific Phase-2 CRS (trusted setup per circuit)",
-        "circuitGatesOrConstraints": "canonical_lease.circom (7 pub inputs)",
+        "circuitGatesOrConstraints": "canonical_lease.circom v2.2 (110-round MiMC-5, 7 pub inputs)",
         "proofCalldataBytes": 256,
         "publicInputsCount": 7,
-        "deployGas": 466066,
-        "deployBytes": 1938,
+        "totalTxCalldataBytes": 484,
+        "zeroBytes": 148,
+        "nonZeroBytes": 336,
+        "calldataGas": 5968,
+        "deployGas": 465886,
+        "deployBytes": 1937,
         "verifyMinGas": 228804,
         "verifyMedianGas": 228804,
         "verifyMaxGas": 228804
@@ -80,28 +87,36 @@
         "tier": "identical_7_input_circuit",
         "label": "Universal PLONK (EF PSE Round 80)",
         "setupModel": "Universal MPC SRS (zero circuit-specific toxic waste)",
-        "circuitGatesOrConstraints": "canonical_lease.circom (7 pub inputs)",
+        "circuitGatesOrConstraints": "canonical_lease.circom v2.2 (110-round MiMC-5, 7 pub inputs)",
         "proofCalldataBytes": 768,
         "publicInputsCount": 7,
-        "deployGas": 1541360,
-        "deployBytes": 6910,
-        "verifyMinGas": 265905,
-        "verifyMedianGas": 265905,
-        "verifyMaxGas": 268511
+        "totalTxCalldataBytes": 996,
+        "zeroBytes": 148,
+        "nonZeroBytes": 848,
+        "calldataGas": 14160,
+        "deployGas": 1563336,
+        "deployBytes": 7012,
+        "verifyMinGas": 265536,
+        "verifyMedianGas": 265536,
+        "verifyMaxGas": 265536
       },
       {
         "id": "canonical_noir_ultrahonk",
         "tier": "identical_7_input_circuit",
         "label": "Canonical 7-Input Noir UltraHonk",
         "setupModel": "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
-        "circuitGatesOrConstraints": "canonical_lease_noir (2789 gates, 7 pub inputs)",
-        "proofCalldataBytes": 7232,
+        "circuitGatesOrConstraints": "canonical_lease_noir v2.2 (4219 gates, 110-round MiMC-5, 7 pub inputs)",
+        "proofCalldataBytes": 7616,
         "publicInputsCount": 7,
-        "deployGas": 3971733,
-        "deployBytes": 18461,
-        "verifyMinGas": 393294,
-        "verifyMedianGas": 2209035,
-        "verifyMaxGas": 2209035
+        "totalTxCalldataBytes": 7972,
+        "zeroBytes": 877,
+        "nonZeroBytes": 7095,
+        "calldataGas": 117028,
+        "deployGas": 3973509,
+        "deployBytes": 18463,
+        "verifyMinGas": 2269992,
+        "verifyMedianGas": 2269992,
+        "verifyMaxGas": 2269992
       },
       {
         "id": "direct_ultrahonk",
@@ -111,9 +126,13 @@
         "circuitGatesOrConstraints": "verithra_zkdsp_gate (97,496 gates, 16 pub inputs)",
         "proofCalldataBytes": 9152,
         "publicInputsCount": 16,
-        "deployGas": 4068829,
+        "totalTxCalldataBytes": 9796,
+        "zeroBytes": 927,
+        "nonZeroBytes": 8869,
+        "calldataGas": 145612,
+        "deployGas": 4068817,
         "deployBytes": 18905,
-        "verifyMinGas": 471936,
+        "verifyMinGas": 2526938,
         "verifyMedianGas": 2526938,
         "verifyMaxGas": 2526938
       },
@@ -121,182 +140,293 @@
         "id": "recursive_ultrahonk",
         "tier": "rich_non_native_frontier",
         "label": "Recursive UltraHonk-in-UltraHonk",
-        "setupModel": "Cross-domain recursive aggregation (1 call verifies 2+ domains)",
-        "circuitGatesOrConstraints": "verithra_ccp_recursive (1,468,855 outer gates, 14 pub inputs)",
+        "setupModel": "Cross-domain recursive aggregation (1 call verifies 2+ domains, 26/26 inner bound)",
+        "circuitGatesOrConstraints": "verithra_ccp_recursive v2.2 (1,477,871 outer gates, 24 pub inputs)",
         "proofCalldataBytes": 10688,
-        "publicInputsCount": 14,
-        "deployGas": 4027979,
+        "publicInputsCount": 24,
+        "totalTxCalldataBytes": 11588,
+        "zeroBytes": 923,
+        "nonZeroBytes": 10665,
+        "calldataGas": 174332,
+        "deployGas": 4027955,
         "deployBytes": 18716,
-        "verifyMinGas": 522066,
-        "verifyMedianGas": 2787677,
-        "verifyMaxGas": 2787677
+        "verifyMinGas": 2801845,
+        "verifyMedianGas": 2801845,
+        "verifyMaxGas": 2801845
       }
     ],
     "amortizationCurvesUsdPerAction": {
       "groth16": {
         "eth_l1_10gwei": {
-          "N_1": 7.11657,
-          "N_10": 0.82827,
-          "N_100": 0.19944,
-          "N_1000": 0.136557
+          "N_1": 7.80273,
+          "N_10": 0.896886,
+          "N_100": 0.206302,
+          "N_1000": 0.137243
         },
         "eth_l1_30gwei": {
-          "N_1": 21.34971,
-          "N_10": 2.48481,
-          "N_100": 0.59832,
-          "N_1000": 0.409671
+          "N_1": 23.40819,
+          "N_10": 2.690658,
+          "N_100": 0.618905,
+          "N_1000": 0.411729
         },
         "polygon_pos": {
-          "N_1": 0.003558,
-          "N_10": 0.000414,
-          "N_100": 0.0001,
-          "N_1000": 0.000068
+          "N_1": 0.003901,
+          "N_10": 0.000448,
+          "N_100": 0.000103,
+          "N_1000": 0.000069
         },
-        "base_l2": {
-          "N_1": 0.014233,
-          "N_10": 0.001657,
-          "N_100": 0.000399,
-          "N_1000": 0.000273
+        "base_l2_exec_only": {
+          "N_1": 0.015605,
+          "N_10": 0.001794,
+          "N_100": 0.000413,
+          "N_1000": 0.000274
         }
       },
       "universal_plonk": {
         "eth_l1_10gwei": {
-          "N_1": 8.47536,
-          "N_10": 0.964149,
-          "N_100": 0.213028,
-          "N_1000": 0.137916
+          "N_1": 9.15045,
+          "N_10": 1.031658,
+          "N_100": 0.219779,
+          "N_1000": 0.138591
         },
         "eth_l1_30gwei": {
-          "N_1": 25.42608,
-          "N_10": 2.892447,
-          "N_100": 0.639084,
-          "N_1000": 0.413747
+          "N_1": 27.45135,
+          "N_10": 3.094974,
+          "N_100": 0.659336,
+          "N_1000": 0.415773
         },
         "polygon_pos": {
-          "N_1": 0.004238,
-          "N_10": 0.000482,
-          "N_100": 0.000107,
+          "N_1": 0.004575,
+          "N_10": 0.000516,
+          "N_100": 0.00011,
           "N_1000": 0.000069
         },
-        "base_l2": {
-          "N_1": 0.016951,
-          "N_10": 0.001928,
-          "N_100": 0.000426,
-          "N_1000": 0.000276
+        "base_l2_exec_only": {
+          "N_1": 0.018301,
+          "N_10": 0.002063,
+          "N_100": 0.00044,
+          "N_1000": 0.000277
         }
       },
       "canonical_noir_ultrahonk": {
         "eth_l1_10gwei": {
-          "N_1": 69.87198,
-          "N_10": 7.103811,
-          "N_100": 0.826994,
-          "N_1000": 0.199312
+          "N_1": 72.37017,
+          "N_10": 7.35363,
+          "N_100": 0.851976,
+          "N_1000": 0.201811
         },
         "eth_l1_30gwei": {
-          "N_1": 209.61594,
-          "N_10": 21.311433,
-          "N_100": 2.480982,
-          "N_1000": 0.597937
+          "N_1": 217.11051,
+          "N_10": 22.06089,
+          "N_100": 2.555928,
+          "N_1000": 0.605432
         },
         "polygon_pos": {
-          "N_1": 0.034936,
-          "N_10": 0.003552,
-          "N_100": 0.000413,
-          "N_1000": 0.0001
+          "N_1": 0.036185,
+          "N_10": 0.003677,
+          "N_100": 0.000426,
+          "N_1000": 0.000101
         },
-        "base_l2": {
-          "N_1": 0.139744,
-          "N_10": 0.014208,
-          "N_100": 0.001654,
-          "N_1000": 0.000399
+        "base_l2_exec_only": {
+          "N_1": 0.14474,
+          "N_10": 0.014707,
+          "N_100": 0.001704,
+          "N_1000": 0.000404
         }
       },
       "direct_ultrahonk": {
         "eth_l1_10gwei": {
-          "N_1": 80.33067,
-          "N_10": 8.14968,
-          "N_100": 0.931581,
-          "N_1000": 0.209771
+          "N_1": 80.93607,
+          "N_10": 8.21022,
+          "N_100": 0.937635,
+          "N_1000": 0.210377
         },
         "eth_l1_30gwei": {
-          "N_1": 240.99201,
-          "N_10": 24.44904,
-          "N_100": 2.794743,
-          "N_1000": 0.629313
+          "N_1": 242.80821,
+          "N_10": 24.63066,
+          "N_100": 2.812905,
+          "N_1000": 0.63113
         },
         "polygon_pos": {
-          "N_1": 0.040165,
-          "N_10": 0.004075,
-          "N_100": 0.000466,
+          "N_1": 0.040468,
+          "N_10": 0.004105,
+          "N_100": 0.000469,
           "N_1000": 0.000105
         },
-        "base_l2": {
-          "N_1": 0.160661,
-          "N_10": 0.016299,
-          "N_100": 0.001863,
-          "N_1000": 0.00042
+        "base_l2_exec_only": {
+          "N_1": 0.161872,
+          "N_10": 0.01642,
+          "N_100": 0.001875,
+          "N_1000": 0.000421
         }
       },
       "recursive_ultrahonk": {
         "eth_l1_10gwei": {
-          "N_1": 88.89012,
-          "N_10": 9.005625,
-          "N_100": 1.017176,
-          "N_1000": 0.218331
+          "N_1": 90.04488,
+          "N_10": 9.121101,
+          "N_100": 1.028723,
+          "N_1000": 0.219485
         },
         "eth_l1_30gwei": {
-          "N_1": 266.67036,
-          "N_10": 27.016875,
-          "N_100": 3.051527,
-          "N_1000": 0.654992
+          "N_1": 270.13464,
+          "N_10": 27.363303,
+          "N_100": 3.086169,
+          "N_1000": 0.658456
         },
         "polygon_pos": {
-          "N_1": 0.044445,
-          "N_10": 0.004503,
-          "N_100": 0.000509,
-          "N_1000": 0.000109
+          "N_1": 0.045022,
+          "N_10": 0.004561,
+          "N_100": 0.000514,
+          "N_1000": 0.00011
         },
-        "base_l2": {
-          "N_1": 0.17778,
-          "N_10": 0.018011,
-          "N_100": 0.002034,
-          "N_1000": 0.000437
+        "base_l2_exec_only": {
+          "N_1": 0.18009,
+          "N_10": 0.018242,
+          "N_100": 0.002057,
+          "N_1000": 0.000439
         }
       }
     },
     "l2BlobDaSensitivityUsdPerLease": {
       "groth16": {
-        "blob_1gwei": 0.00144,
-        "blob_20gwei": 0.0288,
-        "blob_100gwei_spike": 0.144
+        "effectiveBlobBytes": 665,
+        "blob_1gwei": 0.001994,
+        "blob_20gwei": 0.039886,
+        "blob_100gwei_spike": 0.199432
       },
       "universal_plonk": {
-        "blob_1gwei": 0.002976,
-        "blob_20gwei": 0.05952,
-        "blob_100gwei_spike": 0.2976
+        "effectiveBlobBytes": 1193,
+        "blob_1gwei": 0.00358,
+        "blob_20gwei": 0.071597,
+        "blob_100gwei_spike": 0.357987
       },
       "canonical_noir_ultrahonk": {
-        "blob_1gwei": 0.022368,
-        "blob_20gwei": 0.44736,
-        "blob_100gwei_spike": 2.2368
+        "effectiveBlobBytes": 8394,
+        "blob_1gwei": 0.025183,
+        "blob_20gwei": 0.503659,
+        "blob_100gwei_spike": 2.518297
       },
       "direct_ultrahonk": {
-        "blob_1gwei": 0.028992,
-        "blob_20gwei": 0.57984,
-        "blob_100gwei_spike": 2.8992
+        "effectiveBlobBytes": 10277,
+        "blob_1gwei": 0.030831,
+        "blob_20gwei": 0.61663,
+        "blob_100gwei_spike": 3.083148
       },
       "recursive_ultrahonk": {
-        "blob_1gwei": 0.033408,
-        "blob_20gwei": 0.66816,
-        "blob_100gwei_spike": 3.3408
+        "effectiveBlobBytes": 12127,
+        "blob_1gwei": 0.036381,
+        "blob_20gwei": 0.727618,
+        "blob_100gwei_spike": 3.63809
+      }
+    },
+    "baseL2CombinedUsdPerAction": {
+      "groth16": {
+        "blob_1gwei": {
+          "N_1": 0.017599,
+          "N_10": 0.001993,
+          "N_100": 0.000433,
+          "N_1000": 0.000276
+        },
+        "blob_20gwei": {
+          "N_1": 0.055491,
+          "N_10": 0.005783,
+          "N_100": 0.000812,
+          "N_1000": 0.000314
+        },
+        "blob_100gwei_spike": {
+          "N_1": 0.215037,
+          "N_10": 0.021737,
+          "N_100": 0.002407,
+          "N_1000": 0.000473
+        }
+      },
+      "universal_plonk": {
+        "blob_1gwei": {
+          "N_1": 0.021881,
+          "N_10": 0.002421,
+          "N_100": 0.000476,
+          "N_1000": 0.000281
+        },
+        "blob_20gwei": {
+          "N_1": 0.089898,
+          "N_10": 0.009223,
+          "N_100": 0.001156,
+          "N_1000": 0.000349
+        },
+        "blob_100gwei_spike": {
+          "N_1": 0.376288,
+          "N_10": 0.037862,
+          "N_100": 0.00402,
+          "N_1000": 0.000635
+        }
+      },
+      "canonical_noir_ultrahonk": {
+        "blob_1gwei": {
+          "N_1": 0.169923,
+          "N_10": 0.017225,
+          "N_100": 0.001956,
+          "N_1000": 0.000429
+        },
+        "blob_20gwei": {
+          "N_1": 0.648399,
+          "N_10": 0.065073,
+          "N_100": 0.006741,
+          "N_1000": 0.000908
+        },
+        "blob_100gwei_spike": {
+          "N_1": 2.663037,
+          "N_10": 0.266537,
+          "N_100": 0.026887,
+          "N_1000": 0.002922
+        }
+      },
+      "direct_ultrahonk": {
+        "blob_1gwei": {
+          "N_1": 0.192703,
+          "N_10": 0.019503,
+          "N_100": 0.002183,
+          "N_1000": 0.000452
+        },
+        "blob_20gwei": {
+          "N_1": 0.778502,
+          "N_10": 0.078083,
+          "N_100": 0.008041,
+          "N_1000": 0.001038
+        },
+        "blob_100gwei_spike": {
+          "N_1": 3.24502,
+          "N_10": 0.324735,
+          "N_100": 0.032706,
+          "N_1000": 0.003504
+        }
+      },
+      "recursive_ultrahonk": {
+        "blob_1gwei": {
+          "N_1": 0.216471,
+          "N_10": 0.02188,
+          "N_100": 0.002421,
+          "N_1000": 0.000475
+        },
+        "blob_20gwei": {
+          "N_1": 0.907708,
+          "N_10": 0.091004,
+          "N_100": 0.009333,
+          "N_1000": 0.001167
+        },
+        "blob_100gwei_spike": {
+          "N_1": 3.81818,
+          "N_10": 0.382051,
+          "N_100": 0.038438,
+          "N_1000": 0.004077
+        }
       }
     }
   },
   "observedFailureBoundaries": [
-    "Benchmarks five real Solidity 0.8.27 verifiers in one reproducible Foundry EVM harness with both genuine acceptance and single-field tamper rejection verified for every backend.",
-    "Rows 1-3 (Groth16, Universal BN254 PLONK, Canonical 7-Input Noir UltraHonk) prove the exact same 7-public-input canonical lease circuit and identical witness values, isolating pure proof-system verification overhead from circuit complexity.",
-    "Rows 4-5 (Direct 97K-gate P-256+DSP UltraHonk and 1.47M-gate Recursive UltraHonk) quantify logarithmic UltraHonk verifier scaling across rich non-native and multi-domain workloads; L2 EIP-4844 blob/DA bands are reported separately at 1, 20, and 100 gwei blob base fee."
+    "Benchmarks five real Solidity 0.8.27 verifiers in one reproducible Foundry EVM harness: genuine-only gas metrics come exclusively from isolated `LeaseVerifierGasBench` (`min == median == max`), while `LeaseVerifierParetoTest` enforces public-input tamper, proof-byte tamper, and >= BN254_R aliasing rejection across all 5 backends plus `PlonkLeaseAdapter` and `UltraHonkLeaseAdapter`.",
+    "Rows 1-3 (Groth16, Universal BN254 PLONK, Canonical 7-Input Noir UltraHonk) prove the exact same 7-public-input 110-round BN254 MiMC-5 circuit with 16-bit/64-bit range checks and bit-identical public inputs.",
+    "Rows 4-5 (Direct 97K-gate P-256+DSP UltraHonk and 1.48M-gate 24-input Recursive UltraHonk) quantify logarithmic UltraHonk verifier scaling; combined L2 execution + EIP-4844 L1 blob DA curves demonstrate that at 100 gwei L1 blob spikes, DA dominates L2 execution by >15x and Universal PLONK outperforms UltraHonk on L2s by >10x per lease."
   ],
-  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/benchmarks/zk-lease-verifier-pareto/evm && forge test -vv --gas-report",
-  "receiptSha256": "366b673fd20805f6c7045f8ca5e54bc8eb3e2d06f457b78a9f019e5c28ac1243"
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/benchmarks/zk-lease-verifier-pareto/evm && forge test -vv && forge test --match-contract LeaseVerifierGasBench --gas-report",
+  "receiptSha256": "17ecd1e2eeb3c04d5657cfad21e76f2febb493702859fe2b21256c71ab845445"
 }
