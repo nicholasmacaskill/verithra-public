@@ -6,32 +6,32 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405192",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405192",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722060",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722060",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:48:26.704Z",
+  "timestampUtc": "2027-01-02T18:31:55.651Z",
   "externalInputs": [
     {
       "kind": "lean4-kernel-unbounded-inductive-proofs",
       "toolchain": "leanprover/lean4:v4.14.0",
       "leanVersion": "Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)",
       "sourceSha256": {
-        "Model.lean": "5ef1f0670ec1706fd14e0b101bc59874c9bb5db388150e6343e5aa821932f941",
-        "Theorems.lean": "7c8c8134fc1fd8baab95e5131f1b17d2c68c4dedea4a63fb520e4c253ac57c32",
-        "VerifyAxioms.lean": "120f64af7be975d18105e82060252237c6718350cb8974296d08d823ef61678d"
+        "Model.lean": "094e8e903ae24a6b663102ea3f606e84216a4e36d6d9f88a7edf6d051054af56",
+        "Theorems.lean": "5cee35097cc9f86060d1d576e22072160014818f21c357cfa684f8450caca2f3",
+        "VerifyAxioms.lean": "0a7b9ba1b09988d885b132e0d79a365c4c9fb3c3067be899c4c21d03b50be6cf"
       }
     }
   ],
   "metrics": {
-    "theoremsProven": 29,
-    "expectedTheorems": 29,
+    "theoremsProven": 30,
+    "expectedTheorems": 30,
     "sorryCount": 0,
     "customAxiomCount": 0,
     "allowedFoundationalAxiomsOnly": true,
     "unboundedTraceInduction": true,
-    "cleanBuildMs": 5039,
+    "cleanBuildMs": 5946,
     "verifiedTheorems": [
       {
         "name": "ErcZkccp.theorem1_retroactive_unanchored_impossibility",
@@ -171,6 +171,13 @@
         ]
       },
       {
+        "name": "ErcZkccp.theorem5_domain_shift_canonical",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
         "name": "ErcZkccp.theorem6_hybrid_game_hop_bound",
         "axioms": [
           "propext",
@@ -243,9 +250,9 @@
     ]
   },
   "observedFailureBoundaries": [
-    "Lean 4 machine-checks 29 unbounded inductive theorems covering safety, Mode A exit liveness, Mode B oracle-revert trade-offs, Safe self-call takeover immunity, Safe v1.5.0 IModuleGuard parity, beacon-anchored monotonic cooldowns, multi-word ERC-4626 receiver+owner ABI pinning, domain separation, and canonical 7-input < BN254_R adapter injectivity over a unified mathematical model of CausalLeaseGuard.sol v2.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 Cancun compiler conformance is independently verified by a16z Halmos Z3 (21/21 proofs incl. INV-18..21 arbitrary-state induction), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
+    "Lean 4 machine-checks 30 unbounded inductive theorems covering safety, Mode A exit liveness, Mode B oracle-revert trade-offs, Safe self-call takeover immunity, Safe v1.5.0 IModuleGuard parity, beacon-anchored monotonic cooldowns, multi-word ERC-4626 receiver+owner ABI pinning, domain separation, and canonical 7-input DOMAIN_TAG (>> 3) < BN254_R adapter injectivity over a unified mathematical model of CausalLeaseGuard.sol v2.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 Cancun compiler conformance is independently verified by a16z Halmos Z3 (21/21 proofs incl. INV-18..21 arbitrary-state induction), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
     "theorem6_hybrid_game_hop_bound is a pure arithmetic telescoping lemma over external cryptographic game-hop bounds (SE-NIZK Q-query extraction, key-commitment binding, 253-bit domain-tag collision resistance, stateful hardware EUF-CMA, hash-chain collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core/formal && node verify-lean4.mjs",
-  "receiptSha256": "cefdf471980210a2a46e3c929b02dd771d2ba010fc89ad58475e7533c7d0d64d"
+  "receiptSha256": "aceb8d633dcc774ed03c5408e19b42da7c12e305f8ab70f9715a97bdf0aa7532"
 }
