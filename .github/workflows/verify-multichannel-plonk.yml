@@ -68,5 +68,8 @@ jobs:
           git add proofs/verithra-multichannel-plonk-audit.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(proofs): commit third-party Universal PLONK CI audit receipt [skip ci]"
-            git push
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main && git push && break
+              sleep $((attempt * 3))
+            done
           fi

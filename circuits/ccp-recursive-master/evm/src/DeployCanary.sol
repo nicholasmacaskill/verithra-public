@@ -18,6 +18,9 @@ contract DeployCanary {
         bytes32 expectedZkdspVkHash,
         bytes32 expectedIvcVkHash,
         bytes32 authorizedSepPubKeyHash,
+        bytes32 expectedZkdspPolicyHash,
+        uint64 expectedIvcChunkIndex,
+        bytes32 expectedIvcPrevStateCommit,
         uint64 sessionLeaseDuration,
         uint64 cooldownDuration
     ) external returns (DeploymentResult memory res) {
@@ -33,6 +36,9 @@ contract DeployCanary {
             expectedZkdspVkHash,
             expectedIvcVkHash,
             authorizedSepPubKeyHash,
+            expectedZkdspPolicyHash,
+            expectedIvcChunkIndex,
+            expectedIvcPrevStateCommit,
             sessionLeaseDuration,
             cooldownDuration,
             reduceOnly

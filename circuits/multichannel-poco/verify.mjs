@@ -84,7 +84,7 @@ async function verifyExternalAnchors(bundle) {
       receiptSha = String(parsed.receiptSha256 || sha256Hex(Buffer.from(rawText, "utf8")));
       if (`sha256:${receiptSha}` !== entry.receipt_sha256) {
         throw new Error(
-          `External receipt hash mismatch for ${entry.file}: remote=sha256:${receiptSha} vs manifest=${entry.receipt_sha256}`
+          `External receipt hash mismatch for ${entry.file} (${entry.raw_url}): remote=sha256:${receiptSha} vs manifest=${entry.receipt_sha256}`
         );
       }
       remoteFetched++;

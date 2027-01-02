@@ -161,7 +161,7 @@ async function main() {
     console.log(`[PASS] Bit-exact MPT VK parity verified (${rSha})`);
   }
 
-  // 2. Verify ALL 9 chained IVC proofs + MiMC-5 top-4 aggregation into season_merkle_root
+  // 2. Verify ALL 9 chained IVC proofs + ALL 10 public inputs per chunk + MiMC-5 top-4 aggregation
   console.log("=== 1. Verifying All 9 Chained Exhaustive IVC Proofs (1,138 Polygon Txs) ===");
   let expectedPrevCommitHex = "0".repeat(64);
   const chunkRoots = [];
@@ -169,9 +169,45 @@ async function main() {
 
   for (let i = 0; i < bundle.ivc_accounting.chunks.length; i++) {
     const ch = bundle.ivc_accounting.chunks[i];
+    const isFinal = i === bundle.ivc_accounting.chunks.length - 1;
     if (ch.chunk_index !== i) throw new Error(`Chunk index mismatch at ${i}`);
+    if (!Array.isArray(ch.public_inputs_hex) || ch.public_inputs_hex.length !== 10) {
+      throw new Error(`IVC chunk ${i} expected 10 public inputs, got ${ch.public_inputs_hex?.length}`);
+    }
+    if (parseInt(ch.public_inputs_hex[0], 16) !== i) {
+      throw new Error(`IVC chunk ${i} public_inputs[0] chunk_index mismatch`);
+    }
+    if (parseInt(ch.public_inputs_hex[1], 16) !== (isFinal ? 1 : 0)) {
+      throw new Error(`IVC chunk ${i} public_inputs[1] is_final_chunk mismatch`);
+    }
     if (ch.public_inputs_hex[2] !== expectedPrevCommitHex) {
       throw new Error(`IVC state-commit chain break at chunk ${i}`);
+    }
+    if (parseInt(ch.public_inputs_hex[5], 16) !== ch.out_total_tx_count) {
+      throw new Error(`IVC chunk ${i} public_inputs[5] total_tx_count mismatch`);
+    }
+    if (parseInt(ch.public_inputs_hex[6], 16) !== ch.out_baseball_tx_count) {
+      throw new Error(`IVC chunk ${i} public_inputs[6] baseball_tx_count mismatch`);
+    }
+    if (parseInt(ch.public_inputs_hex[7], 16) !== ch.out_last_block) {
+      throw new Error(`IVC chunk ${i} public_inputs[7] last_block mismatch`);
+    }
+    if (parseInt(ch.public_inputs_hex[8], 16) !== ch.out_bb_vol_roi_bps) {
+      throw new Error(`IVC chunk ${i} public_inputs[8] bb_vol_roi_bps mismatch`);
+    }
+    if (parseInt(ch.public_inputs_hex[9], 16) !== ch.out_all_peak_roc_bps) {
+      throw new Error(`IVC chunk ${i} public_inputs[9] all_peak_roc_bps mismatch`);
+    }
+    if (isFinal) {
+      if (
+        ch.out_total_tx_count !== bundle.ivc_accounting.total_txs_proven ||
+        ch.out_baseball_tx_count !== bundle.ivc_accounting.baseball_txs_proven ||
+        ch.out_last_block !== bundle.ivc_accounting.max_block ||
+        ch.out_bb_vol_roi_bps !== bundle.ivc_accounting.baseball_volume_roi_bps ||
+        ch.out_all_peak_roc_bps !== bundle.ivc_accounting.all_wallet_peak_roc_bps
+      ) {
+        throw new Error("Final IVC chunk public outputs disagree with bundle headline metrics");
+      }
     }
     const pPath = path.join(workDir, `ivc_p_${i}`);
     const iPath = path.join(workDir, `ivc_i_${i}`);
@@ -184,7 +220,7 @@ async function main() {
     ivcTimings.push(ms);
     expectedPrevCommitHex = ch.public_inputs_hex[3];
     chunkRoots.push(BigInt("0x" + ch.public_inputs_hex[4]));
-    console.log(`  [PASS] IVC Chunk ${i}/8 verified in ${ms}ms · txs=${ch.out_total_tx_count} (bb=${ch.out_baseball_tx_count})`);
+    console.log(`  [PASS] IVC Chunk ${i}/8 verified in ${ms}ms · txs=${ch.out_total_tx_count} (bb=${ch.out_baseball_tx_count}) · 10/10 pub inputs bound`);
   }
 
   let emptyDepth7 = 0n;
@@ -208,7 +244,17 @@ async function main() {
   }
   console.log(`  [PASS] Live Drand quicknet round #${bundle.drand_challenge.round} verified bit-exact`);
 
-  for (const p of bundle.drand_mpt_audit.proofs) {
+  const seenSeasonIndices = new Set();
+  let prevNonce = -1;
+  for (let slotIdx = 0; slotIdx < bundle.drand_mpt_audit.proofs.length; slotIdx++) {
+    const p = bundle.drand_mpt_audit.proofs[slotIdx];
+    if (p.audit_slot !== slotIdx) {
+      throw new Error(`Audit slot order mismatch: expected ${slotIdx}, got ${p.audit_slot}`);
+    }
+    if (!Number.isInteger(p.drand_selection_nonce) || p.drand_selection_nonce <= prevNonce || p.drand_selection_nonce >= 64) {
+      throw new Error(`Invalid Drand selection nonce ${p.drand_selection_nonce} at slot ${p.audit_slot} (prev=${prevNonce})`);
+    }
+    prevNonce = p.drand_selection_nonce;
     const h = sha256(
       Buffer.from(
         `${liveDrand.randomness}:${bundle.public_commitments.season_merkle_root_mimc_id}:${p.drand_selection_nonce}`,
@@ -219,8 +265,12 @@ async function main() {
     if (expectedIdx !== p.season_tx_index) {
       throw new Error(`Drand selection mismatch at slot ${p.audit_slot}: expected ${expectedIdx}, got ${p.season_tx_index}`);
     }
+    if (seenSeasonIndices.has(p.season_tx_index)) {
+      throw new Error(`Duplicate Drand-selected season_tx_index ${p.season_tx_index} at slot ${p.audit_slot}`);
+    }
+    seenSeasonIndices.add(p.season_tx_index);
   }
-  console.log(`  [PASS] All ${bundle.drand_mpt_audit.proofs.length} season_tx_index audit slots match live Drand derivation`);
+  console.log(`  [PASS] All ${bundle.drand_mpt_audit.proofs.length} distinct season_tx_index audit slots match live Drand derivation (strictly monotonic nonces < 64)`);
 
   // 4. Verify ALL 256 Polygon Mainnet blocks live via RPC & recompute header_merkle_root
   console.log("=== 3. Verifying ALL 256 Polygon Mainnet Anonymity-Set Blocks Live via RPC ===");
@@ -275,14 +325,31 @@ async function main() {
   const expectedWalletHex = bundle.public_commitments.wallet_commitment.replace(/^keccak256:/, "");
   const mptTimings = [];
 
+  // Official canonical Polymarket CTF & Exchange contracts on Polygon PoS Mainnet (hardcoded against substitution)
+  const CANONICAL_POLYMARKET_EXCHANGES = [
+    "4d97dcd97ec945f40cf65f87097ace5ea0476045",
+    "e111180000d2663c0091e4f400237545b87b996b",
+    "4bfb41d5b3570defd03c39a9a4d8de6bd8b8982e",
+    "c5d563a36ae78145c45a50134d48a1215220f80a",
+  ];
+
   for (const p of bundle.drand_mpt_audit.proofs) {
     const pi = p.public_inputs_hex;
+    if (pi.length !== 148) throw new Error(`Expected 148 MPT public inputs, got ${pi.length}`);
     if (parseInt(pi[0], 16) !== bundle.drand_challenge.round) throw new Error("drand_round mismatch");
     if (parseInt(pi[1], 16) !== p.audit_slot) throw new Error("audit_slot mismatch");
     if (parseInt(pi[2], 16) !== p.season_tx_index) throw new Error("season_tx_index mismatch");
     if (pi[3] !== expectedSeasonHex) throw new Error("season_merkle_root mismatch in MPT proof");
     if (bytesFromFieldHexArr(pi, 4, 32) !== expectedHdrHex) throw new Error("header_merkle_root mismatch in MPT proof");
     if (bytesFromFieldHexArr(pi, 36, 32) !== expectedWalletHex) throw new Error("wallet_commitment mismatch in MPT proof");
+    for (let eIdx = 0; eIdx < 4; eIdx++) {
+      const actualEx = bytesFromFieldHexArr(pi, 68 + eIdx * 20, 20).toLowerCase();
+      if (actualEx !== CANONICAL_POLYMARKET_EXCHANGES[eIdx]) {
+        throw new Error(
+          `MPT slot ${p.audit_slot} exchange_${eIdx} mismatch: got ${actualEx}, expected canonical Polymarket ${CANONICAL_POLYMARKET_EXCHANGES[eIdx]}`
+        );
+      }
+    }
 
     const pPath = path.join(workDir, `mpt_p_${p.audit_slot}`);
     const iPath = path.join(workDir, `mpt_i_${p.audit_slot}`);
@@ -371,8 +438,8 @@ async function main() {
         tamperAttacksRejected: "2/2",
       },
       observedFailureBoundaries: [
-        "Exhaustively proves 100% of all 1,138 March–June 2026 Polygon Mainnet transactions (both 962 MLB+KBO and 176 non-baseball trades in the exact same proxy wallet) across 9 chained IVC proofs + K=8 live Drand-selected unpredictable Receipt-MPT proofs (90.0% detection of 25% ledger fabrication, 99.6% detection of 50% fabrication).",
-        "Bounded statistical cut-and-choose MPT audit rather than simultaneous raw-RLP MPT proving of all 1,138 receipts; late-season July–October settlements outside this 1,138-tx snapshot remain separately tracked in local telemetry.",
+        "Exhaustively proves arithmetic accounting across all 1,138 March–June 2026 Polygon Mainnet transactions (962 MLB+KBO + 176 non-baseball in the same proxy wallet) across 9 chained IVC proofs (10/10 public inputs verified per chunk) + K=8 live Drand-selected unpredictable Receipt-MPT proofs (90.0% detection of 25% ledger omission/fabrication, 99.6% detection of 50% fabrication) with canonical Polymarket exchange addresses enforced on pi[68..147].",
+        "Drand-selected MPT proofs verify receipt existence, Polymarket contract + veiled-wallet indexed log interaction, and exact leaf index binding inside season_merkle_root (skipping transactions whose raw RLP receipt exceeds the static 3-level / 4,351-byte buffer across sequential nonces < 64); full in-circuit RLP ERC-20/CTF cash-flow amount extraction remains a Phase 5C upgrade, and July–October settlements outside this 1,138-tx snapshot remain separately tracked in local telemetry.",
       ],
       reproduceCommand:
         "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase5-polygon-exhaustive && npm install && node verify-phase5.mjs",

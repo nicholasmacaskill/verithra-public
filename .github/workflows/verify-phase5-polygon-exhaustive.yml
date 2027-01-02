@@ -77,6 +77,8 @@ jobs:
           git add proofs/verithra-phase5-polygon-exhaustive-audit.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(proofs): commit third-party Phase 5 Exhaustive Polygon IVC + Drand MPT CI receipt [skip ci]"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main && git push && break
+              sleep $((attempt * 3))
+            done
           fi

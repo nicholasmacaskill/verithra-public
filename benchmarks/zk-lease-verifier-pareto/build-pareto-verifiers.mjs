@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { BN254_FR, mimcHash2 } from "../../circuits/phase5-polygon-exhaustive/mimc-bn254.mjs";
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const EVM_SRC = path.join(DIR, "evm/src");
@@ -16,20 +17,22 @@ const PTAU_URL = "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/p
 const PTAU_SHA = "35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50";
 const PTAU_CACHE = path.join(os.tmpdir(), "ppot_0080_12.ptau");
 
-const CIRCOM_BIN = process.env.CIRCOM_BIN || "circom";
+const CIRCOM_BIN = process.env.CIRCOM_BIN || path.join(process.env.HOME || "", ".local/bin/circom");
 const SNARKJS_BIN = process.env.SNARKJS_BIN || "snarkjs";
 
-const BN254_R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
-
 function modR(x) {
-  const m = x % BN254_R;
-  return m < 0n ? m + BN254_R : m;
+  const m = x % BN254_FR;
+  return m < 0n ? m + BN254_FR : m;
 }
 
-function cubicStep(accIn, val, rc) {
-  const t = modR(accIn + val + rc);
-  const t2 = modR(t * t);
-  return modR(modR(t2 * t) + t);
+function packLeaseMeta(beaconRound, seq, observedMetric, driftDetected, gatePassed) {
+  return modR(
+    beaconRound +
+      (seq << 64n) +
+      (observedMetric << 129n) +
+      (driftDetected << 145n) +
+      (gatePassed << 146n)
+  );
 }
 
 function sha256File(p) {
@@ -76,7 +79,7 @@ async function main() {
   const r1csPath = path.join(workDir, "canonical_lease.r1cs");
   const wasmPath = path.join(workDir, "canonical_lease_js/canonical_lease.wasm");
 
-  // Deterministic canonical witness matching exact circuit math
+  // Deterministic canonical witness matching exact 110-round BN254 MiMC-5 circuit math
   const policyVkHash = 1234567890123456789n;
   const signerKeySecret = 9876543210987654321n;
   const beaconRound = 35343304n;
@@ -88,12 +91,29 @@ async function main() {
   const driftDetected = 0n;
   const gatePassed = 1n;
 
-  const s1 = cubicStep(20270101n, signerKeySecret, 1013904223n);
-  const signerRoot = cubicStep(s1, policyVkHash, 1664525n);
-  const c1 = cubicStep(prevChain, seq, 1337n);
-  const c2 = cubicStep(c1, beaconRound, 2674n);
-  const c3 = cubicStep(c2, gatePassed, 4011n);
-  const newChain = cubicStep(c3, signerRoot, 5348n);
+  const keyBind = mimcHash2(signerKeySecret, policyVkHash);
+  const signerRoot = mimcHash2(keyBind, maxAllowedMetric);
+  const packedMeta = packLeaseMeta(beaconRound, seq, observedMetric, driftDetected, gatePassed);
+  const chainMid = mimcHash2(prevChain, packedMeta);
+  const newChain = mimcHash2(chainMid, keyBind);
+
+  // Sync canonical_lease_noir/Prover.toml so Noir proves the exact same witness bit-for-bit
+  const noirProverToml = [
+    `policy_vk_hash = "${policyVkHash.toString()}"`,
+    `signer_root = "${signerRoot.toString()}"`,
+    `beacon_round = "${beaconRound.toString()}"`,
+    `seq = "${seq.toString()}"`,
+    `prev_chain = "${prevChain.toString()}"`,
+    `new_chain = "${newChain.toString()}"`,
+    `gate_passed = "${gatePassed.toString()}"`,
+    `prev_seq = ${prevSeq.toString()}`,
+    `signer_key_secret = "${signerKeySecret.toString()}"`,
+    `observed_metric = ${observedMetric.toString()}`,
+    `max_allowed_metric = ${maxAllowedMetric.toString()}`,
+    `drift_detected = "${driftDetected.toString()}"`,
+    "",
+  ].join("\n");
+  fs.writeFileSync(path.join(DIR, "canonical_lease_noir/Prover.toml"), noirProverToml);
 
   const inputObj = {
     policyVkHash: policyVkHash.toString(),
