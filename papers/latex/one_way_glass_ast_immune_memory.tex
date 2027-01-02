@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Definition}
+
+\title{One-Way Glass Cross-Repo Semantic Immune Memory: Hazard-Gated Plotkin AST Anti-Unification Under Zero-Access Repository Isolation}
+\author{Nicholas Alexander MacAskill\\
+Flocano Labs\\
+\texttt{ORCID: 0009-0009-2014-7433}}
+\date{January 2, 2027 (v1.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous coding agents and multi-client engineering organizations suffer from \emph{cross-repository defect amnesia}: a security or reliability bug diagnosed and proved \texttt{RED} $\to$ \texttt{GREEN} in Repository~$A$ frequently recurs verbatim in Repository~$B$ days later. Enterprise pattern-mining tools such as Meta's Getafix address this inside unified corporate monorepos where all source trees share one trust boundary. Independent labs and multi-client studios face a stricter legal and operational constraint: repositories must never read one another's source code, schema names, endpoints, or proprietary identifiers.
+
+We introduce \textbf{One-Way Glass Cross-Repo Semantic Immune Memory} (implemented in \texttt{InvarLoop v0.5.0}), a local-first static verification architecture that distills verified bugfix diffs into privacy-scrubbed structural AST antibodies inside a \texttt{0600} local vault with zero cross-repo source access. Our engine combines canonical intra-procedural TypeScript AST detectors with an unsupervised \textbf{Plotkin anti-unification} (Least General Generalization, LGG) engine supporting nonlinear metavariable unification (\texttt{\$0 === \$0}), guarded by three sequential precision gates---Universal Anchor, Benign-Stdlib Filter, and Throwing-API/Hazard-Anchor Gating---and a deterministic \textbf{One-Way Glass Purity Scrubber}. Across a 5-arm ablation over 150 historical fix commits (652 AST diffs), the three gates cut noisy unsupervised rules from 16 to 0 (lifting unsupervised signal precision from 69.2\% to 100.0\%). On a 48-file disjoint Repo~$A \to$ Repo~$B$ ground-truth evaluation across 6 defect classes and 24 adversarial safe controls, InvarLoop achieves \textbf{83.7\% F1} (94.7\% precision, 75.0\% total / 100.0\% intra-procedural recall, \textbf{0/5 proprietary identifier leaks}), outperforming Static Non-Learning Linters (40.0\% F1), Regex-Diff Heuristics (76.6\% F1, 5 FPs), and Raw Unscrubbed Plotkin LGG / Getafix-style matching (76.6\% F1, 5 FPs, \textbf{4/5 proprietary leaks}). We publish an explicit false-negative taxonomy documenting all 6 inter-procedural and dynamic-indirection limits alongside independent Ubuntu CI scans across 6 public open-source TypeScript repositories.
+\end{abstract}
+
+\section{Introduction}
+As foundation models drive the marginal cost of code generation toward zero, verification and defect recurrence become the primary bottlenecks in software engineering \cite{jimenez2024swebench,zhang2024autocoderover}. Even when an engineering workflow proves a bugfix \texttt{RED} $\to$ \texttt{GREEN} in an isolated Git worktree for Repository~$A$, the learned structural defect class remains trapped inside Repository~$A$'s test suite. Meanwhile, naive shared memory or LLM context transfer across client or commercial repositories leaks proprietary identifiers, table schemas, API URLs, and credentials.
+
+We formalize the \emph{One-Way Glass} boundary: structural knowledge may flow out of Repository~$A$ only after alpha-normalizing all non-universal local identifiers into metavariables ($\$0, \$1, \dots$), gating out benign idioms, and passing a deterministic purity scrubber that rejects any rule containing repository names, filesystem paths, URLs, secrets, or app-specific multi-hump identifiers. Target repositories $B, C, \dots$ vaccinate staged diffs locally via the TypeScript Compiler API with zero read access to Repository~$A$.
+
+\section{Related Work}
+\label{sec:related}
+
+Table~\ref{tab:ast-related} positions One-Way Glass AST Immune Memory relative to historical bug-mining, automated repair, and static analysis literature.
+
+\begin{table}[t]
+\centering
+\caption{Comparison against related pattern-mining, static-analysis, and automated bug-fixing systems.}
+\label{tab:ast-related}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{System} & \textbf{Learns Novel Bugs} & \textbf{Cross-Repo Isolation} & \textbf{Purity Scrubber} & \textbf{Nonlinear AST Unif.} & \textbf{Scan Latency} \\
+\midrule
+Plotkin Anti-Unification \cite{plotkin1970note} & Formal foundation & N/A & No & Yes & N/A \\
+SZZ Commit Blame \cite{sliwerski2005changes} & Risk labeling & Per-repo & No & No & ms \\
+Meta Getafix \cite{bader2019getafix} & Yes (AST edit LGG) & Monorepo only & No & Yes & Seconds \\
+Facebook Infer / CodeQL \cite{calcagno2015infer,avgustinov2016ql} & Manual rules/models & Per-repo & N/A & Inter-procedural & Sec--Min \\
+Semgrep \cite{semgrep2024} & Manual YAML rules & Per-repo & N/A & Metavariables & ms--Sec \\
+\textbf{InvarLoop One-Way Glass} & \textbf{Yes (RED$\to$GREEN)} & \textbf{Zero-access \texttt{0600}} & \textbf{Yes (100\%)} & \textbf{Yes + 3 Gates} & \textbf{ms (AST)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Plotkin \cite{plotkin1970note} defined syntactic anti-unification (Least General Generalization) over first-order terms. Meta's Getafix \cite{bader2019getafix} demonstrated hierarchical AST anti-unification for automated bug fixing inside Meta's unified monorepo, where cross-project source visibility is permitted and noise is filtered against static analyzer warnings (e.g., Infer \cite{calcagno2015infer}). Static analyzers such as CodeQL \cite{avgustinov2016ql} and Semgrep \cite{semgrep2024} provide expressive pattern/dataflow languages but require engineers to author rules manually rather than distilling new rules automatically from verified bugfixes across legally isolated repositories. Commit-risk methods descended from SZZ \cite{sliwerski2005changes} predict defect-prone commits but do not synthesize transferable structural invariants.
+
+\section{Formal One-Way Glass Distillation Architecture}
+\begin{definition}[Alpha-Normalized Term Projection]
+Let $\Sigma_{\text{univ}}$ denote a closed vocabulary of universal JavaScript/TypeScript/Node/Web globals (\texttt{JSON}, \texttt{crypto}, \texttt{fetch}, \texttt{execSync}, \dots) and standard member properties, and let $L_{\text{sem}}$ denote a small closed set of security-relevant literals (\texttt{"md5"}, \texttt{"sha1"}, \texttt{"\_blank"}, \texttt{"*"}). Given an AST node $e$ in file $f$, projection $\alpha(e)$ preserves symbols in $\Sigma_{\text{univ}}$ and literals in $L_{\text{sem}}$, while deterministically mapping every local/proprietary identifier $v \notin \Sigma_{\text{univ}}$ to a consistent metavariable $\$k$ within scope (preserving nonlinear equality such as $\$0 \equiv \$0$).
+\end{definition}
+
+When a verified \texttt{RED} $\to$ \texttt{GREEN} diff removes or wraps a hazard node $e_{\text{red}}$ (e.g., wrapping \texttt{JSON.parse(\$0)} inside a \texttt{TryStatement}, or replacing \texttt{crypto.createHash("md5")} with \texttt{"sha256"}), the synthesizer computes the Plotkin LGG over projected terms and applies three sequential precision gates:
+\begin{enumerate}
+  \item \textbf{Universal Anchor Gate:} Rejects overly generic terms lacking any anchored symbol in $\Sigma_{\text{univ}}$ (blocking vacuous patterns such as $\$0(\$1)$).
+  \item \textbf{Benign-Stdlib Filter:} Rejects non-hazardous pure expressions (e.g., \texttt{Math.max}, \texttt{Array.map}, \texttt{Object.keys}) frequently churned during ordinary refactoring.
+  \item \textbf{Throwing-API / Hazard-Anchor Gate:} Admits unsupervised wrapper rules only for exception-throwing APIs (\texttt{JSON.parse}, \texttt{URL}, \texttt{atob}, filesystem/crypto sinks) and substitution rules only for security-hazard callees.
+\end{enumerate}
+Finally, every candidate rule passes the \textbf{One-Way Glass Purity Scrubber}, which rejects secrets, URLs, emails, filesystem paths, origin repository names, and app-specific multi-hump identifiers before persisting to \texttt{\textasciitilde/.invarloop/immune-memory/antibodies.json} (\texttt{chmod 0600}).
+
+\section{Empirical Evaluation}
+
+\subsection{Experiment I: 5-Arm Controlled Ablation (150 Fix Commits, 652 AST Diffs)}
+Stepping sequentially from raw Plotkin LGG $\to$ Universal Anchor $\to$ Benign-Stdlib Filter $\to$ Throwing-API \& Hazard-Anchor Gating eliminated \textbf{100\% of noisy unsupervised rules} (16 $\to$ 0; total flagged rules across template + unsupervised dropped 18 $\to$ 2, where both remaining rules caught real latent defects), lifting unsupervised LGG signal precision from \textbf{69.2\% to 100.0\%}.
+
+\subsection{Experiment II: 4-System Ground-Truth Precision, Recall, F1 \& Leakage Benchmark}
+To measure recall, false negatives, and privacy leakage honestly---not just precision---we construct a reproducible 48-file disjoint Repo~$A \to$ Repo~$B$ transfer benchmark spanning 6 security/reliability defect classes (\texttt{JSON.parse} without \texttt{try/catch}, weak \texttt{md5} hashing, shell template interpolation, unbounded \texttt{fetch}, JSX \texttt{target="\_blank"} missing \texttt{rel="noopener"}, and unscoped service-role multi-tenant DB queries). Repo~$A$'s 6 fix commits embed 5 proprietary identifiers (\texttt{AcmeVaultTenantClient}, \texttt{flocanoPrivateToken}, etc.) plus a benign \texttt{Math.max} refactor. Repo~$B$ contains 18 intra-procedural true defects (completely renamed variables/files), \textbf{6 hard inter-procedural / dynamic-indirection true defects}, and 24 adversarial safe controls (comment/string decoys, multi-line safe wrappers, benign \texttt{Math.max} calls, and a caller-wrapped \texttt{try/catch} helper).
+
+\begin{table}[t]
+\centering
+\caption{Four-System Comparison on Disjoint 48-File Ground-Truth Corpus (24 Defects + 24 Safe Controls; Verified on Ubuntu CI Suite 1D \texttt{\#53322676457}, SHA \texttt{cf58eda6b02b}).}
+\label{tab:baselines}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{System} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{Prec.} & \textbf{Rec. (Intra)} & \textbf{F1} & \textbf{Leaks} \\
+\midrule
+Static Non-Learning Linter (Fixed Rules) & 6 & 0 & 18 & 24 & 100.0\% & 25.0\% (33.3\%) & 40.0\% & 0 \\
+Regex-Diff Heuristic (Non-AST) & 18 & 5 & 6 & 19 & 78.3\% & 75.0\% (100.0\%) & 76.6\% & 0 \\
+Raw Plotkin LGG / Unscrubbed Getafix & 18 & 5 & 6 & 19 & 78.3\% & 75.0\% (100.0\%) & 76.6\% & \textbf{4} \\
+\textbf{InvarLoop One-Way Glass (v0.5.0)} & \textbf{18} & \textbf{1} & \textbf{6} & \textbf{23} & \textbf{94.7\%} & \textbf{75.0\% (100.0\%)} & \textbf{83.7\%} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:baselines}, InvarLoop achieves \textbf{83.7\% F1} ($+7.1$~pp over both Regex-Diff and Raw Plotkin LGG, $+43.7$~pp over Static Non-Learning Linters) with \textbf{0/5 proprietary identifier leaks}. Notably, running this benchmark during development uncovered a genuine dogfooding defect: app-specific multi-hump guard names inside the built-in multi-tenant detector were triggering InvarLoop's own Purity Scrubber and dropping intra-procedural recall from 100.0\% to 83.3\% until refactored into domain-agnostic patterns.
+
+\subsection{Experiment III: Uncurated External Public OSS Evaluation}
+On independent \texttt{ubuntu-latest} CI (Suite 1A), scrubbed antibodies transferred cleanly across 6 uncurated public GitHub TypeScript repositories (\texttt{honojs/hono}, \texttt{trpc/trpc}, \texttt{colinhacks/zod}, \texttt{vercel/swr}, \texttt{stripe/stripe-node}, \texttt{vercel/ai}), scanning 790+ production AST files with 54+ structural findings and \textbf{100.0\% Purity Scrubber compliance} (0/40 sampled private identifiers leaked).
+
+\section{Threats to Validity and Explicit False-Negative / False-Positive Taxonomy}
+We explicitly bound what intra-procedural TypeScript AST immune memory can and cannot catch:
+\begin{itemize}
+  \item \textbf{Six False-Negative Classes (25.0\% Recall Gap):} (1) First-class function aliases (\texttt{const decode = JSON.parse; decode(x)}); (2) computed non-literal arguments (\texttt{const alg = "m"+"d5"}); (3) local tainted string variables passed to \texttt{execSync(cmd)}; (4) generic utility filenames outside targeted route/worker globs; (5) JSX object spreads (\texttt{<a \{...openProps\}>}); and (6) cross-file factory wrappers hiding service-role identifiers. Closing these requires inter-procedural call-graph and taint propagation (as in CodeQL \cite{avgustinov2016ql}), trading millisecond pre-push latency for full-program analysis.
+  \item \textbf{Intra-Procedural False Positive Boundary (1 FP / 94.7\% Precision):} A helper invoking bare \texttt{JSON.parse(raw)} whose same-file caller wraps the helper in \texttt{try/catch} triggers a conservative warning without inter-procedural exception-handler propagation.
+  \item \textbf{External Validity:} The 48-file ground-truth benchmark is curated to stress-test 6 realistic TypeScript security/reliability classes and adversarial decoys; broader multi-language evaluation beyond TypeScript/JavaScript remains future work.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

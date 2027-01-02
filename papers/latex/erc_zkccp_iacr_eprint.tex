@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!5}
+}
+
+\title{ERC-ZKCCP: Domain-Agnostic Causal Capability Leases for Smart Accounts and Tokenized Vaults}
+\author{Nicholas Alexander MacAskill\\
+Flocano Labs\\
+\texttt{ORCID: 0009-0009-2014-7433}}
+\date{January 2, 2027 (v2.1)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous AI agents, institutional multisigs, and tokenized vaults routinely initiate on-chain execution from unprivileged cloud or consumer hosts. Post-hoc zero-knowledge proofs over local execution logs cannot establish operational integrity under host compromise because a corrupted host can fabricate or selectively omit records prior to commitment (Theorem~\ref{thm:impossibility}). Conversely, requiring an online zero-knowledge proof on every transaction violates execution latency budgets and inflates L1/L2 gas fees.
+
+We specify \textbf{ERC-ZKCCP v2.0}, a minimal, domain-agnostic on-chain capability lease guard (\texttt{CausalLeaseGuard.sol}, 7,338~B runtime bytecode, 29.9\% of EIP-170) implementing ERC-165 and Safe Smart Account \texttt{ITransactionGuard} ($\ge$ v1.3.0, including v1.4.1/v1.5.0 \texttt{GuardManager.setGuard}). The guard enforces explicit \texttt{(chainId, guardAddress)} domain separation inside a canonical 9-field \texttt{LeaseEnvelope}, anchors lease expiry directly to deterministic threshold-beacon timestamps (closing proof-withholding attacks in $O(1)$ gas), rejects non-canonical $\ge \text{BN254\_R}$ field aliases in pluggable \texttt{ILeaseVerifier} adapters, closes selector-level calldata smuggling via $O(1)$ ABI calldata-length and clean-bits recipient pinning (supporting raw ERC-4626 \texttt{withdraw}/\texttt{redeem} pinned directly to the Safe with zero wrapper contracts), provides optional Mode~B \texttt{IExposureOracle} post-execution semantic exposure monotonicity (\texttt{postExposure <= preExposure}) with anti-nesting, and unconditionally blocks \texttt{DelegateCall} and Safe gas refunds. We prove a tight exposure bound $\Delta_{\text{lease}} + \delta_{\text{beacon}} + \delta_{\text{finality}}$ via an explicit 4-hop hybrid game reduction, prove unconditional \texttt{REDUCE\_ONLY} exit liveness, and verify the protocol across 25/25 zero-\texttt{sorry} Lean~4 unbounded trace-induction theorems, 20/20 a16z Halmos Z3 SMT EVM bytecode proofs---including arbitrary-state \texttt{vm.store} inductive invariance (\texttt{INV-18..20}) closing the model-to-bytecode correspondence gap---128,000 stateful Foundry fuzz calls (0 violations), and 26/26 live Canonical Safe v1.5.0 Base and Polygon mainnet fork checks.
+\end{abstract}
+
+\section{Introduction}
+Smart accounts and tokenized vaults increasingly delegate routine execution to automated agents or off-chain policy engines operating on general-purpose hosts. Securing these systems requires resolving two dual failure modes simultaneously:
+\begin{enumerate}
+  \item \textbf{Fail-open risk bypass:} When an off-chain host is compromised or fails a policy check, it can withhold failed attestations or continue submitting risk-opening transactions unless on-chain custody enforces forward cryptographic authorization.
+  \item \textbf{Fail-closed exit deadlock:} When a prover crashes, a hardware signer goes offline, or an external randomness beacon experiences a partition, a naive fail-closed guard freezes risk-reducing withdrawals and traps capital.
+\end{enumerate}
+
+ERC-ZKCCP resolves this tension through \emph{asymmetric execution classification} (\texttt{RISK\_OPENING}, \texttt{REDUCE\_ONLY}, \texttt{FORBIDDEN}) paired with \emph{beacon-anchored capability leases}. A single off-chain ZK proof authorizes an amortized session window for \texttt{RISK\_OPENING} actions at $O(1)$ marginal guard cost, while audited, recipient-pinned \texttt{REDUCE\_ONLY} exits remain unconditionally live across every reachable guard state---including genesis lockdown, expiry, and mandatory post-failure cooldown. All reference contracts and formal proofs are isolated in a domain-agnostic \texttt{CC0-1.0} package (\texttt{standards/erc-zkccp-core}) with zero trading, sensor, or application telemetry coupling.
+
+\section{Related Work and Comparative Positioning}
+\label{sec:related}
+
+ERC-ZKCCP synthesizes four research threads that are conventionally studied in isolation: smart-account access control, object-capability leases, zero-knowledge execution accountability, and multi-layer EVM formal verification. Table~\ref{tab:related} compares ERC-ZKCCP v2.0 directly against the closest deployed and academic systems.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of ERC-ZKCCP v2.0 against existing smart-account guards, session-key modules, and ZK authorization primitives.}
+\label{tab:related}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{System / Standard} & \textbf{Forward ZK Gate} & \textbf{Withholding Bound} & \textbf{Uncond. Exit Live} & \textbf{Raw ERC-4626 Pin} & \textbf{Semantic Post-Check} & \textbf{Inductive Bytecode Proof} \\
+\midrule
+Safe Guards / Zodiac Roles \cite{safe2024smartaccount,zodiac2023roles} & No & N/A & Static & Partial (custom) & No & No \\
+ERC-4337 / ERC-7579 Session Keys \cite{erc4337,erc7579} & Optional & Block-time & Policy-dep. & Custom validator & Rarely & No \\
+Object-Capability Leases \cite{dennis1966programming,miller2003capability} & No & Lease TTL & No & N/A & No & N/A \\
+Retroactive ZK Logs / ZEXE \cite{bowe2020zexe} & No (post-hoc) & Unbounded & Yes & N/A & No & No \\
+Per-Tx Online ZK Auth \cite{groth2016size,gabizon2019plonk} & Yes (per-tx) & 0 (online) & Deadlocks & N/A & No & No \\
+\textbf{ERC-ZKCCP v2.0 (This Work)} & \textbf{Yes (amortized)} & \textbf{$\Delta_{\min}$ tight} & \textbf{Yes (Thm 3)} & \textbf{Yes ($O(1)$ ABI)} & \textbf{Yes (Mode B)} & \textbf{Lean 4 + Halmos Z3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Smart-Account Guards and Modular Accounts.} Safe Smart Accounts \cite{safe2024smartaccount} expose \texttt{ITransactionGuard} hooks (\texttt{checkTransaction} / \texttt{checkAfterExecution}), while Zodiac Roles \cite{zodiac2023roles} and ERC-4337 / ERC-7579 modular accounts \cite{erc4337,erc7579} enforce static call-target allowlists or time-bounded session keys. None of these enforce monotonic anti-deletion hash chains over off-chain policy evaluations, block Safe \texttt{handlePayment} gas-refund drains unconditionally during lockdown, or anchor lease expiry to deterministic external randomness beacons \cite{drand2023quicknet} to defeat proof withholding.
+
+\paragraph{Object Capabilities and ZK Accountability.} Classical capability security \cite{dennis1966programming,miller2003capability} grants unforgeable authority tokens scoped to specific operations. Private execution frameworks such as ZEXE \cite{bowe2020zexe} prove off-chain state transitions succinctly, while Groth16 \cite{groth2016size}, PLONK \cite{gabizon2019plonk}, and UltraHonk \cite{aztec2024honk} provide succinct EVM verification. ERC-ZKCCP bridges both by treating verified ZK proofs over hardware-attested monotonic policy evaluations as \emph{time-bounded forward capability leases}, avoiding per-transaction proving overhead while closing retroactive log fabrication.
+
+\paragraph{Smart-Contract Formal Verification.} Interactive theorem provers such as Lean~4 \cite{moura2021lean4} excel at unbounded trace induction over mathematical state machines, whereas symbolic EVM engines such as Halmos \cite{halmos2023a16z} and KEVM \cite{hildenbrandt2018kevm} analyze compiled bytecode directly. Standard Halmos tests typically verify bounded 1--2 transaction windows from deployment. In Section~\ref{sec:formal}, we combine 25/25 unbounded Lean~4 proofs with \emph{arbitrary-state inductive bytecode proofs} (\texttt{INV-18..20}) in Halmos via \texttt{vm.store} injection over the complete storage layout, directly addressing the model-to-bytecode correspondence gap.
+
+\section{Threat Model, Formal Semantics, and Security Bounds}
+
+\begin{table}[t]
+\centering
+\caption{Explicit Threat Model and Trust-Boundary Partition.}
+\label{tab:threat}
+\footnotesize
+\begin{tabular}{@{}p{0.21\textwidth}p{0.37\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Dimension} & \textbf{In-Scope Adversary Capabilities} & \textbf{Explicitly Out of Scope (Non-Goals)} \\
+\midrule
+Host \& Prover & Full user-space read/write, log deletion, proof withholding, clock skew, sequence skipping, stale beacon replay, forged VK/signer. & Physical enclave decapping, microarchitectural side-channels, pre-signing sensor spoofing. \\
+EVM \& Safe Execution & Arbitrary calldata, tx reordering, \texttt{DelegateCall}, Safe gas-refund drain, payable \texttt{REDUCE\_ONLY} drain, $\ge \text{BN254\_R}$ aliasing, reentrancy. & Malicious Safe owner quorum calling \texttt{setGuard(0)}, unvetted Safe Modules on v1.3/v1.4, L1/L2 halt $> \delta_{\text{finality}}$. \\
+External Data Origin & Stale, withheld, or future-dated beacon relays; unanchored off-chain claims. & Stateless enclaves lacking monotonic counters (provide post-signing non-forgery only, not live anti-equivocation). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{definition}[Beacon-Anchored Asynchronous Capability Lease Model]
+Let $\mathcal{A}$ be a PPT adversary with full user-space read/write control on host $M$, constrained by: (i) a stateful, monotonic, policy-coupled hardware attestor $\text{pk}_{\text{HW}}$ refusing to sign conflicting envelopes at the same sequence counter \texttt{seq}; (ii) a deterministic-cadence public randomness beacon $B$ with timestamp $\text{beaconTime}(r) = g_0 + r \cdot p$ and publication lag $\le \delta_{\text{beacon}}$; and (iii) L1/L2 consensus finality lag $\le \delta_{\text{finality}}$. Guard $G$ anchors accepted passing leases strictly to $\text{leaseExpiresAt} = \text{beaconTime}(r) + \Delta_{\text{lease}}$ and enforces cooldown $\Delta_{\text{cool}} > 0$ on failed gates ($g = 0$).
+\end{definition}
+
+\begin{theorem}[Impossibility of Retroactive Unanchored Provenance]
+\label{thm:impossibility}
+For any complete NIZK system $\Pi = (\text{Setup}, \text{Prove}, V)$ verifying historical user-space transcripts $L$ without concurrent external commitment binding the statement $x$, a PPT adversary $\mathcal{A}$ with local filesystem write access can synthesize a fabricated satisfying pair $(x_1, L_1)$ with $C(x_1, L_1)=1$ such that $\Pr[V(x_1, \text{Prove}(\text{pk}, x_1, L_1)) = 1] = 1$.
+\end{theorem}
+
+\subsection{Formal State Machine and Inductive Storage Invariant}
+Let the mutable on-chain storage state of \texttt{CausalLeaseGuard.sol} be the tuple $S = (s, r, h, t_{\text{exp}}, t_{\text{cool}}, u, c)$, representing \texttt{lastVerifiedSeq}, \texttt{lastBeaconRound}, \texttt{lastChainHead}, \texttt{leaseExpiresAt}, \texttt{cooldownUntil}, \texttt{totalUnlockedLeases}, and \texttt{totalCooldownLocks}. Define the canonical inductive storage invariant $\mathcal{I}(S)$ as:
+\begin{align}
+\mathcal{I}(S) \;\triangleq\; & \bigl(u + c = s\bigr) \;\land\; \bigl(s = 0 \implies r = 0 \land h = 0 \land t_{\text{exp}} = 0 \land t_{\text{cool}} = 0\bigr) \nonumber \\
+& \land\; \bigl(s > 0 \implies r > 0 \land h \neq 0 \land \text{beaconTime}(r) \le \text{uint64}_{\max} - \Delta_{\max}\bigr) \nonumber \\
+& \land\; \bigl(t_{\text{exp}} \le \text{beaconTime}(r) + \Delta_{\text{lease}}\bigr).
+\label{eq:storage-inv}
+\end{align}
+At genesis $S_0 = (0,0,0,0,0,0,0)$, $\mathcal{I}(S_0)$ holds trivially. Every call to \texttt{submitLeaseProof(proof, env)} checks domain separation (\texttt{env.chainId == block.chainid}, \texttt{env.guardAddress == address(this)}), authorized circuit/signer roots, strict monotonicity ($r' > r$, $s' = s + 1$, $h_{\text{prev}} = h$, $h' \notin \{0, h\}$), beacon freshness ($\text{beaconTime}(r') \le t + \delta_{\text{skew}}$ and, when $g=1$, $t \ge t_{\text{cool}}$ and $\text{beaconTime}(r') + \Delta_{\text{lease}} > t$), and proof validity via \texttt{STATICCALL} inside a \texttt{nonReentrant} guard.
+
+\begin{theorem}[Tight Exposure Bound and 4-Hop Hybrid Reduction]
+\label{thm:tight-bound}
+Any asynchronous lease protocol guaranteeing $\Delta_{\text{lease}}$ of post-finalization usable execution under beacon lag $\delta_{\text{beacon}}$ and finality lag $\delta_{\text{finality}}$ must permit execution for at least $\Delta_{\min} = \Delta_{\text{lease}} + \delta_{\text{beacon}} + \delta_{\text{finality}}$. Conversely, setting $\text{sessionLeaseDuration} = \Delta_{\min}$ in \texttt{CausalLeaseGuard} achieves this lower bound tightly: for any PPT adversary $\mathcal{A}$ in the real forgery game $\text{Game}_0$,
+\[
+\Pr[\text{Win}_0] \;\le\; \text{Adv}_{\text{SNARK}}(\lambda) + \text{Adv}_{\text{SIG}}(\lambda) + \text{Adv}_{\text{CR}}(\lambda) + \text{Adv}_{\text{BCN}}(\lambda) \;=\; \text{negl}(\lambda).
+\]
+\end{theorem}
+\begin{proof}[Proof Sketch (Machine-Checked in Lean~4 \texttt{theorem6\_hybrid\_game\_hop\_bound})]
+We transition through four indistinguishable hybrids: (1) $\text{Game}_0 \to \text{Game}_1$ replaces \texttt{ILeaseVerifier.verifyLease} with a black-box knowledge extractor $\mathcal{E}_{\text{SNARK}}$ over canonical $< \text{BN254\_R}$ inputs (injective per \texttt{theorem5\_*\_zero\_aliasing}), losing at most $\text{Adv}_{\text{SNARK}}(\lambda)$; (2) $\text{Game}_1 \to \text{Game}_2$ aborts if extracted $(s, r, g)$ was never signed by $\text{pk}_{\text{HW}}$, losing at most $\text{Adv}_{\text{SIG}}(\lambda)$; (3) $\text{Game}_2 \to \text{Game}_3$ aborts on hash-chain prefix collisions into \texttt{lastChainHead}, losing at most $\text{Adv}_{\text{CR}}(\lambda)$; (4) $\text{Game}_3 \to \text{Game}_4$ aborts if a valid threshold beacon signature for $r' > r$ is forged prior to publication time $t_{r'}$, losing at most $\text{Adv}_{\text{BCN}}(\lambda)$. In $\text{Game}_4$, unbounded trace induction over $\mathcal{I}(S)$ proves $\Pr[\text{Win}_4] = 0$ across all trace lengths $n \in \mathbb{N}$.
+\end{proof}
+
+\begin{theorem}[Unconditional Exit Liveness, ABI Pinning, and Mode B Semantic Monotonicity]
+\label{thm:liveness}
+For every reachable state $S$ satisfying $\mathcal{I}(S)$: (a) every standard call (\texttt{op == 0}, \texttt{value == 0}, zero Safe gas refunds) matching a registered \texttt{REDUCE\_ONLY} entry with valid \texttt{ReduceOnlyConstraint} (exact calldata length, clean upper 96 address bits, pinned recipient) succeeds in $O(1)$ gas regardless of expiry or cooldown; (b) every \texttt{DelegateCall}, Safe gas refund, payable \texttt{REDUCE\_ONLY} call, dirty-bit word, length-smuggled calldata, or \texttt{FORBIDDEN} call reverts unconditionally; and (c) in Mode~B (\texttt{exposureOracle != 0}), \texttt{checkAfterExecution} reverts \texttt{ExposureIncreased} iff $\text{postExposure} > \text{preExposure}$ while blocking nested re-entry.
+\end{theorem}
+
+\section{Normative Guard Design and v2.0 Security Hardening}
+\texttt{CausalLeaseGuard.sol} (7,338~B runtime bytecode) implements ERC-165 (\texttt{0x01ffc9a7}), Safe \texttt{ITransactionGuard} (\texttt{0xe6d7a83a}), and \texttt{ICausalLeaseGuard} v2.0 (\texttt{0xfbc86f80}). Three concrete EVM vulnerabilities closed in v2.0 merit explicit attention:
+\begin{itemize}
+  \item \textbf{Canonical Field Aliasing:} Both \texttt{PlonkLeaseAdapter} (exact 768~B proof) and \texttt{UltraHonkLeaseAdapter} explicitly reject inputs $\ge \text{BN254\_R}$ rather than allowing silent modular reduction, defeating mempool \texttt{newChain + BN254\_R} front-running.
+  \item \textbf{Raw ERC-4626 Calldata Pinning:} Registering ERC-4626 \cite{erc4626} \texttt{withdraw(uint256,address,address)} with \texttt{exactCalldataLength = 100}, \texttt{pinAddressWord = true}, \texttt{pinnedWordIndex = 1}, and \texttt{pinnedAddress = safe} eliminates wrapper contracts while rejecting truncated (68~B) calls, trailing-word multicall smuggling (132~B), dirty upper 96-bit receiver encodings, and off-Safe receiver redirects in $O(1)$ gas.
+  \item \textbf{Mode B Semantic Exposure Monotonicity:} Attaching an optional immutable \texttt{IExposureOracle} snapshots \texttt{preExposure} inside \texttt{checkTransaction}, rejects nested execution (\texttt{NestedExecutionBlocked}), and reverts \texttt{ExposureIncreased} inside \texttt{checkAfterExecution} whenever post-call exposure rises.
+\end{itemize}
+
+\section{Multi-Layer Formal Verification and Model-to-Bytecode Closure}
+\label{sec:formal}
+
+We verify \texttt{CausalLeaseGuard.sol} v2.0 and its adapters across four independent layers executed on clean \texttt{ubuntu-latest} GitHub Actions runners:
+\begin{enumerate}
+  \item \textbf{Lean~4 v4.14.0 Unbounded Proofs (25/25 theorems, 0 \texttt{sorry}, 0 custom axioms, Ubuntu CI \texttt{\#53322676344}):} Formalizes the full v2.0 guard and both adapters 1-to-1 in pure Lean~4 core, verifying Theorems~1--7F over arbitrary finite traces $n \in \mathbb{N}$ via \texttt{\#print axioms}.
+  \item \textbf{a16z Halmos Z3 SMT Compiled-Bytecode Proofs (20/20 proofs, 380 symbolic paths, \texttt{bounds: []}, 0 counterexamples, Ubuntu CI \texttt{\#53322676434}):} \texttt{INV-1..17} prove concrete 1--2 step security, adapter packing, ABI pinning, and Mode~B properties; \texttt{INV-18..20} inject \emph{arbitrary symbolic storage states} $S$ via \texttt{vm.store} across Solidity storage slots 1--3 (mechanically asserting getter round-trip parity), assume $\mathcal{I}(S)$, and prove directly on compiled Solc~0.8.27 EVM bytecode that every \texttt{submitLeaseProof}, \texttt{checkTransaction}, and Mode~B \texttt{checkAfterExecution} transition preserves $\mathcal{I}(S')$ and upholds Theorem~\ref{thm:tight-bound} and Theorem~\ref{thm:liveness} for all $n \in \mathbb{N}$.
+  \item \textbf{Foundry Unit \& Stateful Adversarial Fuzzing:} 10/10 unit tests plus 4/4 stateful invariants across 128,000 adversarial calls (512,000 invariant assertions, 0 violations).
+  \item \textbf{Live Canonical Safe v1.5.0 Mainnet Forks (26/26 checks):} Deploys live \texttt{SafeProxy} instances via official \texttt{SafeProxyFactory v1.5.0} / \texttt{SafeL2 v1.5.0} on forked Base and Polygon mainnet state, verifying 4 real EF PSE Round-80 PLONK proofs \cite{pse2023ppot}, raw ERC-4626 pinned exits during cooldown, and Mode~B monotonicity rejections.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Condensed Lean~4 $\leftrightarrow$ Solidity $\leftrightarrow$ Halmos Bytecode Traceability Matrix (full line-level mapping in \texttt{standards/erc-zkccp-core/formal/TRACEABILITY.md}).}
+\label{tab:traceability}
+\footnotesize
+\begin{tabular}{@{}p{0.28\textwidth}p{0.27\textwidth}p{0.20\textwidth}p{0.19\textwidth}@{}}
+\toprule
+\textbf{Security Invariant} & \textbf{Lean~4 Theorem} & \textbf{Solidity Target} & \textbf{Halmos Bytecode} \\
+\midrule
+Unbounded storage inv. $\mathcal{I}(S)$ & \texttt{theorem2b\_unbounded\_state\_invariant} & \texttt{submitLeaseProof} & \texttt{INV-18} (inductive) \\
+Risk-opening exposure ceiling & \texttt{theorem2c\_tight\_upper\_bound} & \texttt{enforceExecutionPolicy} & \texttt{INV-2}, \texttt{INV-19} \\
+Monotonic anti-deletion chain & \texttt{theorem2d\_unbounded\_monotonic\_...} & \texttt{submitLeaseProof} & \texttt{INV-5}, \texttt{INV-18} \\
+Unconditional \texttt{REDUCE\_ONLY} live & \texttt{theorem3a\_unbounded\_reduce\_only\_...} & \texttt{checkTransaction} & \texttt{INV-1}, \texttt{INV-19}, \texttt{INV-20} \\
+\texttt{DelegateCall}/refund/value ban & \texttt{theorem3b\_*\_always\_reverts} & \texttt{checkTransaction} & \texttt{INV-3}, \texttt{INV-13}, \texttt{INV-19} \\
+Adapter $< \text{BN254\_R}$ zero alias & \texttt{theorem5\_*\_zero\_aliasing} & \texttt{*LeaseAdapter.sol} & \texttt{INV-12} (9H/7P) \\
+v2.0 ABI pinning \& dirty bits & \texttt{theorem7a..7d} & \texttt{\_enforceReduceOnlyCalldata} & \texttt{INV-15}, \texttt{INV-16} \\
+v2.0 Mode~B exposure monotonicity & \texttt{theorem7e}, \texttt{theorem7f} & \texttt{checkAfterExecution} & \texttt{INV-17}, \texttt{INV-20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Threats to Validity and Residual Trusted Computing Base}
+Even with unbounded Lean~4 model proofs (25/25) and arbitrary-state Halmos Z3 inductive proofs on compiled EVM bytecode (20/20), three explicit residual TCB boundaries remain: (1) Solc 0.8.27 compiler semantics and Halmos/Z3 SMT solver soundness; (2) underlying ZK circuit constraint soundness for any plugged \texttt{ILeaseVerifier} backend (evaluated independently in our companion 5-verifier EVM Pareto benchmark); and (3) Safe owner quorum governance (\texttt{setGuard(0)}), Safe v1.3/v1.4 Module bypasses (requiring module restrictions or Safe v1.5 \texttt{IModuleGuard}), and stateful hardware attestor non-equivocation. Independent human security audits remain mandatory prior to multi-party capital custody.
+
+\paragraph{Reproducibility.} All contracts, Lean~4 proofs, Halmos symbolic tests, and CI receipts are open under \texttt{CC0-1.0} at \url{https://github.com/nicholasmacaskill/verithra-public/tree/main/standards/erc-zkccp-core}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

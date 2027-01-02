@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Amortizing Zero-Knowledge Capability Verification on EVM: A Five-Verifier Apples-to-Apples Gas, Calldata, and L1/L2 Pareto Study}
+\author{Nicholas Alexander MacAskill\\
+Flocano Labs\\
+\texttt{ORCID: 0009-0009-2014-7433}}
+\date{January 2, 2027 (v2.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vault and smart-account architects adopting on-chain zero-knowledge capability guards face a sharp engineering trade-off across trusted-setup assumptions, circuit expressiveness (in-circuit non-native P-256 ECDSA and recursion), proof calldata size, and EVM verification gas. Existing benchmarks frequently confound proof-system overhead with circuit complexity by comparing minimal Groth16 circuits against large recursive workloads compiled under disparate toolchains.
+
+We present an open, reproducible \textbf{five-verifier Foundry EVM Pareto study} compiled under identical Solc~0.8.27 settings (\texttt{optimizer\_runs=200}, \texttt{via\_ir=false}) and verified on \texttt{ubuntu-latest} GitHub Actions CI with bit-exact ARM64/x86\_64 VK parity. We strictly separate two experimental tiers: (A) an \textbf{identical 7-public-input canonical lease circuit} verifying the exact same 7 BN254 witness values across \textbf{Groth16} (228,804~gas, 256~B), \textbf{Universal BN254 PLONK} over the EF PSE Round-80 SRS (265,905~gas, 768~B), and \textbf{Canonical 7-Input Noir UltraHonk} (2,789 gates, 2,209,035~gas, 7,232~B); and (B) a \textbf{rich non-native and recursive UltraHonk frontier} spanning 97,496-gate in-circuit P-256 + DSP Direct UltraHonk (2,526,938~gas, 9,152~B) and 1,468,855-gate Recursive UltraHonk-in-UltraHonk (2,787,677~gas, 10,688~B). Decoupling these tiers reveals two sharp systems laws: (1) on the identical 7-input predicate, Barretenberg~6.0 EVM UltraHonk incurs an \textbf{8.31$\times$ fixed verification gas overhead} over Universal PLONK (9.65$\times$ over Groth16); yet (2) scaling UltraHonk by \textbf{35$\times$ in circuit gates} (2,789 $\to$ 97,496) increases EVM verification gas by only \textbf{+14.4\%}, and scaling by \textbf{527$\times$} (to 1,468,855 gates with 2-domain recursion) increases gas by only \textbf{+26.2\%} while cutting 2-domain verification cost by \textbf{$-$44.8\%}. We model L1/L2 session-lease amortization ($N=1\to 1{,}000$) alongside an explicit EIP-4844 L1 blob/DA sensitivity band.
+\end{abstract}
+
+\section{Introduction and Related Work}
+On-chain verification costs govern whether zero-knowledge authorization is economically viable for smart accounts \cite{safe2024smartaccount,erc4337}. Pairing-based SNARKs such as Groth16 \cite{groth2016size} minimize EVM verification gas via a constant number of BN254 pairings at the cost of a circuit-specific Phase-2 trusted setup. Universal SNARKs such as PLONK \cite{gabizon2019plonk} eliminate per-circuit ceremonies by sharing a universal structured reference string (such as the Ethereum Foundation PSE Perpetual Powers of Tau \cite{pse2023ppot}), while modern multivariate sumcheck/folding systems such as Barretenberg UltraHonk \cite{aztec2024honk} offer native recursion and efficient non-native arithmetic at higher on-chain EVM transcript cost.
+
+Prior informal comparisons typically benchmark Groth16 on tiny hash preimage circuits against UltraHonk on large recursive applications, leaving practitioners unable to tell whether UltraHonk's 2M+ gas cost stems from circuit size or intrinsic proof-system overhead. We isolate both variables inside a single Solc~0.8.27 Foundry workspace and quantify how ERC-ZKCCP session-lease amortization and EIP-4844 blob data availability \cite{eip4844} reshape the deployment frontier.
+
+\section{Experimental Controls and Five-Verifier Matrix}
+All five Solidity verifiers compile and run inside one Foundry project (\texttt{benchmarks/zk-lease-verifier-pareto/evm}, Solc~0.8.27, \texttt{optimizer=true}, \texttt{runs=200}, \texttt{via\_ir=false}). Every backend executes: (a) a genuine-acceptance plus single-input tamper-rejection soundness test, and (b) an isolated single-call median gas benchmark (10/10 tests passing). In Tier~A, \texttt{canonical\_lease.circom} (Circom~2.1.6 / \texttt{snarkjs}~0.8.1) and \texttt{canonical\_lease\_noir} (Noir~1.0.0 / Barretenberg~6.0.0, 2,789 gates) enforce identical BN254 cubic-sponge and 16-bit threshold constraints, and \texttt{LeaseVerifierPareto.t.sol} asserts bit-for-bit equality across all 7 public inputs before benchmarking.
+
+\begin{table}[t]
+\centering
+\caption{Measured Foundry EVM Deployment Size, Calldata Footprint, and Median Verification Gas Across the Five-Verifier Frontier (Solc~0.8.27, Ubuntu CI \texttt{\#53321736924}, 10/10 PASS, bit-exact VK).}
+\label{tab:pareto}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Tier} & \textbf{Solidity Verifier Backend} & \textbf{Deploy (B)} & \textbf{Deploy Gas} & \textbf{Calldata (B)} & \textbf{Verify Gas (Med.)} \\
+\midrule
+A (7-in) & Groth16 (Phase-2 CRS floor) & 1,938 & 466,066 & 256 & 228,804 (1.00$\times$) \\
+A (7-in) & Universal PLONK (EF PSE R80) & 6,910 & 1,541,360 & 768 & 265,905 (1.16$\times$) \\
+A (7-in) & Canonical Noir UltraHonk (2,789g) & 18,461 & 3,971,733 & 7,232 & 2,209,035 (9.65$\times$) \\
+\midrule
+B (Rich) & Direct Noir UltraHonk (97,496g P-256) & 18,905 & 4,068,829 & 9,152 & 2,526,938 (11.04$\times$) \\
+B (Rich) & Recursive UltraHonk (1.47M outer g) & 18,716 & 4,027,979 & 10,688 & 2,787,677 (12.18$\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Systems Findings and Amortization Economics}
+Table~\ref{tab:pareto} isolates two distinct regimes:
+\begin{enumerate}
+  \item \textbf{Intrinsic Proof-System Floor (Tier~A):} On the exact same 7-input predicate, Universal PLONK eliminates circuit-specific toxic waste for only $+16.2\%$ gas ($+37,101$ gas) over Groth16, whereas Canonical Noir UltraHonk incurs an \textbf{8.31$\times$ verification gas multiple} over Universal PLONK (2,209,035 vs.\ 265,905 gas) and 9.4$\times$ larger proof calldata (7,232 vs.\ 768~B) due to EVM Keccak Sumcheck and Shplemini folding rounds.
+  \item \textbf{Sub-Logarithmic Workload Scaling (Tier~A $\to$ Tier~B):} Expanding the UltraHonk circuit by \textbf{35$\times$} (2,789 $\to$ 97,496 gates for native in-circuit P-256 ECDSA + DSP) adds only \textbf{+14.4\%} EVM verification gas (+317,903 gas). Expanding by \textbf{527$\times$} (to 1,468,855 outer gates aggregating two heterogeneous inner domains) adds only \textbf{+26.2\%} over the 7-input UltraHonk floor while reducing 2-domain verification cost by \textbf{$-$44.8\%} compared to two Direct UltraHonk verifications (2.79M vs.\ 5.05M gas).
+\end{enumerate}
+
+Under an ERC-ZKCCP session lease amortized across $N$ guarded transactions with $G_{\text{hot}} = 4,319$ warm guard gas per action, marginal execution gas per action is $(G_{\text{verify}} + 16 \cdot B_{\text{calldata}})/N + 4,319$ (excluding 21k base tx gas and storage writes). Table~\ref{tab:blob} separately reports the L2 EIP-4844 \cite{eip4844} L1 blob data-availability fee sensitivity per lease at 1, 20, and 100~gwei blob base fees (ETH $=\$3,000$, conservative uncompressed 1~blob-gas/byte share over proof $+$ public inputs).
+
+\begin{table}[t]
+\centering
+\caption{Amortized Execution Cost ($N=1 \to 100 \to 1{,}000$, USD/action) and L2 EIP-4844 Blob DA Cost per Lease (USD/lease at 1 / 20 / 100 gwei blob base fee).}
+\label{tab:blob}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Verifier Backend} & \textbf{ETH L1 (10 gwei)} & \textbf{Base/Arb L2 (0.02 gwei)} & \textbf{EIP-4844 Blob DA / Lease} \\
+\midrule
+Groth16 (256 B) & \$7.12 $\to$ \$0.199 $\to$ \$0.137 & \$0.014 $\to$ \$0.00040 $\to$ \$0.00027 & \$0.000001 / \$0.000029 / \$0.000144 \\
+Universal PLONK (768 B) & \$8.48 $\to$ \$0.213 $\to$ \$0.138 & \$0.017 $\to$ \$0.00043 $\to$ \$0.00028 & \$0.000003 / \$0.000060 / \$0.000298 \\
+Canonical UltraHonk (7,232 B) & \$69.87 $\to$ \$0.827 $\to$ \$0.199 & \$0.140 $\to$ \$0.00165 $\to$ \$0.00040 & \$0.000022 / \$0.000447 / \$0.002237 \\
+Direct UltraHonk (9,152 B) & \$80.33 $\to$ \$0.932 $\to$ \$0.210 & \$0.161 $\to$ \$0.00186 $\to$ \$0.00042 & \$0.000029 / \$0.000580 / \$0.002899 \\
+Recursive UltraHonk (10,688 B) & \$88.89 $\to$ \$1.02 $\to$ \$0.218 & \$0.178 $\to$ \$0.00203 $\to$ \$0.00044 & \$0.000033 / \$0.000668 / \$0.003341 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Practitioner Rules and Reproduction}
+(1) For minimal scalar-field L1 vaults, \textbf{Universal PLONK} dominates: zero local trusted-setup trapdoor at 8.31$\times$ lower gas than even a 2,789-gate UltraHonk circuit. (2) Once a policy requires non-native curves (P-256), Keccak MPTs, or multi-domain aggregation on L2s, \textbf{Recursive UltraHonk} dominates: 527$\times$ gate growth costs only +26.2\% gas, 2-domain recursion saves $-$44.8\%, and even a 100~gwei EIP-4844 blob spike adds only $\$0.0033$/lease. Full reproduction: \texttt{benchmarks/zk-lease-verifier-pareto/evm} via \texttt{forge test -vv --gas-report}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
