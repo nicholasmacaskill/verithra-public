@@ -1,27 +1,38 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "dossierId": "zk-lease-verifier-pareto-audit",
   "provenanceTier": [
     "CRYPTOGRAPHIC_PRE_REGISTRATION",
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53229220537",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53229220537",
-  "commitSha": "abfff9caf97104bfaf7364212920e86a544290b5",
+  "githubRunId": "53321736924",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53321736924",
+  "commitSha": "c340d2700aa456e5b18195a04e8717eab3fe2842",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T01:25:29.165Z",
+  "timestampUtc": "2027-01-02T16:03:55.789Z",
   "externalInputs": [
     {
-      "kind": "canonical-7-input-lease-circuit",
+      "kind": "canonical-7-input-lease-circom",
       "circuitSha256": "sha256:186722e2c1efee2e23a093b4a54b78805252958c7a783952e8479c31bcd4a73b",
       "efPsePtauSha256": "sha256:35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50"
+    },
+    {
+      "kind": "canonical-7-input-lease-noir",
+      "circuitSha256": "sha256:c23b332b2f573b95d43a56b3c36dec9d26852e56058b407490c26ca60af0bd33",
+      "vkSha256": "sha256:b28fe44d7f8841c146fc26aa7c515385000c9f0287772e93142cb3b5c072c2db",
+      "ultrahonkGates": 2789,
+      "vkBitExactParity": true,
+      "solBitExactParity": true
     }
   ],
   "metrics": {
-    "foundryTestsPassed": 8,
+    "foundryTestsPassed": 10,
     "foundryTestsFailed": 0,
+    "identicalCircuitPublicInputParity": "7/7 (Groth16 == Universal PLONK == Canonical Noir UltraHonk)",
+    "identicalCircuitNoirOverPlonkGasRatio": 8.31,
+    "ultrahonk35xGateScalingEvmGasDeltaPct": 14.4,
     "hotPathGuardMedianGas": 4319,
     "pricingRegimes": [
       {
@@ -52,8 +63,10 @@
     "verifiers": [
       {
         "id": "groth16",
+        "tier": "identical_7_input_circuit",
         "label": "Groth16 (BN254 Gas-Floor Ref)",
         "setupModel": "Circuit-specific Phase-2 CRS (trusted setup per circuit)",
+        "circuitGatesOrConstraints": "canonical_lease.circom (7 pub inputs)",
         "proofCalldataBytes": 256,
         "publicInputsCount": 7,
         "deployGas": 466066,
@@ -64,8 +77,10 @@
       },
       {
         "id": "universal_plonk",
+        "tier": "identical_7_input_circuit",
         "label": "Universal PLONK (EF PSE Round 80)",
         "setupModel": "Universal MPC SRS (zero circuit-specific toxic waste)",
+        "circuitGatesOrConstraints": "canonical_lease.circom (7 pub inputs)",
         "proofCalldataBytes": 768,
         "publicInputsCount": 7,
         "deployGas": 1541360,
@@ -75,9 +90,25 @@
         "verifyMaxGas": 268511
       },
       {
-        "id": "direct_ultrahonk",
-        "label": "Direct Noir UltraHonk",
+        "id": "canonical_noir_ultrahonk",
+        "tier": "identical_7_input_circuit",
+        "label": "Canonical 7-Input Noir UltraHonk",
         "setupModel": "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
+        "circuitGatesOrConstraints": "canonical_lease_noir (2789 gates, 7 pub inputs)",
+        "proofCalldataBytes": 7232,
+        "publicInputsCount": 7,
+        "deployGas": 3971733,
+        "deployBytes": 18461,
+        "verifyMinGas": 393294,
+        "verifyMedianGas": 2209035,
+        "verifyMaxGas": 2209035
+      },
+      {
+        "id": "direct_ultrahonk",
+        "tier": "rich_non_native_frontier",
+        "label": "Direct Noir UltraHonk (P-256 + DSP)",
+        "setupModel": "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
+        "circuitGatesOrConstraints": "verithra_zkdsp_gate (97,496 gates, 16 pub inputs)",
         "proofCalldataBytes": 9152,
         "publicInputsCount": 16,
         "deployGas": 4068829,
@@ -88,8 +119,10 @@
       },
       {
         "id": "recursive_ultrahonk",
+        "tier": "rich_non_native_frontier",
         "label": "Recursive UltraHonk-in-UltraHonk",
         "setupModel": "Cross-domain recursive aggregation (1 call verifies 2+ domains)",
+        "circuitGatesOrConstraints": "verithra_ccp_recursive (1,468,855 outer gates, 14 pub inputs)",
         "proofCalldataBytes": 10688,
         "publicInputsCount": 14,
         "deployGas": 4027979,
@@ -152,6 +185,32 @@
           "N_1000": 0.000276
         }
       },
+      "canonical_noir_ultrahonk": {
+        "eth_l1_10gwei": {
+          "N_1": 69.87198,
+          "N_10": 7.103811,
+          "N_100": 0.826994,
+          "N_1000": 0.199312
+        },
+        "eth_l1_30gwei": {
+          "N_1": 209.61594,
+          "N_10": 21.311433,
+          "N_100": 2.480982,
+          "N_1000": 0.597937
+        },
+        "polygon_pos": {
+          "N_1": 0.034936,
+          "N_10": 0.003552,
+          "N_100": 0.000413,
+          "N_1000": 0.0001
+        },
+        "base_l2": {
+          "N_1": 0.139744,
+          "N_10": 0.014208,
+          "N_100": 0.001654,
+          "N_1000": 0.000399
+        }
+      },
       "direct_ultrahonk": {
         "eth_l1_10gwei": {
           "N_1": 80.33067,
@@ -204,12 +263,40 @@
           "N_1000": 0.000437
         }
       }
+    },
+    "l2BlobDaSensitivityUsdPerLease": {
+      "groth16": {
+        "blob_1gwei": 0.00144,
+        "blob_20gwei": 0.0288,
+        "blob_100gwei_spike": 0.144
+      },
+      "universal_plonk": {
+        "blob_1gwei": 0.002976,
+        "blob_20gwei": 0.05952,
+        "blob_100gwei_spike": 0.2976
+      },
+      "canonical_noir_ultrahonk": {
+        "blob_1gwei": 0.022368,
+        "blob_20gwei": 0.44736,
+        "blob_100gwei_spike": 2.2368
+      },
+      "direct_ultrahonk": {
+        "blob_1gwei": 0.028992,
+        "blob_20gwei": 0.57984,
+        "blob_100gwei_spike": 2.8992
+      },
+      "recursive_ultrahonk": {
+        "blob_1gwei": 0.033408,
+        "blob_20gwei": 0.66816,
+        "blob_100gwei_spike": 3.3408
+      }
     }
   },
   "observedFailureBoundaries": [
-    "Benchmarks four real Solidity 0.8.27 verifiers (Groth16, Universal PLONK, Direct UltraHonk, Recursive UltraHonk) in one reproducible Foundry EVM harness with both genuine acceptance and tamper rejection verified for every backend.",
-    "Groth16 and Universal PLONK verify the canonical 7-input lease circuit, while Direct UltraHonk and Recursive UltraHonk additionally verify in-circuit P-256 ECDSA + fixed-point DSP and recursive cross-domain IVC; L2 USD estimates model execution gas + conservative 16 gas/byte calldata (excluding volatile L1 blob base-fee spikes)."
+    "Benchmarks five real Solidity 0.8.27 verifiers in one reproducible Foundry EVM harness with both genuine acceptance and single-field tamper rejection verified for every backend.",
+    "Rows 1-3 (Groth16, Universal BN254 PLONK, Canonical 7-Input Noir UltraHonk) prove the exact same 7-public-input canonical lease circuit and identical witness values, isolating pure proof-system verification overhead from circuit complexity.",
+    "Rows 4-5 (Direct 97K-gate P-256+DSP UltraHonk and 1.47M-gate Recursive UltraHonk) quantify logarithmic UltraHonk verifier scaling across rich non-native and multi-domain workloads; L2 EIP-4844 blob/DA bands are reported separately at 1, 20, and 100 gwei blob base fee."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/benchmarks/zk-lease-verifier-pareto/evm && forge test -vv --gas-report",
-  "receiptSha256": "9af45dda1f6afd030b107aba87f793397e709011b18a33e8bf55ff59582655c7"
+  "receiptSha256": "366b673fd20805f6c7045f8ca5e54bc8eb3e2d06f457b78a9f019e5c28ac1243"
 }
