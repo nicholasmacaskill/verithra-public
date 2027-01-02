@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53334405322",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405322",
-  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
+  "githubRunId": "53339722000",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722000",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:48:30.459Z",
+  "timestampUtc": "2027-01-02T18:31:54.552Z",
   "externalInputs": [
     {
       "kind": "universal-mpc-srs",
@@ -43,15 +43,15 @@
     "recompiledVkBitExactMatch": true,
     "exactRealizedPublicSignals": 12,
     "genuineProofVerified": true,
-    "verifyLatencyMs": 135.72,
+    "verifyLatencyMs": 178.61,
     "adversarialTamperRejected": "6/6 (100.0%)",
     "externalCiReceiptsCrossChecked": "13/13 (100.0%)",
-    "totalAuditWallMs": 1933.8
+    "totalAuditWallMs": 1949.3
   },
   "observedFailureBoundaries": [
     "Universal PLONK over EF PSE Round 80 eliminates single-party circuit-specific toxic waste and independent CI recompilation eliminates opaque-circuit trust, but a ZK proof proves mathematical execution over its witness inputs rather than broker-level data origin.",
     "Off-chain prop desk trade fills (224 trades / 45-day post-hardening epoch) and GlassMetric N=1 vocal self-observations enter from local hash-chained exports; zkTLS (TLSNotary) broker session notarization and Polygon block-header Merkle proofs remain Phase-2 origin upgrades."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/multichannel-poco && npm install && node verify.mjs",
-  "receiptSha256": "cfe42d4d65b9a13f8f0c665ad7aaaaab5c81a8f7726302ce76c9bc460ca63211"
+  "receiptSha256": "6f17d3b0f5fc6ce277053f045e32b212b815ea15f18035c4b0257297aa9b57e2"
 }
