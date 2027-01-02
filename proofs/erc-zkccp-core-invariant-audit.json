@@ -6,18 +6,18 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53335270863",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53335270863",
-  "commitSha": "edcb4203447a97f45fc4da9808399291e192b339",
+  "githubRunId": "53339722131",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53339722131",
+  "commitSha": "30db5b10dc1757f080db6bba374232935995afba",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T17:56:57.872Z",
+  "timestampUtc": "2027-01-02T18:36:49.431Z",
   "externalInputs": [
     {
       "kind": "domain-agnostic-erc-zkccp-core",
       "causalLeaseGuardSha256": "sha256:986490b3dfef24ff2926aa6c4b69c45be6edb72496a0de70c3c60875b06a3ebb",
       "interfaceSha256": "sha256:1a0542989f52ccbcb2a3894ed1c3dcf16c62e3a5dd9027c5290dca1c24a49e07",
-      "symbolicProofSuiteSha256": "sha256:93173f68d8a41d26c95b39bb9801138b679604074982286b4a7f9d8f81be8294"
+      "symbolicProofSuiteSha256": "sha256:afffbd65a925d8a5b694dd8433942866dbaed3f92a39b6e2bee40f69203bc73d"
     }
   ],
   "metrics": {
@@ -36,7 +36,7 @@
     "invariantViolations": 0,
     "halmosZ3FormalProofsPassed": 21,
     "halmosZ3FormalProofsFailed": 0,
-    "halmosSymbolicPathsProven": 346,
+    "halmosSymbolicPathsProven": 1991,
     "halmosPropertiesProven": [
       "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown",
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked",
@@ -61,37 +61,37 @@
       "check_INV9_UnregisteredTargetCannotSpoofReduceOnlySelector"
     ],
     "halmosPerPropertyPaths": {
-      "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown": 21,
+      "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown": 57,
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked": 9,
       "check_INV12_AdapterDomainPackingAndAntiMalleability": 5,
       "check_INV13_SafeGasRefundAndReduceOnlyValueAlwaysBlocked": 10,
-      "check_INV14_WithheldStaleAndFutureBeaconProofsAlwaysRejected": 12,
+      "check_INV14_WithheldStaleAndFutureBeaconProofsAlwaysRejected": 10,
       "check_INV15_CalldataRecipientPinningAndDirtyBitsAlwaysEnforced": 5,
       "check_INV16_ExactCalldataLengthBlocksTruncationAndSmuggling": 1,
-      "check_INV17_SemanticExposureMonotonicityAndNestingBlocked": 2,
-      "check_INV18_UnboundedInductiveStorageInvariantOnSubmitLeaseProof": 75,
-      "check_INV19_UnboundedInductiveExecutionSafetyAndExitLiveness": 43,
-      "check_INV1_ReduceOnlyExitLiveness": 11,
+      "check_INV17_SemanticExposureMonotonicityAndNestingBlocked": 3,
+      "check_INV18_UnboundedInductiveStorageInvariantOnSubmitLeaseProof": 81,
+      "check_INV19_UnboundedInductiveExecutionSafetyAndExitLiveness": 1355,
+      "check_INV1_ReduceOnlyExitLiveness": 12,
       "check_INV20_UnboundedInductiveModeBSemanticMonotonicity": 9,
-      "check_INV21_UnboundedSafeSelfCallBlockAndModuleGuardParity": 11,
-      "check_INV2_RiskOpeningFailsClosed": 27,
+      "check_INV21_UnboundedSafeSelfCallBlockAndModuleGuardParity": 186,
+      "check_INV2_RiskOpeningFailsClosed": 68,
       "check_INV3_DelegateCallUnconditionallyBanned": 11,
       "check_INV4_ForbiddenSelectorAlwaysBlocked": 9,
       "check_INV5_StaleBeaconAndReplayAlwaysRevert": 27,
       "check_INV6_InvalidProofCannotMutateOrGriefState": 15,
-      "check_INV7_CooldownLockPreventsPrematureUnlock": 15,
+      "check_INV7_CooldownLockPreventsPrematureUnlock": 16,
       "check_INV8_CrossChainAndCrossVaultReplayRejected": 6,
-      "check_INV9_UnregisteredTargetCannotSpoofReduceOnlySelector": 22
+      "check_INV9_UnregisteredTargetCannotSpoofReduceOnlySelector": 96
     },
     "halmosLoopUnrollingWarnings": 0,
     "halmosBoundsEmpty": true,
     "zeroDomainTelemetryCoupling": true
   },
   "observedFailureBoundaries": [
-    "Formally proves 21 core safety, Mode A exit-liveness, replay-resistance, beacon-anchored monotonic cooldown revocation, reentrancy, Safe self-call blocking, Safe v1.5.0 IModuleGuard parity, gas-refund blocking, v2.2 multi-word ABI pinning (receiver + owner), EIP-1153 transient Mode B monotonicity & lock-reset, concrete 7-input PLONK & UltraHonk adapter domain packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..21 via vm.store base case + 1-step induction over Slots 0..3) via a16z Halmos Z3 SMT symbolic execution (346 symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 Cancun bytecode.",
+    "Formally proves 21 core safety, Mode A exit-liveness, replay-resistance, beacon-anchored monotonic cooldown revocation, reentrancy, Safe self-call blocking, Safe v1.5.0 IModuleGuard parity, gas-refund blocking, v2.2 multi-word ABI pinning (receiver + owner), EIP-1153 transient Mode B monotonicity & lock-reset, concrete 7-input PLONK & UltraHonk adapter domain packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..21 via vm.store base case + 1-step induction over Slots 0..3) via a16z Halmos Z3 SMT symbolic execution (1991 symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 Cancun bytecode.",
     "Additionally fuzzes 4 stateful invariants across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
     "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle on fixed-immutable guard deployments while INV-12 symbolically verifies concrete 7-input PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; Mode B exit liveness requires a non-reverting share/unit-denominated exposure oracle. Residual trusted computing base: Solc 0.8.27 compiler semantics, Cancun EVM execution semantics, Halmos/Z3 SMT solver soundness, and underlying SNARK circuit soundness."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --loop 16 --contract CausalLeaseGuardSymbolicTest --statistics",
-  "receiptSha256": "c2eccc26eef81043f13fee7a67cd5ed87a88eea0ee9ffc6102233fe1de1ca17c"
+  "receiptSha256": "5f22dc8f9df066f1fd48004d5dc1c84de6e1d47b6a6d2dbfcbd6e9de7513c5aa"
 }
