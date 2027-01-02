@@ -1,0 +1,71 @@
+name: Verify Phase 5B Polygon USDC.e Account + Storage-MPT UltraHonk Proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "circuits/phase5b-polygon-usdc-mpt/**"
+      - ".github/workflows/verify-phase5b-usdc-mpt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-phase5b-usdc-mpt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Official GA Noir (nargo 1.0.0) & Barretenberg (bb 6.0.0)
+        run: |
+          curl -L https://raw.githubusercontent.com/noir-lang/noirup/refs/heads/main/install | bash
+          export PATH="$HOME/.nargo/bin:$PATH"
+          noirup -v 1.0.0
+          curl -L https://raw.githubusercontent.com/AztecProtocol/aztec-packages/refs/heads/next/barretenberg/bbup/install | bash
+          export PATH="$HOME/.bb:$PATH"
+          bbup -v 6.0.0
+          echo "$HOME/.nargo/bin" >> $GITHUB_PATH
+          echo "$HOME/.bb" >> $GITHUB_PATH
+          nargo --version
+          bb --version
+
+      - name: Recompile Noir Circuit & Recompute VK From Source (Cross-Arch ARM64 vs x86_64 Parity)
+        working-directory: circuits/phase5b-polygon-usdc-mpt
+        run: |
+          nargo compile
+          mkdir -p /tmp/phase5b_vk
+          bb write_vk -t evm -b target/verithra_polygon_usdc_mpt.json -o /tmp/phase5b_vk
+
+      - name: Install Dependencies & Run Live Polygon RPC + UltraHonk Verification
+        working-directory: circuits/phase5b-polygon-usdc-mpt
+        run: |
+          npm install --no-audit --no-fund
+          node verify-phase5b.mjs \
+            --recomputed-vk /tmp/phase5b_vk/vk \
+            --write-receipt ../../proofs/verithra-phase5b-polygon-usdc-mpt-audit.json
+
+      - name: Generate Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "proofs/verithra-phase5b-polygon-usdc-mpt-audit.json"
+
+      - name: Commit Permanent Phase 5B CI Receipt via github-actions[bot]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proofs/verithra-phase5b-polygon-usdc-mpt-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(proofs): commit third-party Phase 5B Polygon USDC.e Storage-MPT UltraHonk CI receipt [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
