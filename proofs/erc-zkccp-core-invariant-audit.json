@@ -6,23 +6,23 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53247521265",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53247521265",
-  "commitSha": "d3e741a8c36cc465aee4b5e071edbe930b1a8446",
+  "githubRunId": "53249366774",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53249366774",
+  "commitSha": "44e09170605c77184e454858871669745b9bb67a",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T04:22:24.070Z",
+  "timestampUtc": "2027-01-02T04:41:12.498Z",
   "externalInputs": [
     {
       "kind": "domain-agnostic-erc-zkccp-core",
-      "causalLeaseGuardSha256": "sha256:849e942292020584045781a93a183db1064d962eb8ed119b2f8c9fb44d04114b",
-      "interfaceSha256": "sha256:80b7ae8430188e34afb370711f029305455d98bf0f5adc73a540598b0d7e98f3",
-      "symbolicProofSuiteSha256": "sha256:f2b5a3bf96682f750fd9ecea1c9687a7f5985c83931eaa47b28390c4a86109ac"
+      "causalLeaseGuardSha256": "sha256:9a0a0460a5262260c49bd4a8506621cbb0469dfb0a8516eb6ec580c24fb9b735",
+      "interfaceSha256": "sha256:fe53eab6e94629537e5e9e2e6f9b8eb5f4afbac9a0cc5f3c71c2bb0e4610e259",
+      "symbolicProofSuiteSha256": "sha256:3da02044dbcd80e72fcd65ad915440708d4f934fe27819a2ab72961ebeeab603"
     }
   ],
   "metrics": {
     "solcVersion": "0.8.27 (optimizer=200, via_ir=false)",
-    "unitTestsPassed": 8,
+    "unitTestsPassed": 10,
     "statefulInvariantsPassed": 4,
     "invariantNames": [
       "invariant_ZeroUnauthorizedRiskOpening",
@@ -34,15 +34,18 @@
     "totalAdversarialFuzzCalls": 128000,
     "totalInvariantAssertions": 512000,
     "invariantViolations": 0,
-    "halmosZ3FormalProofsPassed": 14,
+    "halmosZ3FormalProofsPassed": 17,
     "halmosZ3FormalProofsFailed": 0,
-    "halmosSymbolicPathsProven": 177,
+    "halmosSymbolicPathsProven": 229,
     "halmosPropertiesProven": [
       "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown",
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked",
       "check_INV12_AdapterDomainPackingAndAntiMalleability",
       "check_INV13_SafeGasRefundAndReduceOnlyValueAlwaysBlocked",
       "check_INV14_WithheldStaleAndFutureBeaconProofsAlwaysRejected",
+      "check_INV15_CalldataRecipientPinningAndDirtyBitsAlwaysEnforced",
+      "check_INV16_ExactCalldataLengthBlocksTruncationAndSmuggling",
+      "check_INV17_SemanticExposureMonotonicityAndNestingBlocked",
       "check_INV1_ReduceOnlyExitLiveness",
       "check_INV2_RiskOpeningFailsClosed",
       "check_INV3_DelegateCallUnconditionallyBanned",
@@ -57,10 +60,10 @@
     "zeroDomainTelemetryCoupling": true
   },
   "observedFailureBoundaries": [
-    "Formally checks 14 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (177 symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.",
+    "Formally checks 17 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (229 symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.",
     "Additionally fuzzes 4 stateful invariants across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
     "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",
-  "receiptSha256": "7ea0283d7391062122a532a1691692e28d6ba61e5251c9007e55df945598fcef"
+  "receiptSha256": "ad9ed864d70c9dd7f7b0b7cdcb94bbe5ad5f562fe377a974b9443e4e43405e26"
 }
