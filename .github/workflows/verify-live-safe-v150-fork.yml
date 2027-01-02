@@ -30,10 +30,11 @@ jobs:
       - name: Install Foundry (forge + anvil)
         uses: foundry-rs/foundry-toolchain@v1
 
-      - name: Install Circom 2.1.6 + snarkjs + ethers
+      - name: Install Circom 2.3.0 + snarkjs 0.8.1 + ethers
         run: |
-          curl -sL https://github.com/iden3/circom/releases/download/v2.1.6/circom-linux-amd64 -o /usr/local/bin/circom
+          curl -sL https://github.com/iden3/circom/releases/download/v2.3.0/circom-linux-amd64 -o /usr/local/bin/circom
           chmod +x /usr/local/bin/circom
+          circom --version
           npm install --no-save ethers@6.13.4 snarkjs@0.8.1
 
       - name: Run Live Base Mainnet & Polygon PoS Mainnet Fork Proofs Against Canonical Safe v1.5.0
