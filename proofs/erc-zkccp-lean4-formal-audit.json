@@ -6,32 +6,32 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53322676344",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676344",
-  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "githubRunId": "53334405192",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405192",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:11:36.269Z",
+  "timestampUtc": "2027-01-02T17:48:26.704Z",
   "externalInputs": [
     {
       "kind": "lean4-kernel-unbounded-inductive-proofs",
       "toolchain": "leanprover/lean4:v4.14.0",
       "leanVersion": "Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)",
       "sourceSha256": {
-        "Model.lean": "6b9251ac28ad25b1667a49f11d508bc21da5dd8fcb161b0c5dfc7e2d4723badc",
-        "Theorems.lean": "01c67b1c30456373a4d09e232b4d2902d24bda47adb546f8d6d2267876ee98d7",
-        "VerifyAxioms.lean": "8d449b67f52e69bcae094078f488c6f061e5c5838b35382a5bd64229e07d74ae"
+        "Model.lean": "5ef1f0670ec1706fd14e0b101bc59874c9bb5db388150e6343e5aa821932f941",
+        "Theorems.lean": "7c8c8134fc1fd8baab95e5131f1b17d2c68c4dedea4a63fb520e4c253ac57c32",
+        "VerifyAxioms.lean": "120f64af7be975d18105e82060252237c6718350cb8974296d08d823ef61678d"
       }
     }
   ],
   "metrics": {
-    "theoremsProven": 25,
-    "expectedTheorems": 25,
+    "theoremsProven": 29,
+    "expectedTheorems": 29,
     "sorryCount": 0,
     "customAxiomCount": 0,
     "allowedFoundationalAxiomsOnly": true,
     "unboundedTraceInduction": true,
-    "cleanBuildMs": 5450,
+    "cleanBuildMs": 5039,
     "verifiedTheorems": [
       {
         "name": "ErcZkccp.theorem1_retroactive_unanchored_impossibility",
@@ -94,25 +94,29 @@
       {
         "name": "ErcZkccp.theorem3b_delegatecall_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
         "name": "ErcZkccp.theorem3b_safe_gas_refund_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
         "name": "ErcZkccp.theorem3b_payable_reduce_only_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
         "name": "ErcZkccp.theorem3b_global_forbidden_overrides_target_policy",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
@@ -124,6 +128,14 @@
       },
       {
         "name": "ErcZkccp.theorem4_failed_gate_revokes_lease_and_enforces_cooldown",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem4b_beacon_anchored_cooldown_immune_to_withholding",
         "axioms": [
           "propext",
           "Classical.choice",
@@ -168,19 +180,22 @@
       {
         "name": "ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
         "name": "ErcZkccp.theorem7b_dirty_address_bits_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
-        "name": "ErcZkccp.theorem7c_unauthorized_recipient_always_reverts",
+        "name": "ErcZkccp.theorem7c_unauthorized_recipient_or_owner_always_reverts",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
@@ -193,7 +208,8 @@
       {
         "name": "ErcZkccp.theorem7e_semantic_exposure_increase_and_nesting_blocked",
         "axioms": [
-          "propext"
+          "propext",
+          "Quot.sound"
         ]
       },
       {
@@ -202,13 +218,34 @@
           "propext",
           "Quot.sound"
         ]
+      },
+      {
+        "name": "ErcZkccp.theorem7g_mode_b_oracle_revert_and_idle_early_return",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem8a_unbounded_self_call_always_reverts",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "name": "ErcZkccp.theorem8b_module_guard_execution_parity",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
       }
     ]
   },
   "observedFailureBoundaries": [
-    "Lean 4 machine-checks unbounded inductive safety, liveness, anti-deletion, domain-separation, canonical BN254_R adapter injectivity, and hybrid game-hop algebra over a 1-to-1 mathematical model of CausalLeaseGuard.sol v1.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 compiler conformance is independently verified by a16z Halmos Z3 (14/14, 210 paths), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
-    "Theorem 6 machine-checks the exact multi-hop hybrid reduction inequality under standard cryptographic assumptions (SNARK knowledge soundness, stateful monotonic hardware EUF-CMA, chain-digest collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
+    "Lean 4 machine-checks 29 unbounded inductive theorems covering safety, Mode A exit liveness, Mode B oracle-revert trade-offs, Safe self-call takeover immunity, Safe v1.5.0 IModuleGuard parity, beacon-anchored monotonic cooldowns, multi-word ERC-4626 receiver+owner ABI pinning, domain separation, and canonical 7-input < BN254_R adapter injectivity over a unified mathematical model of CausalLeaseGuard.sol v2.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 Cancun compiler conformance is independently verified by a16z Halmos Z3 (21/21 proofs incl. INV-18..21 arbitrary-state induction), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
+    "theorem6_hybrid_game_hop_bound is a pure arithmetic telescoping lemma over external cryptographic game-hop bounds (SE-NIZK Q-query extraction, key-commitment binding, 253-bit domain-tag collision resistance, stateful hardware EUF-CMA, hash-chain collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core/formal && node verify-lean4.mjs",
-  "receiptSha256": "c9c7aa09ce33b1fc633008d97a9600f7fb21287a45d95a073884591379c199b4"
+  "receiptSha256": "cefdf471980210a2a46e3c929b02dd771d2ba010fc89ad58475e7533c7d0d64d"
 }
