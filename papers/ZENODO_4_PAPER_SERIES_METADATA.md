@@ -1,0 +1,14 @@
+# Zenodo / IACR ePrint Upload Guide — ZK-CCP & InvarLoop Five-Paper Research Suite (v2.3)
+
+All **5 archival PDFs** below are compiled with local static TTF fonts (zero Apple PDFKit copy-paste shattering), StepGate 2.0x PDFKit visual verification, 0px overflow, 0 orphan pages, 0 OpSec violations, and hydrated LIVE from all **11 `github-actions[bot]` Ubuntu CI receipts** in `nicholasmacaskill/verithra-public`.
+
+| Paper | PDF File | Pages | Live CI Anchor(s) | Live Web Mirror |
+| :--- | :--- | :---: | :--- | :--- |
+| **Paper 1 (ERC-ZKCCP Core v2.3)** | [ERC_ZKCCP_Causal_Capability_Leases_Flocano_Labs_2027.pdf](./ERC_ZKCCP_Causal_Capability_Leases_Flocano_Labs_2027.pdf) | 6 | Lean 4 `#53339722060` (30/30, 0 sorry) · Core `#53339722131` (21/21 Halmos Z3, 1991 paths, `--loop 16`, 0 warnings, `bounds: []` · 128K Fuzz) · Safe v1.5 Fork `#53334405376` (32/32) | `https://www.nicholasmacaskill.com/docs/ERC_ZKCCP_Causal_Capability_Leases_Flocano_Labs_2027.pdf` |
+| **Paper 2 (5-Verifier MiMC-5 Pareto v2.2)** | [Amortizing_Recursive_ZK_EVM_Verifier_Pareto_Flocano_Labs_2027.pdf](./Amortizing_Recursive_ZK_EVM_Verifier_Pareto_Flocano_Labs_2027.pdf) | 2 | Run `#53334405389` (SHA `17ecd1e2eeb3` · 11/11 Valid-Only GasBench · 7-in MiMC-5 Honk 2.27M vs PLONK 265.5k [8.55×] + EIP-4844 DA) | `https://www.nicholasmacaskill.com/docs/Amortizing_Recursive_ZK_EVM_Verifier_Pareto_Flocano_Labs_2027.pdf` |
+| **Paper 3 (One-Way Glass Accounting v1.3)** | [One_Way_Glass_Private_OnChain_Accounting_Flocano_Labs_2027.pdf](./One_Way_Glass_Private_OnChain_Accounting_Flocano_Labs_2027.pdf) | 2 | Runs `#53184349246`, `#53339722010` (v1 Phase 5A honestly scoped; idealized cut-and-choose retracted pending Phase 5C) & Phase 5B Nibble-MPT `#53339721991` (hardcoded USDC.e) | `https://www.nicholasmacaskill.com/docs/One_Way_Glass_Private_OnChain_Accounting_Flocano_Labs_2027.pdf` |
+| **Master Monograph (v2.3)** | [Causal_Capability_Proofs_ZKCCP_Flocano_Labs_2027.pdf](./Causal_Capability_Proofs_ZKCCP_Flocano_Labs_2027.pdf) | 2 | All 11 Ubuntu CI Runs incl. Lean 4 `#53339722060`, Core `#53339722131`, Recursive v2.2 `#53339721980` & AST Baselines `#53339722019` | `https://www.nicholasmacaskill.com/docs/Causal_Capability_Proofs_ZKCCP_Flocano_Labs_2027.pdf` |
+| **SE/PL Standalone (AST Immune v2.1)** | [One_Way_Glass_AST_Immune_Memory_Flocano_Labs_2027.pdf](./One_Way_Glass_AST_Immune_Memory_Flocano_Labs_2027.pdf) | 4 | Suite 1D 5-System Causal Real Runtime & Stratified Suite 1A 6-Repo OSS Scan (`#53339722019` · 84.0% F1 · 0/5 astQuery & provenance leaks · 0/42 stratified OSS leaks · 30/30 bypasses blocked) | `https://www.nicholasmacaskill.com/docs/One_Way_Glass_AST_Immune_Memory_Flocano_Labs_2027.pdf` |
+
+- **Author:** Nicholas Alexander MacAskill (`ORCID: 0009-0009-2014-7433`, `Wikidata: Q140384042`) · Flocano Labs LLC
+- **License:** `CC BY 4.0` (Papers) / `CC0-1.0` (ERC Reference Contracts)

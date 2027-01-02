@@ -25,14 +25,14 @@ We propose **Causal Capability Proofs (`ZK-CCP`)** and a draft standard (**`ERC-
 
 | Component | Proving System / Tooling | Size / Gates / Scope | Verification Cost | Independent CI / Audit |
 |---|---|---|---|---|
-| **ERC-ZKCCP Formal Verification** | Lean 4 + a16z Halmos Z3 + Foundry | `30/30` Lean 4 (`0 sorry`), `21/21` Halmos (`--loop 16`, `bounds: []`), `128,000` fuzz calls | `4,319` warm gas/tx Safe check | `proofs/erc-zkccp-lean4-formal-audit.json` & `erc-zkccp-core-invariant-audit.json` |
+| **ERC-ZKCCP Formal Verification** | Lean 4 + a16z Halmos Z3 + Foundry | `30/30` Lean 4 (`0 sorry`), `21/21` Halmos (`1,991` paths, `--loop 16`, `bounds: []`), `128,000` fuzz calls | `4,319` warm gas/tx Safe check | Lean `#53339722060` · Core `#53339722131` |
 | **Live Canonical Safe v1.5.0 Forks** | Base & Polygon Mainnet Forks | `32/32` checks (`4` real 110-round MiMC-5 EF PSE R80 PLONK proofs) | Exact custom-error selector parity | Run `#53334405376` |
 | **5-Way EVM ZK Pareto + EIP-4844** | Groth16 / PLONK / UltraHonk / zkDSP / Rec. Honk | `11/11` valid-only `LeaseVerifierGasBench` (`min == med == max`) | `228.8K` / `265.5K` / `2.27M` (`8.55x`) / `2.53M` / `2.80M` gas; PLONK `10.1x` cheaper on Base L2 @ `100 gwei` blob spikes | Run `#53334405389` |
-| 5-Domain Coupled Integrity | Universal BN254 PLONK (EF PSE Round 80) | `2,739` gates (`12` exact outputs, `13/13` pinned CI receipts) | `~80 ms` pure-TS browser KZG | Run `#53334405322` (bit-exact VK) |
+| 5-Domain Coupled Integrity | Universal BN254 PLONK (EF PSE Round 80) | `2,739` gates (`12` exact outputs, `13/13` pinned CI receipts) | `~80 ms` pure-TS browser KZG | Run `#53339722000` (bit-exact VK) |
 | Polygon Receipt/Account MPT + zkTLS Harness | Noir `1.0` + BB `6.0` UltraHonk | `4,094,372` gates (`64`-block set) · `104,605` gates (`16`-venue CI dry-run Notary harness) | `4.9 ms` MPT / `7.1 ms` zkTLS native CI | Run `#53184349246` (`65/65` live blocks) |
 | Hardware `zkDSP` Capability Gate | Apple SEP `P-256` + Drand + Noir `1.0` | `97,496` gates (`16` pub inputs) | `2,526,938` EVM gas (`18,905 B` verifier; `7.03 ms` native CI) | Run `#53195434105` (`8/8` Foundry) |
-| Exhaustive `1,138`-Tx IVC + Phase 5B Nibble-MPT | `9 × 232K` MiMC-5 IVC + `8 × 1.01M` v1 MPT + Phase 5B `3.04M` RLP nibble-MPT | `1,138` txs (`256` live blocks) + canonical Polygon `USDC.e` head snapshot | `7.2 ms` IVC / `7.4 ms` MPT / `12 ms` Phase 5B CI | Run `#53334405385` & Phase 5B receipt (v1 cut-and-choose % retracted pending Phase 5C) |
-| **Single-Proof Recursive Master v2.2** | **Noir `1.0` UltraHonk-in-UltraHonk** | **`1,477,871` gates (`10,688 B`, `26/26` inner inputs bound)** | **`2,801,845` EVM gas (`18,716 B` verifier; `12.1 ms` native CI)** | **Run `#53334405231` (`16/16` Foundry, `5/5` tampers rejected)** |
+| Exhaustive `1,138`-Tx IVC + Phase 5B Nibble-MPT | `9 × 232K` MiMC-5 IVC + `8 × 1.01M` v1 MPT + Phase 5B `3.04M` RLP nibble-MPT | `1,138` txs (`256` live blocks) + canonical Polygon `USDC.e` head snapshot | `5.8 ms` IVC / `5.6 ms` MPT / `9.5 ms` Phase 5B CI | Runs `#53339722010` & `#53339721991` (v1 cut-and-choose % retracted pending Phase 5C) |
+| **Single-Proof Recursive Master v2.2** | **Noir `1.0` UltraHonk-in-UltraHonk** | **`1,477,871` gates (`10,688 B`, `26/26` inner inputs bound)** | **`2,801,845` EVM gas (`18,716 B` verifier; `10.6 ms` native CI)** | **Run `#53339721980` (`16/16` Foundry, `5/5` tampers rejected)** |
 
 ---
 
