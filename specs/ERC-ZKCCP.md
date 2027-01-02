@@ -231,7 +231,7 @@ Upon deployment, a compliant guard MUST initialize `lastVerifiedSeq == 0`, `last
 
 ## Test Cases
 
-Normative test vectors verifying all state transitions, [ERC-165](./eip-165.md) Safe `v1.5.0` `setGuard` acceptance, Safe `gasPrice`/`gasToken`/`refundReceiver` and payable `value` drain rejection, withheld/future beacon rejection, constructor boundary checks, non-canonical `>= BN254_R` adapter rejection, stateful adversarial invariant fuzzing, and symbolic Z3 proofs over a 1–2 transaction horizon from `setUp()` with unbounded 256-bit symbolic inputs (`bounds: []`) are provided alongside the reference contracts in `standards/erc-zkccp-core/test/` (`CausalLeaseGuard.t.sol`, `CausalLeaseGuardInvariant.t.sol`, and `CausalLeaseGuardSymbolic.t.sol`).
+Normative test vectors verifying all state transitions, [ERC-165](./eip-165.md) Safe `v1.5.0` `setGuard` acceptance, Safe `gasPrice`/`gasToken`/`refundReceiver` and payable `value` drain rejection, withheld/future beacon rejection, constructor boundary checks, non-canonical `>= BN254_R` adapter rejection, stateful adversarial invariant fuzzing, and symbolic Z3 proofs over a 1–2 transaction horizon from `setUp()` with unbounded 256-bit symbolic inputs (`bounds: []`) are provided alongside the reference contracts in `standards/erc-zkccp-core/test/` (`CausalLeaseGuard.t.sol`, `CausalLeaseGuardInvariant.t.sol`, and `CausalLeaseGuardSymbolic.t.sol`). Unbounded trace-induction formal proofs (`19/19` theorems over arbitrary finite traces, `0` `sorry`, `0` custom axioms) are machine-checked in Lean 4 (`v4.14.0`) under `standards/erc-zkccp-core/formal/` (`ErcZkccp/Model.lean`, `ErcZkccp/Theorems.lean`, and `ErcZkccp/VerifyAxioms.lean`).
 
 ## Reference Implementation
 
