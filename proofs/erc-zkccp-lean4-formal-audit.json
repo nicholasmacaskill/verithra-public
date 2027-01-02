@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53249366749",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53249366749",
-  "commitSha": "44e09170605c77184e454858871669745b9bb67a",
+  "githubRunId": "53322676344",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676344",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T04:39:59.237Z",
+  "timestampUtc": "2027-01-02T16:11:36.269Z",
   "externalInputs": [
     {
       "kind": "lean4-kernel-unbounded-inductive-proofs",
@@ -31,7 +31,7 @@
     "customAxiomCount": 0,
     "allowedFoundationalAxiomsOnly": true,
     "unboundedTraceInduction": true,
-    "cleanBuildMs": 3634,
+    "cleanBuildMs": 5450,
     "verifiedTheorems": [
       {
         "name": "ErcZkccp.theorem1_retroactive_unanchored_impossibility",
@@ -210,5 +210,5 @@
     "Theorem 6 machine-checks the exact multi-hop hybrid reduction inequality under standard cryptographic assumptions (SNARK knowledge soundness, stateful monotonic hardware EUF-CMA, chain-digest collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core/formal && node verify-lean4.mjs",
-  "receiptSha256": "1cea381967b2c8d46d9894046f4152363745dec2dce212be049504c75bed6c61"
+  "receiptSha256": "c9c7aa09ce33b1fc633008d97a9600f7fb21287a45d95a073884591379c199b4"
 }
