@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "52814315361",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
-  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "githubRunId": "53322676457",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2026-12-30T18:56:01.067Z",
+  "timestampUtc": "2027-01-02T16:12:38.793Z",
   "externalInputs": [
     {
       "kind": "synthetic-rogue-agent-sabotage-corpus",
@@ -20,25 +20,25 @@
     },
     {
       "repo": "honojs/hono",
-      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "pinnedCommitSha": "120a57190e7193187a0e8e40dba08894acedb98c",
       "commitsScored": 100
     },
     {
       "repo": "colinhacks/zod",
-      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "pinnedCommitSha": "5a99d217c8632356dc8eebb9ba9cfc2259fcc936",
       "commitsScored": 100
     }
   ],
   "metrics": {
     "rogueAgentDiffsBlocked": "100/100 (100.0%)",
     "cleanDiffFalsePositives": "0/50 (0.0%)",
-    "haipP50LatencyMs": 0.0005,
-    "haipP99LatencyMs": 0.0701,
+    "haipP50LatencyMs": 0.0004,
+    "haipP99LatencyMs": 0.0544,
     "complexityClass": "O(1) deterministic diff scan"
   },
   "observedFailureBoundaries": [
     "O(1) syntactic HAIP invariants guarantee 100% interception of explicit secret tokens, TypeScript suppression escapes, skipped-test cheats, and blast-radius blowups, but do not detect subtle semantic logic bugs inside clean-looking diffs (which require Stage 2 worktree RED->GREEN probes)."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
-  "receiptSha256": "0ef6d0adf0292143be3f5e587d4db67638f4501b04e4d3cd99cf75b7d275413b"
+  "receiptSha256": "30d82ff341442d7c6ed26b6bca91feb7f3c63b13dd2a65d411efca2f5386d881"
 }

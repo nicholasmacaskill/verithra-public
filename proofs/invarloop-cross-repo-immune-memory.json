@@ -6,16 +6,16 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "52814315361",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
-  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "githubRunId": "53322676457",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2026-12-30T18:55:47.814Z",
+  "timestampUtc": "2027-01-02T16:12:24.420Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
-      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "pinnedCommitSha": "120a57190e7193187a0e8e40dba08894acedb98c",
       "filesScanned": 150
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "repo": "colinhacks/zod",
-      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "pinnedCommitSha": "5a99d217c8632356dc8eebb9ba9cfc2259fcc936",
       "filesScanned": 150
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "repo": "vercel/ai",
-      "pinnedCommitSha": "f86e2d714fbe346f845cd413a4f2bb346ee8bdbc",
+      "pinnedCommitSha": "e41be63e22146a69a7984c87ffa13d500832bb49",
       "filesScanned": 150
     }
   ],
@@ -58,11 +58,11 @@
     "oneWayGlassPurityPassPct": 100,
     "sampledPrivateIdentifiersScrubbed": 40,
     "purityLeaksDetected": 0,
-    "elapsedMs": 10962.7,
+    "elapsedMs": 10152.9,
     "perRepoSummary": [
       {
         "repo": "honojs/hono",
-        "headSha": "62afa2ad9d61",
+        "headSha": "120a57190e71",
         "filesScanned": 150,
         "findings": 7,
         "byRule": {
@@ -86,7 +86,7 @@
       },
       {
         "repo": "colinhacks/zod",
-        "headSha": "43ef1883df72",
+        "headSha": "5a99d217c863",
         "filesScanned": 150,
         "findings": 6,
         "byRule": {
@@ -122,7 +122,7 @@
       },
       {
         "repo": "vercel/ai",
-        "headSha": "f86e2d714fbe",
+        "headSha": "e41be63e2214",
         "filesScanned": 150,
         "findings": 16,
         "byRule": {
@@ -140,5 +140,5 @@
     "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit TypeScript suppression comments on wire-compatibility shims; production triage separates hand-authored vs generated directories."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:oss-ast",
-  "receiptSha256": "ea92463d97b4c9033c9fbfc6527b6b186b6f3f4c3b2a4c5f6198a08bc7802633"
+  "receiptSha256": "bfb61734c62a13d1b8d7af846d2015d298584ba508a6db78832c82e433793da5"
 }

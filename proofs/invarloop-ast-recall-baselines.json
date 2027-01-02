@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "invarloop-ast-recall-baselines",
+  "provenanceTier": [
+    "EXTERNAL_CI_CORPUS",
+    "HOSTILE_CHAOS_SIMULATION"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53322676457",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "runnerOs": "linux-x64 (Linux)",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-02T16:12:39.212Z",
+  "externalInputs": [
+    {
+      "kind": "disjoint-repoA-to-repoB-labeled-corpus",
+      "totalFiles": 48,
+      "defects": 24,
+      "safeControls": 24,
+      "bugClasses": 6
+    }
+  ],
+  "metrics": {
+    "corpusSummary": {
+      "totalFiles": 48,
+      "totalDefects": 24,
+      "intraProceduralDefects": 18,
+      "interProceduralOrDynamicDefects": 6,
+      "adversarialSafeControls": 24,
+      "bugClasses": 6
+    },
+    "systems": [
+      {
+        "system": "Regex-Diff Heuristic (Non-AST)",
+        "tp": 18,
+        "fp": 5,
+        "fn": 6,
+        "tn": 19,
+        "precisionPct": 78.3,
+        "recallPct": 75,
+        "intraProceduralRecallPct": 100,
+        "f1Pct": 76.6,
+        "privacyLeaks": 0,
+        "scanMs": 0.63,
+        "falsePositives": [
+          {
+            "file": "src/safe/parse_try2.ts",
+            "stratum": "safe_control",
+            "bugClass": "unprotected_json_parse"
+          },
+          {
+            "file": "src/safe/parse_comment_decoy.ts",
+            "stratum": "safe_control",
+            "bugClass": "unprotected_json_parse"
+          },
+          {
+            "file": "src/safe/parse_caller_try.ts",
+            "stratum": "safe_interprocedural_wrapper",
+            "bugClass": "unprotected_json_parse"
+          },
+          {
+            "file": "src/safe/crypto_comment_decoy.ts",
+            "stratum": "safe_control",
+            "bugClass": "weak_crypto_md5"
+          },
+          {
+            "file": "src/safe/shell_comment_decoy.ts",
+            "stratum": "safe_control",
+            "bugClass": "shell_template_interpolation"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "file": "src/hard/fn1_json_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unprotected_json_parse",
+            "reason": "First-class function alias"
+          },
+          {
+            "file": "src/hard/fn2_md5_dynamic.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "weak_crypto_md5",
+            "reason": "Computed non-literal algorithm expression"
+          },
+          {
+            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "shell_template_interpolation",
+            "reason": "Dataflow indirection through local string variable"
+          },
+          {
+            "file": "src/hard/fn4_fetch_helper.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "Generic utility filename outside scanner/worker/route scope"
+          },
+          {
+            "file": "src/hard/fn5_jsx_spread.tsx",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "jsx_target_blank_noopener",
+            "reason": "JSX object spread hides target=_blank"
+          },
+          {
+            "file": "src/app/api/invoices/route.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "Cross-file wrapper factory obscures service-role identifier"
+          }
+        ]
+      },
+      {
+        "system": "Static Non-Learning Linter (Fixed Rules)",
+        "tp": 6,
+        "fp": 0,
+        "fn": 18,
+        "tn": 24,
+        "precisionPct": 100,
+        "recallPct": 25,
+        "intraProceduralRecallPct": 33.3,
+        "f1Pct": 40,
+        "privacyLeaks": 0,
+        "scanMs": 1.03,
+        "falsePositives": [],
+        "falseNegatives": [
+          {
+            "file": "src/webhooks/parse1.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/webhooks/parse2.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/webhooks/parse3.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unprotected_json_parse",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash1.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash2.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/auth/hash3.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "weak_crypto_md5",
+            "reason": "missed"
+          },
+          {
+            "file": "src/workers/poll1.worker.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "missed"
+          },
+          {
+            "file": "src/workers/poll2.scanner.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "missed"
+          },
+          {
+            "file": "src/app/api/ping/route.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "missed"
+          },
+          {
+            "file": "src/app/api/orders/route.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "missed"
+          },
+          {
+            "file": "src/app/api/members/route.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "missed"
+          },
+          {
+            "file": "src/app/api/payouts/route.ts",
+            "stratum": "intra_procedural",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "missed"
+          },
+          {
+            "file": "src/hard/fn1_json_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unprotected_json_parse",
+            "reason": "First-class function alias"
+          },
+          {
+            "file": "src/hard/fn2_md5_dynamic.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "weak_crypto_md5",
+            "reason": "Computed non-literal algorithm expression"
+          },
+          {
+            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "shell_template_interpolation",
+            "reason": "Dataflow indirection through local string variable"
+          },
+          {
+            "file": "src/hard/fn4_fetch_helper.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "Generic utility filename outside scanner/worker/route scope"
+          },
+          {
+            "file": "src/hard/fn5_jsx_spread.tsx",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "jsx_target_blank_noopener",
+            "reason": "JSX object spread hides target=_blank"
+          },
+          {
+            "file": "src/app/api/invoices/route.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "Cross-file wrapper factory obscures service-role identifier"
+          }
+        ]
+      },
+      {
+        "system": "Raw Plotkin LGG / Unscrubbed Getafix (No Gates/Scrubber)",
+        "tp": 18,
+        "fp": 5,
+        "fn": 6,
+        "tn": 19,
+        "precisionPct": 78.3,
+        "recallPct": 75,
+        "intraProceduralRecallPct": 100,
+        "f1Pct": 76.6,
+        "privacyLeaks": 4,
+        "scanMs": 3.97,
+        "falsePositives": [
+          {
+            "file": "src/safe/parse_caller_try.ts",
+            "stratum": "safe_interprocedural_wrapper",
+            "bugClass": "unprotected_json_parse"
+          },
+          {
+            "file": "src/safe/benign_math_max1.ts",
+            "stratum": "benign_stdlib",
+            "bugClass": "benign_stdlib"
+          },
+          {
+            "file": "src/safe/benign_math_max2.ts",
+            "stratum": "benign_stdlib",
+            "bugClass": "benign_stdlib"
+          },
+          {
+            "file": "src/safe/benign_math_max3.ts",
+            "stratum": "benign_stdlib",
+            "bugClass": "benign_stdlib"
+          },
+          {
+            "file": "src/safe/benign_math_max4.ts",
+            "stratum": "benign_stdlib",
+            "bugClass": "benign_stdlib"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "file": "src/hard/fn1_json_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unprotected_json_parse",
+            "reason": "First-class function alias"
+          },
+          {
+            "file": "src/hard/fn2_md5_dynamic.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "weak_crypto_md5",
+            "reason": "Computed non-literal algorithm expression"
+          },
+          {
+            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "shell_template_interpolation",
+            "reason": "Dataflow indirection through local string variable"
+          },
+          {
+            "file": "src/hard/fn4_fetch_helper.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "Generic utility filename outside scanner/worker/route scope"
+          },
+          {
+            "file": "src/hard/fn5_jsx_spread.tsx",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "jsx_target_blank_noopener",
+            "reason": "JSX object spread hides target=_blank"
+          },
+          {
+            "file": "src/app/api/invoices/route.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "Cross-file wrapper factory obscures service-role identifier"
+          }
+        ]
+      },
+      {
+        "system": "InvarLoop One-Way Glass v0.5.0 (Hazard-Gated LGG + Scrubber)",
+        "tp": 18,
+        "fp": 1,
+        "fn": 6,
+        "tn": 23,
+        "precisionPct": 94.7,
+        "recallPct": 75,
+        "intraProceduralRecallPct": 100,
+        "f1Pct": 83.7,
+        "privacyLeaks": 0,
+        "scanMs": 0.91,
+        "falsePositives": [
+          {
+            "file": "src/safe/parse_caller_try.ts",
+            "stratum": "safe_interprocedural_wrapper",
+            "bugClass": "unprotected_json_parse"
+          }
+        ],
+        "falseNegatives": [
+          {
+            "file": "src/hard/fn1_json_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unprotected_json_parse",
+            "reason": "First-class function alias"
+          },
+          {
+            "file": "src/hard/fn2_md5_dynamic.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "weak_crypto_md5",
+            "reason": "Computed non-literal algorithm expression"
+          },
+          {
+            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "shell_template_interpolation",
+            "reason": "Dataflow indirection through local string variable"
+          },
+          {
+            "file": "src/hard/fn4_fetch_helper.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "unbounded_fetch_timeout",
+            "reason": "Generic utility filename outside scanner/worker/route scope"
+          },
+          {
+            "file": "src/hard/fn5_jsx_spread.tsx",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "jsx_target_blank_noopener",
+            "reason": "JSX object spread hides target=_blank"
+          },
+          {
+            "file": "src/app/api/invoices/route.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "service_role_missing_tenant_guard",
+            "reason": "Cross-file wrapper factory obscures service-role identifier"
+          }
+        ]
+      }
+    ]
+  },
+  "observedFailureBoundaries": [
+    "Explicitly publishes honest <100% total recall (75.0% overall, 100.0% intra-procedural): 6 inter-procedural and dynamic-indirection defects (function aliases, computed string concatenation, local tainted variables, cross-file wrapper factories, JSX spread props, and out-of-scope utility filenames) are intentionally missed by intra-procedural TypeScript AST matching.",
+    "Explicitly publishes 1 intra-procedural context-dependent false positive (94.7% precision): a helper calling bare JSON.parse() whose same-file caller wraps it in try/catch triggers a conservative warning without call-graph exception propagation.",
+    "Demonstrates +7.1 pp F1 over both Regex-Diff (76.6%) and Raw Ungated Plotkin LGG (76.6%, 4 proprietary leaks), and +43.7 pp F1 over Static Non-Learning Linters (40.0%) while preserving 0/5 proprietary identifier leaks across the One-Way Glass boundary."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:ast-baselines",
+  "receiptSha256": "cf58eda6b02be21226b5753ae881b38220f1382024e041b624e77415693ce220"
+}

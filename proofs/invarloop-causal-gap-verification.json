@@ -6,35 +6,35 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "52814315361",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/52814315361",
-  "commitSha": "ba58d067f4c560237df4a999883664264e4c5d19",
+  "githubRunId": "53322676457",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
+  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2026-12-30T18:56:01.068Z",
+  "timestampUtc": "2027-01-02T16:12:38.794Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
-      "pinnedCommitSha": "62afa2ad9d617db720ba97a1bec20aa75116f615",
+      "pinnedCommitSha": "120a57190e7193187a0e8e40dba08894acedb98c",
       "commitsScored": 100
     },
     {
       "repo": "colinhacks/zod",
-      "pinnedCommitSha": "43ef1883df72bf73116cd49c5f9e5be057a6ced1",
+      "pinnedCommitSha": "5a99d217c8632356dc8eebb9ba9cfc2259fcc936",
       "commitsScored": 100
     }
   ],
   "metrics": {
     "externalOssCommitsScored": 200,
     "highRiskFlaggedCommits": 69,
-    "fixTaggedCommitsObserved": 98,
-    "highRiskFixOverlap": 41,
-    "szzScoringP99Ms": 0.0086,
+    "fixTaggedCommitsObserved": 101,
+    "highRiskFixOverlap": 42,
+    "szzScoringP99Ms": 0.0075,
     "rogueSabotageCatchRatePct": 100
   },
   "observedFailureBoundaries": [
     "Heuristic prior SZZ weights calibrated on size/hunk features provide fast sub-millisecond risk triage across external OSS histories, but domain-specific optimal precision (e.g., 89.2% OOS on target fleet) requires per-repository GBDT/logistic refitting against historical fix-inducing commits."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
-  "receiptSha256": "c0b9828395cf4f39495015e5addb68b69f24da82bb0050a1d2e7e637d3f1f6d5"
+  "receiptSha256": "9b1730d5f984bf85b0fb91cb38479ef43b9e7e55d4d5b513f556fc357c2789b3"
 }
