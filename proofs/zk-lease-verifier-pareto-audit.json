@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53204912706",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53204912706",
-  "commitSha": "f9225fa2a6f2730a140585e50a3fe05c4b3844df",
+  "githubRunId": "53229220537",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53229220537",
+  "commitSha": "abfff9caf97104bfaf7364212920e86a544290b5",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-01T21:50:26.349Z",
+  "timestampUtc": "2027-01-02T01:25:29.165Z",
   "externalInputs": [
     {
       "kind": "canonical-7-input-lease-circuit",
@@ -23,6 +23,32 @@
     "foundryTestsPassed": 8,
     "foundryTestsFailed": 0,
     "hotPathGuardMedianGas": 4319,
+    "pricingRegimes": [
+      {
+        "id": "eth_l1_10gwei",
+        "label": "Ethereum L1 (10 gwei · $3,000 ETH)",
+        "gwei": 10,
+        "nativeUsd": 3000
+      },
+      {
+        "id": "eth_l1_30gwei",
+        "label": "Ethereum L1 (30 gwei · $3,000 ETH)",
+        "gwei": 30,
+        "nativeUsd": 3000
+      },
+      {
+        "id": "polygon_pos",
+        "label": "Polygon PoS (30 gwei · $0.50 POL)",
+        "gwei": 30,
+        "nativeUsd": 0.5
+      },
+      {
+        "id": "base_l2",
+        "label": "Base / Arbitrum L2 (0.02 gwei · $3,000 ETH)",
+        "gwei": 0.02,
+        "nativeUsd": 3000
+      }
+    ],
     "verifiers": [
       {
         "id": "groth16",
@@ -52,7 +78,7 @@
         "id": "direct_ultrahonk",
         "label": "Direct Noir UltraHonk",
         "setupModel": "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
-        "proofCalldataBytes": 10176,
+        "proofCalldataBytes": 9152,
         "publicInputsCount": 16,
         "deployGas": 4068829,
         "deployBytes": 18905,
@@ -128,28 +154,28 @@
       },
       "direct_ultrahonk": {
         "eth_l1_10gwei": {
-          "N_1": 80.82219,
-          "N_10": 8.198832,
-          "N_100": 0.936496,
-          "N_1000": 0.210263
+          "N_1": 80.33067,
+          "N_10": 8.14968,
+          "N_100": 0.931581,
+          "N_1000": 0.209771
         },
         "eth_l1_30gwei": {
-          "N_1": 242.46657,
-          "N_10": 24.596496,
-          "N_100": 2.809489,
-          "N_1000": 0.630788
+          "N_1": 240.99201,
+          "N_10": 24.44904,
+          "N_100": 2.794743,
+          "N_1000": 0.629313
         },
         "polygon_pos": {
-          "N_1": 0.040411,
-          "N_10": 0.004099,
-          "N_100": 0.000468,
+          "N_1": 0.040165,
+          "N_10": 0.004075,
+          "N_100": 0.000466,
           "N_1000": 0.000105
         },
         "base_l2": {
-          "N_1": 0.161644,
-          "N_10": 0.016398,
-          "N_100": 0.001873,
-          "N_1000": 0.000421
+          "N_1": 0.160661,
+          "N_10": 0.016299,
+          "N_100": 0.001863,
+          "N_1000": 0.00042
         }
       },
       "recursive_ultrahonk": {
@@ -185,5 +211,5 @@
     "Groth16 and Universal PLONK verify the canonical 7-input lease circuit, while Direct UltraHonk and Recursive UltraHonk additionally verify in-circuit P-256 ECDSA + fixed-point DSP and recursive cross-domain IVC; L2 USD estimates model execution gas + conservative 16 gas/byte calldata (excluding volatile L1 blob base-fee spikes)."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/benchmarks/zk-lease-verifier-pareto/evm && forge test -vv --gas-report",
-  "receiptSha256": "c28c246e199316258ade59ab6bed518198c34eea5088e0a0fe277913749ccfae"
+  "receiptSha256": "9af45dda1f6afd030b107aba87f793397e709011b18a33e8bf55ff59582655c7"
 }
