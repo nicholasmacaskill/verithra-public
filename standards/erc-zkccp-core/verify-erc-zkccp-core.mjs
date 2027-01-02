@@ -45,8 +45,8 @@ function main() {
         invariantNames.push(testName);
         const inv = t.kind?.Invariant;
         if (inv) {
-          totalFuzzRuns += Number(inv.runs || 0);
-          totalFuzzCalls += Number(inv.calls || 0);
+          totalFuzzRuns = Math.max(totalFuzzRuns, Number(inv.runs || 0));
+          totalFuzzCalls = Math.max(totalFuzzCalls, Number(inv.calls || 0));
         }
       } else {
         unitPassed += 1;
@@ -54,7 +54,7 @@ function main() {
     }
   }
 
-  if (failed > 0 || unitPassed < 3 || invPassed < 1 || totalFuzzCalls < 100000) {
+  if (failed > 0 || unitPassed < 8 || invPassed < 4 || totalFuzzCalls < 100000) {
     throw new Error(
       `ERC-ZKCCP Core verification failed: unit=${unitPassed}, invEntries=${invPassed}, calls=${totalFuzzCalls}, failed=${failed}`
     );
@@ -63,7 +63,7 @@ function main() {
   const invariantList = [
     "invariant_ZeroUnauthorizedRiskOpening",
     "invariant_UnconditionalReduceOnlyLiveness",
-    "invariant_DelegateCallAlwaysReverts",
+    "invariant_DelegateCallAndGasDrainAlwaysRevert",
     "invariant_StrictMonotonicSeqAndBeacon",
   ];
   const totalInvariantAssertions = totalFuzzCalls * invariantList.length;
@@ -84,7 +84,7 @@ function main() {
       halmosProperties.push(m[1]);
       halmosPaths += Number(m[2]);
     }
-    if (halmosFailed > 0 || halmosPassed < 7 || halmosPaths < 40) {
+    if (halmosFailed > 0 || halmosPassed < 14 || halmosPaths < 80) {
       throw new Error(
         `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}, paths=${halmosPaths}`
       );
@@ -150,9 +150,9 @@ function main() {
         zeroDomainTelemetryCoupling: true,
       },
       observedFailureBoundaries: [
-        `Formally proves 7 core safety, exit-liveness, replay-resistance, and anti-griefing invariants via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths, bounds: [], 0 counterexamples) across the full 256-bit symbolic input space.`,
+        `Formally proves ${halmosPassed} core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, and concrete adapter domain-packing invariants via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths, bounds: [], 0 counterexamples) across the full 256-bit symbolic input space.`,
         `Additionally fuzzes 4 stateful invariants across ${totalFuzzCalls.toLocaleString()} randomized adversarial EVM calls (${totalInvariantAssertions.toLocaleString()} total invariant checks) with 0 violations.`,
-        "Symbolic proofs model the pluggable ILeaseVerifier interface as a sound boolean oracle (separating state-machine soundness from proof-system verification); cryptographic SNARK soundness of concrete Solidity verifiers (Groth16, Universal PLONK, Direct UltraHonk, Recursive UltraHonk) is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master.",
+        "Guard state-machine proofs model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master.",
       ],
       reproduceCommand:
         "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",

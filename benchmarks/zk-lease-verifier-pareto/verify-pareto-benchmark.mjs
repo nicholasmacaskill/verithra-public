@@ -53,6 +53,11 @@ function main() {
     throw new Error("Missing --forge-summary JSON");
   }
   const pareto = JSON.parse(fs.readFileSync(path.join(DIR, "pareto-proofs.json"), "utf8"));
+  const phase4JsonPath = path.resolve(DIR, "../../circuits/phase4-zkdsp-capability/verithra-zkdsp-capability-ultrahonk.json");
+  const phase4Data = fs.existsSync(phase4JsonPath) ? JSON.parse(fs.readFileSync(phase4JsonPath, "utf8")) : null;
+  const directHonkProofBytes = phase4Data?.sessions?.[0]?.proof_hex
+    ? phase4Data.sessions[0].proof_hex.replace(/^0x/, "").length / 2
+    : 9152;
   const raw = JSON.parse(fs.readFileSync(forgeJsonPath, "utf8"));
 
   let passed = 0;
@@ -94,7 +99,7 @@ function main() {
       id: "direct_ultrahonk",
       label: "Direct Noir UltraHonk",
       setupModel: "Barretenberg 6.0.0 UltraHonk (EVM Keccak, no circuit CRS)",
-      proofCalldataBytes: 10176,
+      proofCalldataBytes: directHonkProofBytes,
       publicInputsCount: 16,
       ...honk,
     },
@@ -162,6 +167,7 @@ function main() {
         foundryTestsPassed: passed,
         foundryTestsFailed: failed,
         hotPathGuardMedianGas: hotPathGas,
+        pricingRegimes: regimes,
         verifiers,
         amortizationCurvesUsdPerAction: amortizationCurves,
       },
