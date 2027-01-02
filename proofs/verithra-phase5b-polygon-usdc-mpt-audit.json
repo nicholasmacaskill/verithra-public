@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "verithra-phase5b-polygon-usdc-mpt-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53237084019",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53237084019",
+  "commitSha": "1c1394184b283a93957496c0335ec8dd9d5871f5",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-02T02:40:49.662Z",
+  "externalInputs": [
+    {
+      "kind": "polygon-mainnet-finalized-state-and-usdc-storage-mpt",
+      "chainId": 137,
+      "finalizedBlockNumber": 100101148,
+      "finalizedBlockHash": "0xd6527a189ae9a6eb706dd1ff0cace8f6a925d6a9cbe67c33fc0e720278b7ba16",
+      "finalizedStateRoot": "0x75d61b897e21143ce613e6717704e5e13f395823c938207711fa29cf00d6ee16",
+      "usdcContractAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+      "walletCommitment": "keccak256:d4ce1685bdbf4cd1f05b2fcb43684df4fd77c0f6cb64159bcd47927e05e4b1e1",
+      "verifiedRpcHost": "polygon-bor-rpc.publicnode.com"
+    }
+  ],
+  "metrics": {
+    "circuitGates": 3036346,
+    "proofBytes": 11072,
+    "vkBytes": 1888,
+    "verifyMs": 12,
+    "fromSourceVkParity": true,
+    "usdcAccountMptHops": 9,
+    "proxyAccountMptHops": 9,
+    "usdcStorageMptHops": 7,
+    "provenUsdcBalanceMicro": 0,
+    "storageProofType": "MPT_RLP_BRANCH_EXCLUSION_ZERO_BALANCE",
+    "tamperTestsRejected": 2
+  },
+  "observedFailureBoundaries": [
+    "Proves exact finalized Polygon Mainnet USDC.e balanceOf[veiled_wallet] == 0 micro-USDC via full in-circuit RLP branch-nibble indexing across 9-hop USDC.e Account MPT + 7-hop Storage MPT + 9-hop Proxy Account MPT, bound identically to Phase 3A & Phase 5A wallet_commitment with zero wallet address exposed.",
+    "Proving historical start-of-epoch (#83,913,239) and end-of-epoch (#88,635,393) archival Storage-MPT boundary conservation requires an authenticated Polygon archive node (free public RPCs prune historical state >128 blocks); this exact circuit natively supports both zero-balance exclusion and non-zero leaf-inclusion storage proofs once archive eth_getProof witnesses are supplied."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase5b-polygon-usdc-mpt && npm install && node verify-phase5b.mjs",
+  "receiptSha256": "ced603737eba7c51aa478f4795208dda1d89c211d23570e328ae74191046e8eb"
+}
