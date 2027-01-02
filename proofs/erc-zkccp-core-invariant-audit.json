@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53229446641",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53229446641",
-  "commitSha": "b4a1beb4df4be9b9aedafd6aa25d7b56d43a85c6",
+  "githubRunId": "53237083997",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53237083997",
+  "commitSha": "1c1394184b283a93957496c0335ec8dd9d5871f5",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T01:28:52.989Z",
+  "timestampUtc": "2027-01-02T02:41:06.652Z",
   "externalInputs": [
     {
       "kind": "domain-agnostic-erc-zkccp-core",
@@ -36,7 +36,7 @@
     "invariantViolations": 0,
     "halmosZ3FormalProofsPassed": 14,
     "halmosZ3FormalProofsFailed": 0,
-    "halmosSymbolicPathsProven": 206,
+    "halmosSymbolicPathsProven": 210,
     "halmosPropertiesProven": [
       "check_INV10_FailedGateRevokesActiveLeaseAndEnforcesCooldown",
       "check_INV11_ReentrancyOnSubmitLeaseProofBlocked",
@@ -57,10 +57,10 @@
     "zeroDomainTelemetryCoupling": true
   },
   "observedFailureBoundaries": [
-    "Formally checks 14 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (206 symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.",
+    "Formally checks 14 core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, and concrete adapter domain-packing / < BN254_R anti-malleability properties via a16z Halmos Z3 SMT symbolic execution (210 symbolic EVM paths across 1-2 transaction symbolic windows, bounds: [], 0 counterexamples) over the full 256-bit input space.",
     "Additionally fuzzes 4 stateful invariants across 128,000 randomized adversarial EVM calls (512,000 total invariant checks) with 0 violations.",
     "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",
-  "receiptSha256": "30339671b4d02a947058cd4da1e8f3544df8c8dc701f0597c9fded45543c0acf"
+  "receiptSha256": "648ca457e8dc5442e8e341daff3f518f8b29bb6a8ebe8d9811b2ed024aaf4f37"
 }
