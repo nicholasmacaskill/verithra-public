@@ -140,6 +140,7 @@ fn main(
     assert(attestation_timestamp >= epoch_ts_min);
     assert(attestation_timestamp <= epoch_ts_max);
     assert(proven_trade_count > 0);
+    assert(proven_net_milli_r > 0);
     assert(proven_pf_bps >= 15000); // >= 1.50x PF hurdle
     assert(proven_max_dd_mr <= 35000); // <= 35.00R max DD ceiling
 

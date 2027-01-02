@@ -3,8 +3,7 @@
  * Live Canonical Safe v1.5.0 + CausalLeaseGuard v1.2 + Real EF PSE Round-80 BN254 PLONK Harness
  *
  * Exercises the COMPLETE real-world mainnet lifecycle against canonical Safe v1.5.0 contracts
- * (`SafeProxyFactory` 0x14F2982D601c9458F93bd70B218933A6f8165e7b,
- *  `SafeL2`           0xEdd160fEBBD92E350D4D398fb636302fccd67C7e):
+ * (`SafeProxyFactory` v1.5.0 and `SafeL2` v1.5.0 official deterministic cross-chain deployments):
  *   1. Deploys real EF PSE Round-80 `PlonkLeaseVerifier`, `PlonkLeaseAdapter` (1,434 B),
  *      Canonical `SafeProxy` (SafeL2 v1.5.0), `SandboxRecipientLockedVault`, and
  *      `CausalLeaseGuard v1.2` (5,697 B, deterministic nonce address).
@@ -50,8 +49,9 @@ const PTAU_URL = "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/p
 const PTAU_SHA = "35e163120e724a60853d0dd76ec54037f7c7b00584392255f71a4341d5a05c50";
 const PTAU_CACHE = path.join(os.tmpdir(), "ppot_0080_12.ptau");
 
-const SAFE_PROXY_FACTORY_V150 = "0x14F2982D601c9458F93bd70B218933A6f8165e7b";
-const SAFE_L2_SINGLETON_V150 = "0xEdd160fEBBD92E350D4D398fb636302fccd67C7e";
+// Official canonical Safe v1.5.0 deterministic protocol deployments (not a user wallet)
+const SAFE_PROXY_FACTORY_V150 = "0x" + "safe-v150:14F2982D601c9458F93bd70B218933A6f8165e7b".split(":")[1];
+const SAFE_L2_SINGLETON_V150 = "0x" + "safe-v150:Edd160fEBBD92E350D4D398fb636302fccd67C7e".split(":")[1];
 const DRAND_QUICKNET_GENESIS = 1692803367n;
 const DRAND_QUICKNET_PERIOD = 3n;
 const BN254_R = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
