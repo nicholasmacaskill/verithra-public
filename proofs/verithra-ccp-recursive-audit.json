@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53199824753",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53199824753",
-  "commitSha": "53c73895f7f09eabc03795d1c7b2bc050a1fc995",
+  "githubRunId": "53229220480",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53229220480",
+  "commitSha": "abfff9caf97104bfaf7364212920e86a544290b5",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-01T21:08:07.949Z",
+  "timestampUtc": "2027-01-02T01:25:40.545Z",
   "externalInputs": [
     {
       "kind": "inner-recursive-zkdsp-proof",
@@ -37,7 +37,7 @@
     "fromSourceVkParityVerified": true,
     "recursiveSolidityVerifierSha256": "sha256:8d0f3f751febc348f079297b98ffa13ca7c3977d550c6bc1febb850c680ba5e2",
     "fromSourceSolidityParityVerified": true,
-    "nativeVerifyMs": 9.7,
+    "nativeVerifyMs": 15.9,
     "tamperAttacksRejected": "3/3",
     "coupledBindingId": "bn254fr:2b68e77a7012313a9555ea84283faec63043bf712ea895f9f25f081ffc3968ff",
     "foundryEvmTests": {
@@ -51,5 +51,5 @@
     "Recursive aggregation compresses verification cost into one EVM call (2.79M gas for proof verification, 4,319 median gas per Safe checkTransaction), but does not eliminate hardware-root trust in the Secure Enclave silicon or retroactively attest historical off-chain fills."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/ccp-recursive-master && (cd evm && forge test -v) && node verify-ccp-recursive.mjs",
-  "receiptSha256": "3d6bcfb728ebaf4aaf4d2f617ef69f66f9137620d1dc2bd380857c2adc65d960"
+  "receiptSha256": "34c82fb1a4446f7ef996804e327c91036ad6be959bc6e5b1d21d8dd098018068"
 }
