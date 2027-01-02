@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53195694410",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53195694410",
-  "commitSha": "4ed226dcfb8481fbd6117547b2db8d9b512d11fd",
+  "githubRunId": "53334405385",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405385",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-01T20:33:38.184Z",
+  "timestampUtc": "2027-01-02T17:48:49.833Z",
   "externalInputs": [
     {
       "kind": "polygon-pos-mainnet-anonymity-set",
@@ -41,14 +41,14 @@
     "seasonMerkleRootMimcId": "bn254fr:03cac7038586ce48682349414f67063d5ac2dbe0d72c800736bf92edd565f04a",
     "polygonAnonymityBlocksLiveVerified": "256/256",
     "drandMptProofsVerified": "8/8",
-    "avgIvcVerifyMs": 5.9,
-    "avgMptVerifyMs": 6.1,
+    "avgIvcVerifyMs": 7.2,
+    "avgMptVerifyMs": 7.4,
     "tamperAttacksRejected": "2/2"
   },
   "observedFailureBoundaries": [
-    "Exhaustively proves 100% of all 1,138 March–June 2026 Polygon Mainnet transactions (both 962 MLB+KBO and 176 non-baseball trades in the exact same proxy wallet) across 9 chained IVC proofs + K=8 live Drand-selected unpredictable Receipt-MPT proofs (90.0% detection of 25% ledger fabrication, 99.6% detection of 50% fabrication).",
-    "Bounded statistical cut-and-choose MPT audit rather than simultaneous raw-RLP MPT proving of all 1,138 receipts; late-season July–October settlements outside this 1,138-tx snapshot remain separately tracked in local telemetry."
+    "Exhaustively proves arithmetic accounting across all 1,138 March–June 2026 Polygon Mainnet transactions (962 MLB+KBO + 176 non-baseball in the same proxy wallet) across 9 chained IVC proofs (10/10 public inputs verified per chunk) + K=8 live Drand-selected unpredictable Receipt-MPT proofs (90.0% detection of 25% ledger omission/fabrication, 99.6% detection of 50% fabrication) with canonical Polymarket exchange addresses enforced on pi[68..147].",
+    "Drand-selected MPT proofs verify receipt existence, Polymarket contract + veiled-wallet indexed log interaction, and exact leaf index binding inside season_merkle_root (skipping transactions whose raw RLP receipt exceeds the static 3-level / 4,351-byte buffer across sequential nonces < 64); full in-circuit RLP ERC-20/CTF cash-flow amount extraction remains a Phase 5C upgrade, and July–October settlements outside this 1,138-tx snapshot remain separately tracked in local telemetry."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/circuits/phase5-polygon-exhaustive && npm install && node verify-phase5.mjs",
-  "receiptSha256": "eb5b339c6db6f12b5877ab976450a63e79acbe380c6ae6d65fafb5d151d3a57b"
+  "receiptSha256": "dbb45530e3bf0066d24b684089a19805dffe7daf7badeab5fa3f5bbe8d474e94"
 }
