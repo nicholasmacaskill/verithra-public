@@ -1,7 +1,7 @@
 import ErcZkccp.Theorems
 
 /-!
-# Axiom Verification Harness
+# Axiom Verification Harness (ERC-ZKCCP v2.2 — 29/29 Theorems)
 
 Prints the exact foundational axiom set of every machine-checked theorem in `ErcZkccp`.
 CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
@@ -21,6 +21,7 @@ CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
 #print axioms ErcZkccp.theorem3b_global_forbidden_overrides_target_policy
 #print axioms ErcZkccp.theorem3c_short_calldata_never_reduce_only
 #print axioms ErcZkccp.theorem4_failed_gate_revokes_lease_and_enforces_cooldown
+#print axioms ErcZkccp.theorem4b_beacon_anchored_cooldown_immune_to_withholding
 #print axioms ErcZkccp.theorem5_cross_chain_rejected
 #print axioms ErcZkccp.theorem5_cross_vault_rejected
 #print axioms ErcZkccp.theorem5_plonk_adapter_zero_aliasing
@@ -28,7 +29,10 @@ CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
 #print axioms ErcZkccp.theorem6_hybrid_game_hop_bound
 #print axioms ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts
 #print axioms ErcZkccp.theorem7b_dirty_address_bits_always_reverts
-#print axioms ErcZkccp.theorem7c_unauthorized_recipient_always_reverts
+#print axioms ErcZkccp.theorem7c_unauthorized_recipient_or_owner_always_reverts
 #print axioms ErcZkccp.theorem7d_pinned_erc4626_exit_unconditionally_live
 #print axioms ErcZkccp.theorem7e_semantic_exposure_increase_and_nesting_blocked
 #print axioms ErcZkccp.theorem7f_semantic_monotonic_exit_succeeds_and_clears_lock
+#print axioms ErcZkccp.theorem7g_mode_b_oracle_revert_and_idle_early_return
+#print axioms ErcZkccp.theorem8a_unbounded_self_call_always_reverts
+#print axioms ErcZkccp.theorem8b_module_guard_execution_parity

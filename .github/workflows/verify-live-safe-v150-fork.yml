@@ -1,4 +1,4 @@
-name: Verify Live Canonical Safe v1.5.0 + Real EF PSE R80 PLONK + CausalLeaseGuard v2.0 (Base & Polygon Forks)
+name: Verify Live Canonical Safe v1.5.0 + Real EF PSE R80 MiMC-5 PLONK + CausalLeaseGuard v2.2 (Base & Polygon Forks)
 
 on:
   push:
@@ -7,6 +7,8 @@ on:
       - "standards/erc-zkccp-core/src/**"
       - "standards/erc-zkccp-core/script/**"
       - "standards/erc-zkccp-core/scripts/**"
+      - "benchmarks/zk-lease-verifier-pareto/canonical_lease.circom"
+      - "benchmarks/zk-lease-verifier-pareto/evm/src/PlonkLeaseVerifier.sol"
       - ".github/workflows/verify-live-safe-v150-fork.yml"
   workflow_dispatch:
 
@@ -56,7 +58,7 @@ jobs:
             const base = JSON.parse(fs.readFileSync("/tmp/safe-v150-base.json", "utf8"));
             const poly = JSON.parse(fs.readFileSync("/tmp/safe-v150-polygon.json", "utf8"));
             const body = {
-              schemaVersion: "1.0.0",
+              schemaVersion: "2.2.0",
               dossierId: "erc-zkccp-safe-v150-live-fork-audit",
               provenanceTier: ["CRYPTOGRAPHIC_PRE_REGISTRATION", "EXTERNAL_CI_CORPUS"],
               githubRepository: process.env.GITHUB_REPOSITORY,
@@ -72,20 +74,22 @@ jobs:
               ],
               metrics: {
                 safeVersionVerified: "1.5.0",
-                guardVersionVerified: "2.0",
+                guardVersionVerified: "2.2",
                 baseMainnetForkTotalGas: base.totalGasUsed,
                 polygonMainnetForkTotalGas: poly.totalGasUsed,
-                baseChecksPassed: 13,
-                polygonChecksPassed: 13,
-                realEfPseR80PlonkProofsVerifiedOnForks: 4,
-                erc165SetGuardZeroGs300: true,
-                rawErc4626CalldataPinningVerifiedLive: true,
-                semanticExposureMonotonicityVerifiedLive: true,
+                baseChecksPassed: 16,
+                polygonChecksPassed: 16,
+                realEfPseR80Mimc5PlonkProofsVerifiedOnForks: 4,
+                erc165SetGuardAndSetModuleGuardZeroGs300: true,
+                safeSelfCallBlockedDuringActiveLease: true,
+                rawErc4626DualWordPinningVerifiedLive: true,
+                eip1153TransientSemanticMonotonicityVerifiedLive: true,
+                exactRevertSelectorsVerified: true,
                 reduceOnlyExitLiveDuringCooldown: true
               },
               observedFailureBoundaries: [
-                "Executes real EF PSE Round-80 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard acceptance, genesis block, PLONK unlock, failed-gate cooldown lock, DelegateCall & gas-refund reverts, raw ERC-4626 recipient redirect/dirty-bits/trailing-smuggling reverts, Mode B checkAfterExecution ExposureIncreased revert, and raw ERC-4626 withdraw(100, safe, safe) exit liveness during cooldown (26/26 checks).",
-                "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast uses the exact same script with --mode broadcast and an isolated sandbox deployer."
+                "Executes real EF PSE Round-80 110-round MiMC-5 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard & setModuleGuard acceptance, exact decoded custom-error reverts across all negative invariants (genesis block, active-lease Safe self-call block, cooldown block, DelegateCall & funded gas-refund block, ERC-4626 receiver redirect, owner spoofing, trailing smuggling, dirty-bits, EIP-1153 Mode B ExposureIncreased), and raw ERC-4626 withdraw(100, safe, safe) exit liveness during cooldown (32/32 checks).",
+                "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast is safety-gated behind explicit --allow-benchmark-circuit opt-in."
               ],
               reproduceCommand: "git clone https://github.com/nicholasmacaskill/verithra-public.git && node verithra-public/standards/erc-zkccp-core/scripts/live-safe-v150-plonk-harness.mjs --mode fork --network base"
             };
@@ -104,7 +108,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add proofs/erc-zkccp-safe-v150-live-fork-audit.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(proofs): commit third-party Canonical Safe v1.5.0 + real PLONK Base/Polygon fork CI receipt [skip ci]"
-            git pull --rebase origin main
-            git push
+            git commit -m "chore(proofs): commit third-party Canonical Safe v1.5.0 + CausalLeaseGuard v2.2 MiMC-5 PLONK fork CI receipt [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main && git push && break
+              sleep $((attempt * 3))
+            done
           fi

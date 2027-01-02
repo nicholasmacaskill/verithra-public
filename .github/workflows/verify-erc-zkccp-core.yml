@@ -47,7 +47,7 @@ jobs:
           forge test -vv --gas-report
           forge test --json > /tmp/erc_zkccp_core_forge.json
 
-      - name: Run a16z Halmos Z3 SMT Symbolic Formal Verification (20/20 Proofs incl. Inductive Bytecode INV-18..20)
+      - name: Run a16z Halmos Z3 SMT Symbolic Formal Verification (21/21 Proofs incl. Inductive Bytecode INV-18..21)
         working-directory: standards/erc-zkccp-core
         run: |
           forge clean
@@ -72,9 +72,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add proofs/erc-zkccp-core-invariant-audit.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(proofs): commit third-party ERC-ZKCCP Core 512K fuzz + 20/20 Halmos Z3 SMT inductive proof CI receipt [skip ci]"
-            for attempt in 1 2 3; do
+            git commit -m "chore(proofs): commit third-party ERC-ZKCCP v2.2 Core 512K fuzz + 21/21 Halmos Z3 SMT inductive proof CI receipt [skip ci]"
+            for attempt in 1 2 3 4 5; do
               git pull --rebase origin main && git push && break
-              sleep 3
+              sleep $((attempt * 3))
             done
           fi

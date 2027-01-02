@@ -1,20 +1,24 @@
 #!/usr/bin/env node
 /**
- * Independent Verifier & Receipt Writer for ERC-ZKCCP Domain-Agnostic Core Standard
+ * Independent Verifier & Receipt Writer for ERC-ZKCCP v2.2 Domain-Agnostic Core Standard
  * Parses Foundry unit + 512,000-call stateful invariant fuzz summary (`4 invariants x 1,000 runs x 128 depth`)
- * and writes canonical camelCase permanent proof receipt `proofs/erc-zkccp-core-invariant-audit.json`.
+ * and optional Halmos Z3 SMT formal proof log, writing canonical proof receipt `proofs/erc-zkccp-core-invariant-audit.json`.
+ * When invoked with zero flags locally, runs `forge test --json` automatically so one-command reproduction succeeds.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
+const CORE_DIR = path.dirname(new URL(import.meta.url).pathname);
 const args = process.argv.slice(2);
 function getFlag(name) {
   const idx = args.indexOf(name);
   return idx >= 0 ? args[idx + 1] : null;
 }
 
-const forgeSummaryPath = getFlag("--forge-summary");
+let forgeSummaryPath = getFlag("--forge-summary");
 const halmosLogPath = getFlag("--halmos-log");
 const writeReceiptPath = getFlag("--write-receipt");
 
@@ -23,10 +27,20 @@ function sha256Buf(buf) {
 }
 
 function main() {
-  if (!forgeSummaryPath || !fs.existsSync(forgeSummaryPath)) {
-    throw new Error("Missing --forge-summary <path> JSON output from `forge test --json`");
+  let tmpSummary = null;
+  if (!forgeSummaryPath) {
+    tmpSummary = path.join(os.tmpdir(), `erc-zkccp-forge-${process.pid}.json`);
+    const env = { ...process.env, PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH || ""}` };
+    const out = execFileSync("forge", ["test", "--json"], { cwd: CORE_DIR, env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    fs.writeFileSync(tmpSummary, out, "utf8");
+    forgeSummaryPath = tmpSummary;
+  }
+  if (!fs.existsSync(forgeSummaryPath)) {
+    throw new Error(`Missing --forge-summary <path> JSON output from forge test --json: ${forgeSummaryPath}`);
   }
   const raw = JSON.parse(fs.readFileSync(forgeSummaryPath, "utf8"));
+  if (tmpSummary) fs.rmSync(tmpSummary, { force: true });
+
   let unitPassed = 0;
   let invPassed = 0;
   let failed = 0;
@@ -54,7 +68,7 @@ function main() {
     }
   }
 
-  if (failed > 0 || unitPassed < 10 || invPassed < 1 || totalFuzzCalls < 100000) {
+  if (failed > 0 || unitPassed < 11 || invPassed < 1 || totalFuzzCalls < 100000) {
     throw new Error(
       `ERC-ZKCCP Core verification failed: unit=${unitPassed}, invEntries=${invPassed}, calls=${totalFuzzCalls}, failed=${failed}`
     );
@@ -84,14 +98,14 @@ function main() {
       halmosProperties.push(m[1]);
       halmosPaths += Number(m[2]);
     }
-    if (halmosFailed > 0 || halmosPassed < 20 || halmosPaths < 100) {
+    if (halmosFailed > 0 || halmosPassed < 21 || halmosPaths < 100) {
       throw new Error(
         `Halmos Z3 SMT formal verification failed: passed=${halmosPassed}, failed=${halmosFailed}, paths=${halmosPaths}`
       );
     }
   }
 
-  console.log(`[PASS] ERC-ZKCCP Core Unit Tests: ${unitPassed}/${unitPassed} PASS`);
+  console.log(`[PASS] ERC-ZKCCP Core v2.2 Unit Tests: ${unitPassed}/${unitPassed} PASS`);
   console.log(
     `[PASS] ERC-ZKCCP Stateful Invariants: ${invariantList.length}/${invariantList.length} PASS (${totalFuzzRuns.toLocaleString()} runs · ${totalFuzzCalls.toLocaleString()} adversarial calls · ${totalInvariantAssertions.toLocaleString()} invariant checks · 0 violations)`
   );
@@ -101,15 +115,9 @@ function main() {
     );
   }
 
-  const guardSrc = fs.readFileSync(
-    path.join(path.dirname(new URL(import.meta.url).pathname), "src/CausalLeaseGuard.sol")
-  );
-  const ifaceSrc = fs.readFileSync(
-    path.join(path.dirname(new URL(import.meta.url).pathname), "src/ICausalLeaseGuard.sol")
-  );
-  const symSrc = fs.readFileSync(
-    path.join(path.dirname(new URL(import.meta.url).pathname), "test/CausalLeaseGuardSymbolic.t.sol")
-  );
+  const guardSrc = fs.readFileSync(path.join(CORE_DIR, "src/CausalLeaseGuard.sol"));
+  const ifaceSrc = fs.readFileSync(path.join(CORE_DIR, "src/ICausalLeaseGuard.sol"));
+  const symSrc = fs.readFileSync(path.join(CORE_DIR, "test/CausalLeaseGuardSymbolic.t.sol"));
 
   if (writeReceiptPath) {
     const body = {
@@ -134,7 +142,7 @@ function main() {
         },
       ],
       metrics: {
-        solcVersion: "0.8.27 (optimizer=200, via_ir=false)",
+        solcVersion: "0.8.27 (optimizer=200, evm=cancun, via_ir=false)",
         unitTestsPassed: unitPassed,
         statefulInvariantsPassed: invariantList.length,
         invariantNames: invariantList,
@@ -150,18 +158,18 @@ function main() {
         zeroDomainTelemetryCoupling: true,
       },
       observedFailureBoundaries: [
-        `Formally proves ${halmosPassed} core safety, exit-liveness, replay-resistance, circuit-breaker revocation, reentrancy, gas-refund, beacon-freshness, v2.0 ABI pinning, Mode B semantic monotonicity, concrete adapter domain-packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..20 via vm.store base case + 1-step induction over all reachable storage states) via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 bytecode.`,
+        `Formally proves ${halmosPassed} core safety, Mode A exit-liveness, replay-resistance, beacon-anchored monotonic cooldown revocation, reentrancy, Safe self-call blocking, Safe v1.5.0 IModuleGuard parity, gas-refund blocking, v2.2 multi-word ABI pinning (receiver + owner), EIP-1153 transient Mode B monotonicity & lock-reset, concrete 7-input PLONK & UltraHonk adapter domain packing / < BN254_R anti-malleability, and arbitrary-state inductive bytecode invariants (INV-18..21 via vm.store base case + 1-step induction over Slots 0..3) via a16z Halmos Z3 SMT symbolic execution (${halmosPaths} symbolic EVM paths, bounds: [], 0 counterexamples) over compiled Solc 0.8.27 Cancun bytecode.`,
         `Additionally fuzzes 4 stateful invariants across ${totalFuzzCalls.toLocaleString()} randomized adversarial EVM calls (${totalInvariantAssertions.toLocaleString()} total invariant checks) with 0 violations.`,
-        "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle while INV-12 symbolically verifies concrete PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; underlying SNARK circuit soundness is verified separately in benchmarks/zk-lease-verifier-pareto and circuits/ccp-recursive-master. Residual trusted computing base: Solc 0.8.27 compiler semantics, EVM execution semantics, and Halmos/Z3 SMT solver soundness.",
+        "Guard state-machine checks model ILeaseVerifier as a sound boolean oracle on fixed-immutable guard deployments while INV-12 symbolically verifies concrete 7-input PlonkLeaseAdapter and UltraHonkLeaseAdapter domain packing and strict < BN254_R rejection; Mode B exit liveness requires a non-reverting share/unit-denominated exposure oracle. Residual trusted computing base: Solc 0.8.27 compiler semantics, Cancun EVM execution semantics, Halmos/Z3 SMT solver soundness, and underlying SNARK circuit soundness.",
       ],
       reproduceCommand:
-        "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && forge test -vv && halmos --contract CausalLeaseGuardSymbolicTest --statistics",
+        "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/standards/erc-zkccp-core && (cd formal && node verify-lean4.mjs) && forge test -vv && halmos --solver z3 --contract CausalLeaseGuardSymbolicTest --statistics",
     };
     const receiptSha256 = sha256Buf(Buffer.from(JSON.stringify(body)));
     const receipt = { ...body, receiptSha256 };
     fs.mkdirSync(path.dirname(writeReceiptPath), { recursive: true });
     fs.writeFileSync(writeReceiptPath, JSON.stringify(receipt, null, 2) + "\n");
-    console.log(`[PASS] Wrote permanent ERC-ZKCCP Core Invariant CI receipt -> ${writeReceiptPath}`);
+    console.log(`[PASS] Wrote permanent ERC-ZKCCP Core v2.2 Invariant CI receipt -> ${writeReceiptPath}`);
   }
 }
 

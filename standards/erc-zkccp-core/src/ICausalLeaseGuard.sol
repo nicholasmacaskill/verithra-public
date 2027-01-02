@@ -18,17 +18,21 @@ interface ILeaseVerifier {
 
 /// @title IExposureOracle (Optional Semantic Risk-Monotonicity Oracle)
 /// @notice Reports an account's aggregate gross risk exposure before and after a REDUCE_ONLY Safe
-///         transaction so `checkAfterExecution` can enforce semantic risk monotonicity (`post <= pre`).
+///         transaction so `checkAfterExecution` / `checkAfterModuleExecution` can enforce semantic
+///         risk monotonicity (`post <= pre`). Mode B deployments MUST use a non-reverting,
+///         share/unit-denominated oracle whose value cannot rise during an honest exit.
 interface IExposureOracle {
     function currentExposure(address account) external view returns (uint256);
 }
 
-/// @title ICausalLeaseGuard (Domain-Agnostic Causal Capability Lease Guard Interface v2.0)
+/// @title ICausalLeaseGuard (Domain-Agnostic Causal Capability Lease Guard Interface v2.2)
 /// @notice Pure, application-agnostic capability lease guard for Gnosis Safe (>= v1.3.0, including
-///         ERC-165 GuardManager enforcement on Safe v1.4.1 / v1.5.0) and tokenized ERC-4626 vaults.
-///         v2.0 adds O(1) on-chain ABI calldata length + clean-bits recipient pinning (supporting raw
-///         ERC-4626 `withdraw`/`redeem` directly without wrapper contracts) and optional post-execution
-///         `IExposureOracle` semantic risk-monotonicity enforcement in `checkAfterExecution`.
+///         ERC-165 GuardManager `ITransactionGuard` 0xe6d7a83a and Safe v1.5.0 `IModuleGuard`
+///         0x58401ed8) and tokenized ERC-4626 vaults.
+///         v2.2 enforces unconditional Safe self-call blocking (`SelfCallForbidden`), Safe v1.5.0
+///         `IModuleGuard` parity, EIP-1153 transient Mode B snapshots (zero cross-tx lockup),
+///         beacon-anchored monotonic cooldowns, and multi-word `uint16 pinnedWordMask` ABI pinning
+///         (e.g., `0x0006` pinning both `receiver` and `owner` on raw ERC-4626 `withdraw`/`redeem`).
 interface ICausalLeaseGuard is IERC165 {
     enum ExecutionClass {
         RISK_OPENING,
@@ -36,15 +40,15 @@ interface ICausalLeaseGuard is IERC165 {
         FORBIDDEN
     }
 
-    /// @notice O(1) ABI calldata constraint enforced on REDUCE_ONLY calls in `checkTransaction`.
+    /// @notice O(1) multi-word ABI calldata constraint enforced on REDUCE_ONLY calls.
     ///         - `exactCalldataLength`: 0 disables length check; >0 enforces `data.length == exactCalldataLength`
     ///           (blocking dynamic multicall payloads and trailing-byte smuggling).
-    ///         - `pinAddressWord`: if true, 32-byte ABI word at `4 + pinnedWordIndex * 32` MUST have
-    ///           zero upper 96 bits (`word >> 160 == 0`) and equal `pinnedAddress` (e.g., ERC-4626 receiver == Safe).
+    ///         - `pinnedWordMask`: bit `i` (0..15) == 1 requires the 32-byte ABI word at `4 + i * 32`
+    ///           to have zero upper 96 bits (`word >> 160 == 0`) and equal `pinnedAddress`
+    ///           (e.g., `0x0006` pins BOTH word 1 `receiver` and word 2 `owner` on ERC-4626).
     struct ReduceOnlyConstraint {
         uint32 exactCalldataLength;
-        bool pinAddressWord;
-        uint8 pinnedWordIndex;
+        uint16 pinnedWordMask;
         address pinnedAddress;
     }
 
@@ -56,9 +60,12 @@ interface ICausalLeaseGuard is IERC165 {
         ReduceOnlyConstraint constraint;
     }
 
-    /// @notice Optional semantic exposure-monotonicity configuration (Mode A: oracle == address(0) ->
-    ///         zero-storage unconditional liveness; Mode B: oracle != address(0) -> enforces `post <= pre`
-    ///         in `checkAfterExecution` for calls from `guardedAccount`).
+    /// @notice Optional account-binding & semantic exposure-monotonicity configuration:
+    ///         - Mode A (`exposureOracle == address(0)`): zero-storage unconditional exit liveness;
+    ///           if `guardedAccount != address(0)`, callers are restricted to `guardedAccount`.
+    ///         - Mode B (`exposureOracle != address(0)`): requires `guardedAccount != address(0)` and
+    ///           enforces `post <= pre` in `checkAfterExecution` / `checkAfterModuleExecution` using
+    ///           EIP-1153 transient storage.
     struct SemanticConfig {
         address guardedAccount;
         IExposureOracle exposureOracle;
@@ -116,6 +123,7 @@ interface ICausalLeaseGuard is IERC165 {
     error InvalidProof();
     error CooldownLockActive(uint64 currentTime, uint64 cooldownUntil);
     error CapabilityLeaseInactive(uint64 currentTime, uint64 leaseExpiresAt);
+    error SelfCallForbidden(address target, bytes4 selector);
     error ForbiddenExecution(address target, bytes4 selector);
     error DelegateCallForbidden();
     error GasRefundForbidden();
@@ -185,4 +193,16 @@ interface ICausalLeaseGuard is IERC165 {
 
     /// @notice Gnosis Safe ITransactionGuard.checkAfterExecution hook (selector 0x93271368).
     function checkAfterExecution(bytes32 txHash, bool success) external;
+
+    /// @notice Gnosis Safe v1.5.0 IModuleGuard.checkModuleTransaction hook (selector 0x728c2972).
+    function checkModuleTransaction(
+        address to,
+        uint256 value,
+        bytes calldata data,
+        uint8 operation,
+        address module
+    ) external returns (bytes32 moduleTxHash);
+
+    /// @notice Gnosis Safe v1.5.0 IModuleGuard.checkAfterModuleExecution hook (selector 0x2acc37aa).
+    function checkAfterModuleExecution(bytes32 txHash, bool success) external;
 }

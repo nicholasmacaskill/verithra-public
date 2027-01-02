@@ -62,16 +62,25 @@ contract DeterministicProofOracle is ILeaseVerifier {
     }
 }
 
-/// @dev Mirrors Safe Smart Account v1.4.1 / v1.5.0 GuardManager.setGuard ERC-165 check (`GS300`).
+/// @dev Mirrors Safe Smart Account v1.5.0 GuardManager `setGuard` (`GS300`) & `setModuleGuard` (`GS301`).
 contract MockSafeV150GuardManager {
     bytes4 internal constant SAFE_TX_GUARD_ID = 0xe6d7a83a;
+    bytes4 internal constant SAFE_MOD_GUARD_ID = 0x58401ed8;
     address public guard;
+    address public moduleGuard;
 
     function setGuard(address _guard) external {
         if (_guard != address(0)) {
             require(IERC165(_guard).supportsInterface(SAFE_TX_GUARD_ID), "GS300");
         }
         guard = _guard;
+    }
+
+    function setModuleGuard(address _guard) external {
+        if (_guard != address(0)) {
+            require(IERC165(_guard).supportsInterface(SAFE_MOD_GUARD_ID), "GS301");
+        }
+        moduleGuard = _guard;
     }
 }
 
@@ -82,8 +91,8 @@ contract MockAlwaysTruePlonkVerifier is IRawSnarkPlonkVerifier {
 }
 
 contract MockAlwaysTrueHonkVerifier is IRawUltraHonkVerifier {
-    function verify(bytes calldata, bytes32[] calldata) external pure returns (bool) {
-        return true;
+    function verify(bytes calldata, bytes32[] calldata publicInputs) external pure returns (bool) {
+        return publicInputs.length == 7;
     }
 }
 
@@ -96,6 +105,12 @@ contract MutableMockExposureOracle is IExposureOracle {
 
     function currentExposure(address) external view returns (uint256) {
         return exposure;
+    }
+}
+
+contract ExternalCallerHelper {
+    function callCheckTx(CausalLeaseGuard g, address target, bytes calldata data) external {
+        g.checkTransaction(target, 0, data, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this));
     }
 }
 
@@ -113,17 +128,22 @@ contract CausalLeaseGuardTest {
     uint64 constant LEASE_DURATION = 4 hours;
     uint64 constant COOLDOWN_DURATION = 2 hours;
 
+    // Bitmask 0x0006 = bit 1 (word 1 = receiver) | bit 2 (word 2 = owner) on raw ERC-4626 withdraw/redeem
+    uint16 constant ERC4626_RECEIVER_AND_OWNER_MASK = 0x0006;
+
     address constant SAFE_ACCOUNT = address(0x5AFE);
     address constant VAULT_TARGET = address(0xCAFE);
     address constant EVIL_SPOOF_TARGET = address(0xBAD1);
-    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v2.0")) >> 3);
-    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v2.0")) >> 3);
+    bytes32 constant VK_HASH = bytes32(uint256(keccak256("erc-zkccp-canonical-policy-v2.2")) >> 3);
+    bytes32 constant SIGNER_ROOT = bytes32(uint256(keccak256("enrolled-hardware-signer-root-v2.2")) >> 3);
     bytes4 constant SEL_OPEN_RISK = bytes4(keccak256("openPosition(bytes32,uint256)"));
     bytes4 constant SEL_CLOSE = bytes4(keccak256("closePosition(bytes32)"));
     bytes4 constant SEL_WITHDRAW_TO_SAFE = bytes4(keccak256("withdrawToSafe(uint256)"));
     bytes4 constant SEL_ERC4626_WITHDRAW = bytes4(keccak256("withdraw(uint256,address,address)"));
     bytes4 constant SEL_TARGET_BAN = bytes4(keccak256("targetForbiddenCall(bytes32)"));
     bytes4 constant SEL_SWEEP = bytes4(keccak256("arbitrarySweep(address)"));
+    bytes4 constant SEL_SET_GUARD = bytes4(keccak256("setGuard(address)"));
+    bytes4 constant SEL_ENABLE_MODULE = bytes4(keccak256("enableModule(address)"));
 
     DeterministicProofOracle internal oracle;
     CausalLeaseGuard internal guard;
@@ -141,7 +161,7 @@ contract CausalLeaseGuardTest {
     }
 
     function _noConstraint() internal pure returns (ICausalLeaseGuard.ReduceOnlyConstraint memory) {
-        return ICausalLeaseGuard.ReduceOnlyConstraint(0, false, 0, address(0));
+        return ICausalLeaseGuard.ReduceOnlyConstraint(0, 0, address(0));
     }
 
     function _noSemantic() internal pure returns (ICausalLeaseGuard.SemanticConfig memory) {
@@ -162,7 +182,7 @@ contract CausalLeaseGuardTest {
             VAULT_TARGET,
             SEL_ERC4626_WITHDRAW,
             ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
-            ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, SAFE_ACCOUNT)
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, SAFE_ACCOUNT)
         );
         policies[3] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET, SEL_TARGET_BAN, ICausalLeaseGuard.ExecutionClass.FORBIDDEN, _noConstraint()
@@ -210,41 +230,44 @@ contract CausalLeaseGuardTest {
     function test_SafeV141AndV150GuardManagerERC165Support() public {
         bytes4 txGuardId = ICausalLeaseGuard.checkTransaction.selector ^ ICausalLeaseGuard.checkAfterExecution.selector;
         require(txGuardId == 0xe6d7a83a, "Safe ITransactionGuard XOR mismatch");
-        bytes4 v2IfaceId = type(ICausalLeaseGuard).interfaceId;
-        require(v2IfaceId == 0xfbc86f80, "ICausalLeaseGuard v2 interfaceId mismatch");
+        bytes4 modGuardId =
+            ICausalLeaseGuard.checkModuleTransaction.selector ^ ICausalLeaseGuard.checkAfterModuleExecution.selector;
+        require(modGuardId == 0x58401ed8, "Safe v1.5.0 IModuleGuard XOR mismatch");
+        bytes4 v22IfaceId = type(ICausalLeaseGuard).interfaceId;
+        require(v22IfaceId == 0xa3887158, "ICausalLeaseGuard v2.2 interfaceId mismatch");
+
         require(guard.supportsInterface(0x01ffc9a7), "must support IERC165");
         require(guard.supportsInterface(0xe6d7a83a), "must support Safe ITransactionGuard");
-        require(guard.supportsInterface(v2IfaceId), "must support ICausalLeaseGuard v2");
+        require(guard.supportsInterface(0x58401ed8), "must support Safe v1.5.0 IModuleGuard");
+        require(guard.supportsInterface(v22IfaceId), "must support ICausalLeaseGuard v2.2");
         require(!guard.supportsInterface(0xffffffff), "must reject 0xffffffff per ERC-165");
         require(!guard.supportsInterface(0xdeadbeef), "must reject unknown interface");
 
         MockSafeV150GuardManager safe = new MockSafeV150GuardManager();
         safe.setGuard(address(guard));
+        safe.setModuleGuard(address(guard));
         require(safe.guard() == address(guard), "Safe v1.5.0 setGuard must succeed");
+        require(safe.moduleGuard() == address(guard), "Safe v1.5.0 setModuleGuard must succeed");
     }
 
     function test_BlocksSafeGasRefundAndPayableValueDrainDuringLockdown() public {
         bytes memory exitData = abi.encodeWithSelector(SEL_CLOSE, bytes32(uint256(1)));
 
-        // Non-zero gasPrice on REDUCE_ONLY during lockdown MUST revert
         vm.expectRevert(ICausalLeaseGuard.GasRefundForbidden.selector);
         guard.checkTransaction(
             VAULT_TARGET, 0, exitData, 0, 0, 100_000, 1 gwei, address(0), payable(address(0)), "", address(this)
         );
 
-        // Non-zero gasToken (ERC-20 Safe.handlePayment drain) MUST revert
         vm.expectRevert(ICausalLeaseGuard.GasRefundForbidden.selector);
         guard.checkTransaction(
             VAULT_TARGET, 0, exitData, 0, 0, 0, 0, address(0xA0b8), payable(address(0)), "", address(this)
         );
 
-        // Non-zero refundReceiver MUST revert
         vm.expectRevert(ICausalLeaseGuard.GasRefundForbidden.selector);
         guard.checkTransaction(
             VAULT_TARGET, 0, exitData, 0, 0, 0, 0, address(0), payable(address(0xDEAD)), "", address(this)
         );
 
-        // Non-zero native ETH value on REDUCE_ONLY MUST revert
         vm.expectRevert(ICausalLeaseGuard.NonZeroValueOnReduceOnly.selector);
         guard.checkTransaction(
             VAULT_TARGET, 1 ether, exitData, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
@@ -258,7 +281,6 @@ contract CausalLeaseGuardTest {
         ICausalLeaseGuard.LeaseEnvelope memory e1 = _env(1, r0, bytes32(0), c1, true);
         bytes memory p1 = oracle.makeValidProof(e1);
 
-        // Future beacon round (> block.timestamp + maxClockSkew) MUST revert
         uint64 futureRound = _roundAt(START_TIME + MAX_CLOCK_SKEW + 60);
         ICausalLeaseGuard.LeaseEnvelope memory eFuture = _env(1, futureRound, bytes32(0), c1, true);
         bytes memory pFuture = oracle.makeValidProof(eFuture);
@@ -271,7 +293,6 @@ contract CausalLeaseGuardTest {
         );
         guard.submitLeaseProof(pFuture, eFuture);
 
-        // Withhold passing proof past beaconTime + LEASE_DURATION -> MUST revert with StaleBeaconProof
         vm.warp(t0 + LEASE_DURATION);
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -282,7 +303,6 @@ contract CausalLeaseGuardTest {
         );
         guard.submitLeaseProof(p1, e1);
 
-        // Withholding by 1 hour leaves only 3 hours (never extends past beaconTime + LEASE_DURATION)
         vm.warp(t0 + 1 hours);
         guard.submitLeaseProof(p1, e1);
         require(guard.leaseExpiresAt() == t0 + LEASE_DURATION, "expiry must anchor to beaconTime");
@@ -294,25 +314,21 @@ contract CausalLeaseGuardTest {
         );
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_OPEN_RISK, bytes32(uint256(1)), uint256(100)), 0);
 
-        // Unregistered contract spoofing SEL_CLOSE MUST fail closed
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.CapabilityLeaseInactive.selector, START_TIME, uint64(0))
         );
         _checkTx(EVIL_SPOOF_TARGET, abi.encodeWithSelector(SEL_CLOSE, bytes32(uint256(1))), 0);
 
-        // Plain ETH / short 0..3 byte calldata MUST fail closed even on VAULT_TARGET
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.CapabilityLeaseInactive.selector, START_TIME, uint64(0))
         );
         _checkTx(VAULT_TARGET, hex"abcd", 0);
 
-        // Per-target FORBIDDEN reverts with ForbiddenExecution
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.ForbiddenExecution.selector, VAULT_TARGET, SEL_TARGET_BAN)
         );
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_TARGET_BAN, bytes32(0)), 0);
 
-        // Registered (VAULT_TARGET, SEL_CLOSE / SEL_WITHDRAW_TO_SAFE) succeed unconditionally
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_CLOSE, bytes32(uint256(1))), 0);
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_WITHDRAW_TO_SAFE, uint256(50)), 0);
     }
@@ -325,26 +341,38 @@ contract CausalLeaseGuardTest {
         require(guard.isRiskEntryUnlocked(), "lease must unlock");
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_OPEN_RISK, bytes32(uint256(1)), uint256(100)), 0);
 
-        // Global and per-target FORBIDDEN selectors still revert during active lease
+        // Safe self-call takeover (setGuard(0) / enableModule) MUST revert SelfCallForbidden even during active lease!
+        vm.expectRevert(
+            abi.encodeWithSelector(ICausalLeaseGuard.SelfCallForbidden.selector, address(this), SEL_SET_GUARD)
+        );
+        _checkTx(address(this), abi.encodeWithSelector(SEL_SET_GUARD, address(0)), 0);
+
+        vm.expectRevert(
+            abi.encodeWithSelector(ICausalLeaseGuard.SelfCallForbidden.selector, address(this), SEL_ENABLE_MODULE)
+        );
+        guard.checkModuleTransaction(
+            address(this), 0, abi.encodeWithSelector(SEL_ENABLE_MODULE, address(0xDEAD)), 0, address(0x1111)
+        );
+
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.ForbiddenExecution.selector, VAULT_TARGET, SEL_SWEEP)
         );
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_SWEEP, address(this)), 0);
 
-        // DelegateCall unconditionally reverts even on registered REDUCE_ONLY during active lease
         vm.expectRevert(ICausalLeaseGuard.DelegateCallForbidden.selector);
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_CLOSE, bytes32(uint256(1))), 1);
 
-        // Failed check triggers immediate revocation & 2-hour cooldown
+        // Failed check triggers immediate revocation & beacon-anchored 2-hour cooldown
         vm.warp(START_TIME + 30);
         uint64 r2 = _roundAt(START_TIME + 30);
+        uint64 bt2 = _beaconTime(r2);
         bytes32 c2 = _canon("chain-2");
         ICausalLeaseGuard.LeaseEnvelope memory e2 = _env(2, r2, c1, c2, false);
         guard.submitLeaseProof(oracle.makeValidProof(e2), e2);
         require(!guard.isRiskEntryUnlocked(), "cooldown must revoke lease");
 
-        // Risk opening reverts during cooldown, scoped REDUCE_ONLY succeeds unconditionally
-        uint64 coolEnd = START_TIME + 30 + COOLDOWN_DURATION;
+        uint64 coolEnd = bt2 + COOLDOWN_DURATION;
+        require(guard.cooldownUntil() == coolEnd, "cooldown must anchor to beaconTime");
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.CooldownLockActive.selector, START_TIME + 30, coolEnd)
         );
@@ -353,15 +381,13 @@ contract CausalLeaseGuardTest {
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_WITHDRAW_TO_SAFE, uint256(10)), 0);
 
         // Recovery before cooldown expiry MUST revert
-        vm.warp(START_TIME + 30 + 1 hours);
-        uint64 r3 = _roundAt(START_TIME + 30 + 1 hours);
+        vm.warp(bt2 + 1 hours);
+        uint64 r3 = _roundAt(bt2 + 1 hours);
         bytes32 c3 = _canon("chain-3");
         ICausalLeaseGuard.LeaseEnvelope memory e3 = _env(3, r3, c2, c3, true);
         bytes memory p3 = oracle.makeValidProof(e3);
         vm.expectRevert(
-            abi.encodeWithSelector(
-                ICausalLeaseGuard.CooldownLockActive.selector, START_TIME + 30 + 1 hours, coolEnd
-            )
+            abi.encodeWithSelector(ICausalLeaseGuard.CooldownLockActive.selector, bt2 + 1 hours, coolEnd)
         );
         guard.submitLeaseProof(p3, e3);
 
@@ -374,7 +400,6 @@ contract CausalLeaseGuardTest {
         require(guard.isRiskEntryUnlocked(), "post-cooldown recovery must unlock");
         require(guard.leaseExpiresAt() == t4 + LEASE_DURATION, "must anchor recovery to beaconTime");
 
-        // Lease expires cleanly at beaconTime + 4 hours
         vm.warp(t4 + LEASE_DURATION);
         require(!guard.isRiskEntryUnlocked(), "lease must expire after TTL");
         vm.expectRevert(
@@ -383,6 +408,27 @@ contract CausalLeaseGuardTest {
             )
         );
         _checkTx(VAULT_TARGET, abi.encodeWithSelector(SEL_OPEN_RISK, bytes32(uint256(3)), uint256(100)), 0);
+    }
+
+    function test_BeaconAnchoredCooldownBlocksRelayerStretching() public {
+        uint64 rFail = _roundAt(START_TIME);
+        uint64 btFail = _beaconTime(rFail);
+        bytes32 c1 = _canon("chain-fail-withheld");
+        ICausalLeaseGuard.LeaseEnvelope memory eFail = _env(1, rFail, bytes32(0), c1, false);
+        bytes memory pFail = oracle.makeValidProof(eFail);
+
+        // Relayer withholds failed proof for 5 hours — MUST anchor cooldown to btFail + 2h (already expired), NOT nowTs + 2h!
+        vm.warp(btFail + 5 hours);
+        guard.submitLeaseProof(pFail, eFail);
+        require(guard.cooldownUntil() == btFail + COOLDOWN_DURATION, "withheld fail proof must not stretch cooldown");
+        require(block.timestamp >= guard.cooldownUntil(), "already-elapsed cooldown must not re-lock honest recovery");
+
+        // Honest operator can immediately recover with fresh passing proof seq=2
+        uint64 rRec = _roundAt(uint64(block.timestamp));
+        bytes32 c2 = _canon("chain-immediate-recovery");
+        ICausalLeaseGuard.LeaseEnvelope memory eRec = _env(2, rRec, c1, c2, true);
+        guard.submitLeaseProof(oracle.makeValidProof(eRec), eRec);
+        require(guard.isRiskEntryUnlocked(), "honest recovery must succeed without relayer griefing");
     }
 
     function test_RejectsCrossChainCrossVaultForgedProofChainBreakBeaconStallAndRogueSigner() public {
@@ -442,7 +488,6 @@ contract CausalLeaseGuardTest {
             guard.submitLeaseProof(pZero, zeroChain);
         }
 
-        // Valid seq=1
         guard.submitLeaseProof(oracle.makeValidProof(e1), e1);
         vm.warp(START_TIME + 30);
         uint64 r2 = _roundAt(START_TIME + 30);
@@ -481,21 +526,17 @@ contract CausalLeaseGuardTest {
     function test_ConstructorValidationRejectsAllBadConfigs() public {
         ICausalLeaseGuard.PolicyEntry[] memory emptyP = new ICausalLeaseGuard.PolicyEntry[](0);
         bytes4[] memory emptyF = new bytes4[](0);
-
         ICausalLeaseGuard.BeaconConfig memory okBeacon =
             ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW);
 
-        // Zero verifier
         vm.expectRevert(ICausalLeaseGuard.ZeroAddress.selector);
         new CausalLeaseGuard(
             ILeaseVerifier(address(0)), VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), emptyP, emptyF
         );
 
-        // Duration out of bounds (> 365 days)
         vm.expectRevert(ICausalLeaseGuard.DurationOutOfBounds.selector);
         new CausalLeaseGuard(oracle, VK_HASH, SIGNER_ROOT, 366 days, 1 hours, okBeacon, _noSemantic(), emptyP, emptyF);
 
-        // Invalid beacon config (period == 0)
         vm.expectRevert(ICausalLeaseGuard.InvalidBeaconConfig.selector);
         new CausalLeaseGuard(
             oracle,
@@ -509,7 +550,20 @@ contract CausalLeaseGuardTest {
             emptyF
         );
 
-        // ZeroGuardedAccount when exposureOracle != address(0)
+        // Overflowing beaconGenesis rejected
+        vm.expectRevert(ICausalLeaseGuard.InvalidBeaconConfig.selector);
+        new CausalLeaseGuard(
+            oracle,
+            VK_HASH,
+            SIGNER_ROOT,
+            1 hours,
+            1 hours,
+            ICausalLeaseGuard.BeaconConfig(type(uint64).max, 3, 30),
+            _noSemantic(),
+            emptyP,
+            emptyF
+        );
+
         MutableMockExposureOracle mockOracle = new MutableMockExposureOracle();
         vm.expectRevert(ICausalLeaseGuard.ZeroGuardedAccount.selector);
         new CausalLeaseGuard(
@@ -524,7 +578,6 @@ contract CausalLeaseGuardTest {
             emptyF
         );
 
-        // ZeroSelectorReduceOnly
         ICausalLeaseGuard.PolicyEntry[] memory zeroSel = new ICausalLeaseGuard.PolicyEntry[](1);
         zeroSel[0] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET, bytes4(0), ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, _noConstraint()
@@ -532,7 +585,6 @@ contract CausalLeaseGuardTest {
         vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.ZeroSelectorReduceOnly.selector, VAULT_TARGET));
         new CausalLeaseGuard(oracle, VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), zeroSel, emptyF);
 
-        // DuplicatePolicyEntry
         ICausalLeaseGuard.PolicyEntry[] memory dup = new ICausalLeaseGuard.PolicyEntry[](2);
         dup[0] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET, SEL_CLOSE, ICausalLeaseGuard.ExecutionClass.FORBIDDEN, _noConstraint()
@@ -543,7 +595,6 @@ contract CausalLeaseGuardTest {
         vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.DuplicatePolicyEntry.selector, VAULT_TARGET, SEL_CLOSE));
         new CausalLeaseGuard(oracle, VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), dup, emptyF);
 
-        // ConflictingSelectorPolicy (REDUCE_ONLY vs globalForbiddenSelectors)
         ICausalLeaseGuard.PolicyEntry[] memory confP = new ICausalLeaseGuard.PolicyEntry[](1);
         confP[0] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET, SEL_SWEEP, ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY, _noConstraint()
@@ -555,14 +606,13 @@ contract CausalLeaseGuardTest {
         );
         new CausalLeaseGuard(oracle, VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), confP, confF);
 
-        // v2.0 Constraint validation: ConstraintOnNonReduceOnly, ZeroPinnedAddress, InvalidPinOffset
         {
             ICausalLeaseGuard.PolicyEntry[] memory badNonRed = new ICausalLeaseGuard.PolicyEntry[](1);
             badNonRed[0] = ICausalLeaseGuard.PolicyEntry(
                 VAULT_TARGET,
                 SEL_TARGET_BAN,
                 ICausalLeaseGuard.ExecutionClass.FORBIDDEN,
-                ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, SAFE_ACCOUNT)
+                ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, SAFE_ACCOUNT)
             );
             vm.expectRevert(
                 abi.encodeWithSelector(ICausalLeaseGuard.ConstraintOnNonReduceOnly.selector, VAULT_TARGET, SEL_TARGET_BAN)
@@ -575,7 +625,7 @@ contract CausalLeaseGuardTest {
                 VAULT_TARGET,
                 SEL_ERC4626_WITHDRAW,
                 ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
-                ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, address(0))
+                ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, address(0))
             );
             vm.expectRevert(
                 abi.encodeWithSelector(ICausalLeaseGuard.ZeroPinnedAddress.selector, VAULT_TARGET, SEL_ERC4626_WITHDRAW)
@@ -588,55 +638,81 @@ contract CausalLeaseGuardTest {
                 VAULT_TARGET,
                 SEL_ERC4626_WITHDRAW,
                 ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
-                ICausalLeaseGuard.ReduceOnlyConstraint(68, true, 2, SAFE_ACCOUNT)
+                ICausalLeaseGuard.ReduceOnlyConstraint(68, ERC4626_RECEIVER_AND_OWNER_MASK, SAFE_ACCOUNT)
             );
             vm.expectRevert(
                 abi.encodeWithSelector(ICausalLeaseGuard.InvalidPinOffset.selector, VAULT_TARGET, SEL_ERC4626_WITHDRAW)
             );
             new CausalLeaseGuard(oracle, VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), badOff, emptyF);
         }
+        {
+            // Silent-disable footgun (mask == 0 with non-zero pinnedAddress) MUST revert InvalidPinOffset
+            ICausalLeaseGuard.PolicyEntry[] memory silentFootgun = new ICausalLeaseGuard.PolicyEntry[](1);
+            silentFootgun[0] = ICausalLeaseGuard.PolicyEntry(
+                VAULT_TARGET,
+                SEL_ERC4626_WITHDRAW,
+                ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
+                ICausalLeaseGuard.ReduceOnlyConstraint(100, 0, SAFE_ACCOUNT)
+            );
+            vm.expectRevert(
+                abi.encodeWithSelector(ICausalLeaseGuard.InvalidPinOffset.selector, VAULT_TARGET, SEL_ERC4626_WITHDRAW)
+            );
+            new CausalLeaseGuard(
+                oracle, VK_HASH, SIGNER_ROOT, 1 hours, 1 hours, okBeacon, _noSemantic(), silentFootgun, emptyF
+            );
+        }
     }
 
-    function test_V2CalldataPinningBlocksRedirectDirtyBitsAndTrailingSmuggling() public {
-        // Exact 100 B ERC-4626 withdraw(assets, SAFE_ACCOUNT, SAFE_ACCOUNT) succeeds in genesis lockdown
+    function test_V22MultiWordCalldataPinningBlocksReceiverOwnerDirtyBitsAndSmuggling() public {
         bytes memory goodExit = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(500), SAFE_ACCOUNT, SAFE_ACCOUNT);
         require(goodExit.length == 100, "ERC-4626 withdraw must be 100 B");
         _checkTx(VAULT_TARGET, goodExit, 0);
 
-        // Redirect receiver to attacker MUST revert UnauthorizedRecipient
         address attacker = address(0xDEAD);
-        bytes memory badRecipient = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(500), attacker, SAFE_ACCOUNT);
+        // Word 1 (receiver) redirect MUST revert UnauthorizedRecipient
+        bytes memory badReceiver = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(500), attacker, SAFE_ACCOUNT);
         vm.expectRevert(
             abi.encodeWithSelector(ICausalLeaseGuard.UnauthorizedRecipient.selector, attacker, SAFE_ACCOUNT)
         );
-        _checkTx(VAULT_TARGET, badRecipient, 0);
+        _checkTx(VAULT_TARGET, badReceiver, 0);
 
-        // Dirty upper 96 bits on receiver ABI word MUST revert DirtyAddressBits
+        // Word 2 (owner) third-party allowance liquidation MUST revert UnauthorizedRecipient
+        bytes memory badOwner = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(500), SAFE_ACCOUNT, attacker);
+        vm.expectRevert(
+            abi.encodeWithSelector(ICausalLeaseGuard.UnauthorizedRecipient.selector, attacker, SAFE_ACCOUNT)
+        );
+        _checkTx(VAULT_TARGET, badOwner, 0);
+
+        // Dirty upper 96 bits on word 1 (receiver) OR word 2 (owner) MUST revert DirtyAddressBits
         uint256 dirtyWord = (uint256(1) << 160) | uint256(uint160(SAFE_ACCOUNT));
-        bytes memory dirtyCalldata =
+        bytes memory dirtyReceiver =
             abi.encodePacked(SEL_ERC4626_WITHDRAW, uint256(500), dirtyWord, uint256(uint160(SAFE_ACCOUNT)));
         vm.expectRevert(ICausalLeaseGuard.DirtyAddressBits.selector);
-        _checkTx(VAULT_TARGET, dirtyCalldata, 0);
+        _checkTx(VAULT_TARGET, dirtyReceiver, 0);
 
-        // Trailing smuggled bytes (132 B != 100 B) MUST revert CalldataLengthMismatch
+        bytes memory dirtyOwner =
+            abi.encodePacked(SEL_ERC4626_WITHDRAW, uint256(500), uint256(uint160(SAFE_ACCOUNT)), dirtyWord);
+        vm.expectRevert(ICausalLeaseGuard.DirtyAddressBits.selector);
+        _checkTx(VAULT_TARGET, dirtyOwner, 0);
+
+        // Trailing smuggled bytes (132 B != 100 B) and truncated (68 B) MUST revert CalldataLengthMismatch
         bytes memory smuggled = abi.encodePacked(goodExit, bytes32(uint256(0x1337)));
         vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.CalldataLengthMismatch.selector, 132, uint32(100)));
         _checkTx(VAULT_TARGET, smuggled, 0);
 
-        // Truncated calldata (68 B != 100 B) MUST revert CalldataLengthMismatch
         bytes memory truncated = abi.encodePacked(SEL_ERC4626_WITHDRAW, uint256(500), uint256(uint160(SAFE_ACCOUNT)));
         vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.CalldataLengthMismatch.selector, 68, uint32(100)));
         _checkTx(VAULT_TARGET, truncated, 0);
     }
 
-    function test_V2SemanticExposureOracleEnforcesMonotonicityAndBlocksNesting() public {
+    function test_V22TransientModeBAndModuleGuardEnforceMonotonicityAndResetCleanly() public {
         MutableMockExposureOracle expOracle = new MutableMockExposureOracle();
         ICausalLeaseGuard.PolicyEntry[] memory policies = new ICausalLeaseGuard.PolicyEntry[](1);
         policies[0] = ICausalLeaseGuard.PolicyEntry(
             VAULT_TARGET,
             SEL_ERC4626_WITHDRAW,
             ICausalLeaseGuard.ExecutionClass.REDUCE_ONLY,
-            ICausalLeaseGuard.ReduceOnlyConstraint(100, true, 1, address(this))
+            ICausalLeaseGuard.ReduceOnlyConstraint(100, ERC4626_RECEIVER_AND_OWNER_MASK, address(this))
         );
         bytes4[] memory forbidden = new bytes4[](0);
 
@@ -655,12 +731,11 @@ contract CausalLeaseGuardTest {
         bytes memory goodExit =
             abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, uint256(100), address(this), address(this));
 
-        // 1. Monotonic reduction (100 -> 40) succeeds cleanly
+        // 1. Mode B checkTransaction -> Nested blocked -> checkAfterExecution (100 -> 40) clears EIP-1153 transient lock
         expOracle.setExposure(100);
         semGuard.checkTransaction(
             VAULT_TARGET, 0, goodExit, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
         );
-        // Nested checkTransaction before checkAfterExecution MUST revert NestedExecutionBlocked
         vm.expectRevert(ICausalLeaseGuard.NestedExecutionBlocked.selector);
         semGuard.checkTransaction(
             VAULT_TARGET, 0, goodExit, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
@@ -668,16 +743,32 @@ contract CausalLeaseGuardTest {
         expOracle.setExposure(40);
         semGuard.checkAfterExecution(bytes32(uint256(1)), true);
 
-        // 2. Sneaky exposure increase (40 -> 90) MUST revert ExposureIncreased(40, 90)
-        semGuard.checkTransaction(
-            VAULT_TARGET, 0, goodExit, 0, 0, 0, 0, address(0), payable(address(0)), "", address(this)
-        );
+        // 2. ModuleGuard parity: immediate follow-up checkModuleTransaction proves transient lock cleared & enforces monotonicity!
+        semGuard.checkModuleTransaction(VAULT_TARGET, 0, goodExit, 0, address(0x1111));
         expOracle.setExposure(90);
         vm.expectRevert(abi.encodeWithSelector(ICausalLeaseGuard.ExposureIncreased.selector, 40, 90));
-        semGuard.checkAfterExecution(bytes32(uint256(2)), true);
+        semGuard.checkAfterModuleExecution(bytes32(uint256(2)), true);
+
+        // 3. Mode A with non-zero guardedAccount enforces UnauthorizedGuardCaller (closes L-01)
+        CausalLeaseGuard boundModeA = new CausalLeaseGuard(
+            oracle,
+            VK_HASH,
+            SIGNER_ROOT,
+            LEASE_DURATION,
+            COOLDOWN_DURATION,
+            ICausalLeaseGuard.BeaconConfig(BEACON_GENESIS, BEACON_PERIOD, MAX_CLOCK_SKEW),
+            ICausalLeaseGuard.SemanticConfig(address(this), IExposureOracle(address(0))),
+            policies,
+            forbidden
+        );
+        ExternalCallerHelper outsider = new ExternalCallerHelper();
+        vm.expectRevert(
+            abi.encodeWithSelector(ICausalLeaseGuard.UnauthorizedGuardCaller.selector, address(outsider), address(this))
+        );
+        outsider.callCheckTx(boundModeA, VAULT_TARGET, goodExit);
     }
 
-    function test_ConcretePlonkAndUltraHonkAdaptersRejectAliasesAndBadProofLength() public {
+    function test_ConcretePlonkAndUltraHonkAdaptersRejectAliasesAndAcceptRawKeccakVk() public {
         PlonkLeaseAdapter plonk = new PlonkLeaseAdapter(new MockAlwaysTruePlonkVerifier());
         UltraHonkLeaseAdapter honk = new UltraHonkLeaseAdapter(new MockAlwaysTrueHonkVerifier());
 
@@ -687,23 +778,21 @@ contract CausalLeaseGuardTest {
 
         bytes32 c1 = _canon("canon-1");
         ICausalLeaseGuard.LeaseEnvelope memory env = _env(1, _roundAt(START_TIME), bytes32(0), c1, true);
+        // Explicitly test a raw 256-bit policyVkHash >= BN254_R (must PASS both 7-input adapters with zero 81.1% bricking!)
+        env.policyVkHash = bytes32(BN254_R + 777);
 
-        // Valid canonical envelope passes both adapters
-        require(plonk.verifyLease(goodPlonkProof, env), "PLONK canonical must pass");
-        require(honk.verifyLease(hex"01", env), "Honk canonical must pass");
+        require(plonk.verifyLease(goodPlonkProof, env), "PLONK canonical must pass raw policyVkHash");
+        require(honk.verifyLease(hex"01", env), "Honk 7-input adapter must pass raw policyVkHash");
 
-        // Wrong proof lengths rejected cleanly (return false)
         require(!plonk.verifyLease(hex"01", env), "PLONK short proof must fail");
         require(!plonk.verifyLease(abi.encodePacked(goodPlonkProof, bytes1(0x00)), env), "PLONK 769B proof must fail");
         require(!honk.verifyLease(hex"", env), "Honk empty proof must fail");
 
-        // Mempool front-run alias: env.newChain = c1 + BN254_R MUST fail on BOTH adapters
         ICausalLeaseGuard.LeaseEnvelope memory aliased = env;
         aliased.newChain = bytes32(uint256(c1) + BN254_R);
         require(!plonk.verifyLease(goodPlonkProof, aliased), "PLONK must reject newChain + BN254_R alias");
         require(!honk.verifyLease(hex"01", aliased), "Honk must reject newChain + BN254_R alias");
 
-        // Exact BN254_R alias of 0 MUST fail on BOTH adapters
         ICausalLeaseGuard.LeaseEnvelope memory zeroAlias = env;
         zeroAlias.newChain = bytes32(BN254_R);
         require(!plonk.verifyLease(goodPlonkProof, zeroAlias), "PLONK must reject BN254_R");
