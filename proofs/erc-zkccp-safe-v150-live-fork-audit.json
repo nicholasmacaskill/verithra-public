@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "dossierId": "erc-zkccp-safe-v150-live-fork-audit",
+  "provenanceTier": [
+    "CRYPTOGRAPHIC_PRE_REGISTRATION",
+    "EXTERNAL_CI_CORPUS"
+  ],
+  "githubRepository": "nicholasmacaskill/verithra-public",
+  "githubRunId": "53237512994",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53237512994",
+  "commitSha": "4fcf2c33f4b9276dd5796f7b40d9888c5e712ed8",
+  "runnerOs": "linux-x64",
+  "nodeVersion": "v22.24.0",
+  "timestampUtc": "2027-01-02T02:46:04.332Z",
+  "externalInputs": [
+    {
+      "network": "Base Mainnet",
+      "chainId": 8453,
+      "forkedBlock": 78337456,
+      "canonicalSafeFactoryV150": "0x14F2982D601c9458F93bd70B218933A6f8165e7b",
+      "canonicalSafeL2V150": "0xEdd160fEBBD92E350D4D398fb636302fccd67C7e"
+    },
+    {
+      "network": "Polygon PoS Mainnet",
+      "chainId": 137,
+      "forkedBlock": 100101582,
+      "canonicalSafeFactoryV150": "0x14F2982D601c9458F93bd70B218933A6f8165e7b",
+      "canonicalSafeL2V150": "0xEdd160fEBBD92E350D4D398fb636302fccd67C7e"
+    }
+  ],
+  "metrics": {
+    "safeVersionVerified": "1.5.0",
+    "baseMainnetForkTotalGas": 4776388,
+    "polygonMainnetForkTotalGas": 4773502,
+    "baseChecksPassed": 9,
+    "polygonChecksPassed": 9,
+    "realEfPseR80PlonkProofsVerifiedOnForks": 4,
+    "erc165SetGuardZeroGs300": true,
+    "reduceOnlyExitLiveDuringCooldown": true
+  },
+  "observedFailureBoundaries": [
+    "Executes real EF PSE Round-80 BN254 PLONK proofs against real canonical Safe v1.5.0 bytecode forked live from Base Mainnet (8453) and Polygon PoS Mainnet (137), verifying ERC-165 setGuard acceptance, genesis block, PLONK unlock, failed-gate cooldown lock, DelegateCall & gas-refund reverts, and REDUCE_ONLY exit liveness during cooldown.",
+    "Fork execution uses live mainnet Safe v1.5.0 state with zero real funds spent; live mainnet broadcast uses the exact same script with --mode broadcast and an isolated sandbox deployer."
+  ],
+  "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && node verithra-public/standards/erc-zkccp-core/scripts/live-safe-v150-plonk-harness.mjs --mode fork --network base",
+  "receiptSha256": "39c70e95db8db556b5ddc1ee1345611c5d4ac8465c75d20cfac4d2fdb58c5dae"
+}
