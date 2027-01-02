@@ -6,12 +6,12 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53322676457",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
-  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "githubRunId": "53334405282",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:12:24.420Z",
+  "timestampUtc": "2027-01-02T17:48:53.873Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
@@ -47,27 +47,28 @@
   "metrics": {
     "externalReposScanned": 6,
     "totalProductionAstFilesScanned": 790,
-    "totalStructuralFindings": 54,
+    "totalStructuralFindings": 47,
     "reposWithFindings": 6,
     "findingsByRule": {
-      "unprotected_json_parse": 21,
-      "unbounded_fetch_timeout": 8,
-      "ts_suppression_prod": 25,
+      "unprotected_json_parse": 16,
+      "unbounded_fetch_timeout": 15,
+      "ts_suppression_prod": 16,
       "shell_template_interpolation": 0
     },
     "oneWayGlassPurityPassPct": 100,
-    "sampledPrivateIdentifiersScrubbed": 40,
+    "liveOssAstExpressionsDistilled": 40,
+    "liveOssTermsPassingScrubber": 40,
     "purityLeaksDetected": 0,
-    "elapsedMs": 10152.9,
+    "elapsedMs": 8430.2,
     "perRepoSummary": [
       {
         "repo": "honojs/hono",
         "headSha": "120a57190e71",
         "filesScanned": 150,
-        "findings": 7,
+        "findings": 15,
         "byRule": {
-          "unprotected_json_parse": 2,
-          "unbounded_fetch_timeout": 0,
+          "unprotected_json_parse": 1,
+          "unbounded_fetch_timeout": 9,
           "ts_suppression_prod": 5,
           "shell_template_interpolation": 0
         }
@@ -76,11 +77,11 @@
         "repo": "trpc/trpc",
         "headSha": "a2e9af9e1019",
         "filesScanned": 150,
-        "findings": 10,
+        "findings": 8,
         "byRule": {
-          "unprotected_json_parse": 5,
-          "unbounded_fetch_timeout": 1,
-          "ts_suppression_prod": 4,
+          "unprotected_json_parse": 4,
+          "unbounded_fetch_timeout": 2,
+          "ts_suppression_prod": 2,
           "shell_template_interpolation": 0
         }
       },
@@ -100,11 +101,11 @@
         "repo": "vercel/swr",
         "headSha": "8148ef012fd5",
         "filesScanned": 44,
-        "findings": 4,
+        "findings": 1,
         "byRule": {
           "unprotected_json_parse": 0,
           "unbounded_fetch_timeout": 0,
-          "ts_suppression_prod": 4,
+          "ts_suppression_prod": 1,
           "shell_template_interpolation": 0
         }
       },
@@ -112,11 +113,11 @@
         "repo": "stripe/stripe-node",
         "headSha": "82fcffbb9d57",
         "filesScanned": 146,
-        "findings": 11,
+        "findings": 7,
         "byRule": {
           "unprotected_json_parse": 1,
           "unbounded_fetch_timeout": 0,
-          "ts_suppression_prod": 10,
+          "ts_suppression_prod": 6,
           "shell_template_interpolation": 0
         }
       },
@@ -124,10 +125,10 @@
         "repo": "vercel/ai",
         "headSha": "e41be63e2214",
         "filesScanned": 150,
-        "findings": 16,
+        "findings": 10,
         "byRule": {
-          "unprotected_json_parse": 9,
-          "unbounded_fetch_timeout": 7,
+          "unprotected_json_parse": 6,
+          "unbounded_fetch_timeout": 4,
           "ts_suppression_prod": 0,
           "shell_template_interpolation": 0
         }
@@ -136,9 +137,9 @@
   },
   "observedFailureBoundaries": [
     "Intra-procedural AST scope: JSON.parse calls guarded by an outer caller try/catch across function boundaries can produce context-dependent false positives unless inter-procedural call-graph propagation is enabled.",
-    "Bare expression subtraction without hazard anchors drops cross-repo precision to 18.2% (2/11) and is explicitly gated out in favor of protective-wrapper synthesis and security-anchored rules.",
+    "Evaluates all four detectors (including AST-only ts_suppression_comment) via the exact InvarLoop TypeScript AST engine, counting per-file structural hits; live One-Way Glass purity runs real astToTerm alpha-normalization + scrubAndValidateAntibody on actual OSS call expressions.",
     "Auto-generated SDK modules (e.g., Stainless-generated clients) intentionally emit TypeScript suppression comments on wire-compatibility shims; production triage separates hand-authored vs generated directories."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:oss-ast",
-  "receiptSha256": "bfb61734c62a13d1b8d7af846d2015d298584ba508a6db78832c82e433793da5"
+  "receiptSha256": "7061f1ee020fa4edb5074d183b0af5cb736e4b1217f6158ba0f862d90b7ea7fb"
 }

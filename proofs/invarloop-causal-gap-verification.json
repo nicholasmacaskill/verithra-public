@@ -6,12 +6,12 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53322676457",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
-  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "githubRunId": "53334405282",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:12:38.794Z",
+  "timestampUtc": "2027-01-02T17:49:07.332Z",
   "externalInputs": [
     {
       "repo": "honojs/hono",
@@ -29,12 +29,12 @@
     "highRiskFlaggedCommits": 69,
     "fixTaggedCommitsObserved": 101,
     "highRiskFixOverlap": 42,
-    "szzScoringP99Ms": 0.0075,
+    "szzScoringP99Ms": 0.0164,
     "rogueSabotageCatchRatePct": 100
   },
   "observedFailureBoundaries": [
     "Heuristic prior SZZ weights calibrated on size/hunk features provide fast sub-millisecond risk triage across external OSS histories, but domain-specific optimal precision (e.g., 89.2% OOS on target fleet) requires per-repository GBDT/logistic refitting against historical fix-inducing commits."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
-  "receiptSha256": "9b1730d5f984bf85b0fb91cb38479ef43b9e7e55d4d5b513f556fc357c2789b3"
+  "receiptSha256": "b4c204f6d6549a2e982206cfd16822a0ade31e29225cccdba55cf6a1caba8eb9"
 }

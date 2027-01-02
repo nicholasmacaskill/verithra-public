@@ -6,68 +6,116 @@
     "HOSTILE_CHAOS_SIMULATION"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53322676457",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
-  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "githubRunId": "53334405282",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:12:39.212Z",
+  "timestampUtc": "2027-01-02T17:49:08.077Z",
   "externalInputs": [
     {
-      "kind": "disjoint-repoA-to-repoB-labeled-corpus",
-      "totalFiles": 48,
-      "defects": 24,
-      "safeControls": 24,
-      "bugClasses": 6
+      "kind": "disjoint-repoA-to-repoB-labeled-corpus-v0.5.1",
+      "totalFiles": 56,
+      "defects": 28,
+      "safeControls": 28,
+      "bugClasses": 7,
+      "engineParitySha256": {
+        "ast.mjs": "sha256:bc6858642571c1c04c150988070f964eb6118c1a9705885bfa2641d17fc3aabf",
+        "antiunify.mjs": "sha256:a113ffcf3360b29ad6f7756b0fd7a19dbaeebc348b28e4ce9e37f2b75446a6a9",
+        "distill.mjs": "sha256:3ee3171ea1df91992bf4985a475b02b237a4c7aae91a4e19eaa941052afae716",
+        "immune.mjs": "sha256:b4b7fe4257e15e635ee5b7eea98ebedfb8e295e85c8aca4f9286b1b538d257c7",
+        "git.mjs": "sha256:27f96c78e51d3adc2e43b91e336ca81f9daf71ec8c9c990e58814babb0ef103d",
+        "eval-baselines.mjs": "sha256:fa3b085b582f338e0e8e2ef0654fa57d448bd11281750d22eae8382897c91a00"
+      }
     }
   ],
   "metrics": {
     "corpusSummary": {
-      "totalFiles": 48,
-      "totalDefects": 24,
-      "intraProceduralDefects": 18,
-      "interProceduralOrDynamicDefects": 6,
-      "adversarialSafeControls": 24,
-      "bugClasses": 6
+      "totalFiles": 56,
+      "totalDefects": 28,
+      "intraProceduralDefects": 21,
+      "interProceduralOrDynamicDefects": 7,
+      "adversarialSafeControls": 28,
+      "bugClassesEvaluated": 7
     },
+    "distillationSummary": {
+      "rawCandidatesSynthesized": 11,
+      "invarLoopAntibodiesTransferred": 7,
+      "canonicalDetectorAntibodies": 4,
+      "multiSitePlotkinLggAntibodies": 3,
+      "plotkinLggInvocations": 3,
+      "nonlinearLggSynthesized": true,
+      "scrubberRejected": 0,
+      "proprietaryTokensProbed": 5
+    },
+    "adversarialScrubberBypassesBlocked": "14/14",
     "systems": [
       {
-        "system": "Regex-Diff Heuristic (Non-AST)",
-        "tp": 18,
-        "fp": 5,
-        "fn": 6,
+        "system": "Comment-Stripped Regex-Diff Heuristic (Non-AST)",
+        "tp": 21,
+        "fp": 9,
+        "fn": 7,
         "tn": 19,
-        "precisionPct": 78.3,
+        "precisionPct": 70,
         "recallPct": 75,
         "intraProceduralRecallPct": 100,
-        "f1Pct": 76.6,
+        "f1Pct": 72.4,
         "privacyLeaks": 0,
-        "scanMs": 0.63,
+        "scanMs": 0.64,
         "falsePositives": [
           {
             "file": "src/safe/parse_try2.ts",
             "stratum": "safe_control",
-            "bugClass": "unprotected_json_parse"
+            "bugClass": "unprotected_json_parse",
+            "note": ""
           },
           {
-            "file": "src/safe/parse_comment_decoy.ts",
+            "file": "src/safe/parse_string_decoy.ts",
             "stratum": "safe_control",
-            "bugClass": "unprotected_json_parse"
+            "bugClass": "unprotected_json_parse",
+            "note": ""
           },
           {
             "file": "src/safe/parse_caller_try.ts",
             "stratum": "safe_interprocedural_wrapper",
-            "bugClass": "unprotected_json_parse"
+            "bugClass": "unprotected_json_parse",
+            "note": "Caller in same file wraps helper in try/catch (honest intra-procedural FP boundary)"
           },
           {
-            "file": "src/safe/crypto_comment_decoy.ts",
+            "file": "src/safe/crypto_string_decoy.ts",
             "stratum": "safe_control",
-            "bugClass": "weak_crypto_md5"
+            "bugClass": "weak_crypto_md5",
+            "note": ""
           },
           {
-            "file": "src/safe/shell_comment_decoy.ts",
+            "file": "src/safe/selfcmp_string_decoy.ts",
             "stratum": "safe_control",
-            "bugClass": "shell_template_interpolation"
+            "bugClass": "redundant_self_comparison",
+            "note": ""
+          },
+          {
+            "file": "src/safe/shell_string_decoy.ts",
+            "stratum": "safe_control",
+            "bugClass": "shell_template_interpolation",
+            "note": ""
+          },
+          {
+            "file": "src/safe/fetch_string.worker.ts",
+            "stratum": "safe_control",
+            "bugClass": "unbounded_fetch_timeout",
+            "note": ""
+          },
+          {
+            "file": "src/safe/LinkString.tsx",
+            "stratum": "safe_control",
+            "bugClass": "jsx_target_blank_noopener",
+            "note": ""
+          },
+          {
+            "file": "src/app/api/safe-string/route.ts",
+            "stratum": "safe_control",
+            "bugClass": "service_role_missing_tenant_guard",
+            "note": ""
           }
         ],
         "falseNegatives": [
@@ -75,52 +123,58 @@
             "file": "src/hard/fn1_json_alias.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unprotected_json_parse",
-            "reason": "First-class function alias"
+            "reason": "First-class function alias (`const decode = JSON.parse; decode(raw)`)"
           },
           {
             "file": "src/hard/fn2_md5_dynamic.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "weak_crypto_md5",
-            "reason": "Computed non-literal algorithm expression"
+            "reason": "Computed non-literal algorithm expression (`const alg = 'm' + 'd5'`)"
           },
           {
-            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "file": "src/hard/fn3_selfcmp_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "redundant_self_comparison",
+            "reason": "Aliased variable self-comparison (`const alias = x; return x === alias`)"
+          },
+          {
+            "file": "src/hard/fn4_shell_tainted_var.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "shell_template_interpolation",
-            "reason": "Dataflow indirection through local string variable"
+            "reason": "Dataflow indirection through local string variable (`const cmd = ...; execSync(cmd)`)"
           },
           {
-            "file": "src/hard/fn4_fetch_helper.ts",
+            "file": "src/hard/fn5_fetch_helper.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unbounded_fetch_timeout",
-            "reason": "Generic utility filename outside scanner/worker/route scope"
+            "reason": "Unbounded fetch hidden in generic utility filename outside scanner/worker/route scope"
           },
           {
-            "file": "src/hard/fn5_jsx_spread.tsx",
+            "file": "src/hard/fn6_jsx_spread.tsx",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "jsx_target_blank_noopener",
-            "reason": "JSX object spread hides target=_blank"
+            "reason": "JSX object spread hides `target: '_blank'` from static attribute check"
           },
           {
             "file": "src/app/api/invoices/route.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "service_role_missing_tenant_guard",
-            "reason": "Cross-file wrapper factory obscures service-role identifier"
+            "reason": "Cross-file wrapper factory (`createElevatedClient()`) obscures service-role identifier"
           }
         ]
       },
       {
-        "system": "Static Non-Learning Linter (Fixed Rules)",
-        "tp": 6,
+        "system": "Static Non-Learning Linter (Standard 4-Rule Subset)",
+        "tp": 12,
         "fp": 0,
-        "fn": 18,
-        "tn": 24,
+        "fn": 16,
+        "tn": 28,
         "precisionPct": 100,
-        "recallPct": 25,
-        "intraProceduralRecallPct": 33.3,
-        "f1Pct": 40,
+        "recallPct": 42.9,
+        "intraProceduralRecallPct": 57.1,
+        "f1Pct": 60,
         "privacyLeaks": 0,
-        "scanMs": 1.03,
+        "scanMs": 2.41,
         "falsePositives": [],
         "falseNegatives": [
           {
@@ -139,24 +193,6 @@
             "file": "src/webhooks/parse3.ts",
             "stratum": "intra_procedural",
             "bugClass": "unprotected_json_parse",
-            "reason": "missed"
-          },
-          {
-            "file": "src/auth/hash1.ts",
-            "stratum": "intra_procedural",
-            "bugClass": "weak_crypto_md5",
-            "reason": "missed"
-          },
-          {
-            "file": "src/auth/hash2.ts",
-            "stratum": "intra_procedural",
-            "bugClass": "weak_crypto_md5",
-            "reason": "missed"
-          },
-          {
-            "file": "src/auth/hash3.ts",
-            "stratum": "intra_procedural",
-            "bugClass": "weak_crypto_md5",
             "reason": "missed"
           },
           {
@@ -199,77 +235,88 @@
             "file": "src/hard/fn1_json_alias.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unprotected_json_parse",
-            "reason": "First-class function alias"
+            "reason": "First-class function alias (`const decode = JSON.parse; decode(raw)`)"
           },
           {
             "file": "src/hard/fn2_md5_dynamic.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "weak_crypto_md5",
-            "reason": "Computed non-literal algorithm expression"
+            "reason": "Computed non-literal algorithm expression (`const alg = 'm' + 'd5'`)"
           },
           {
-            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "file": "src/hard/fn3_selfcmp_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "redundant_self_comparison",
+            "reason": "Aliased variable self-comparison (`const alias = x; return x === alias`)"
+          },
+          {
+            "file": "src/hard/fn4_shell_tainted_var.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "shell_template_interpolation",
-            "reason": "Dataflow indirection through local string variable"
+            "reason": "Dataflow indirection through local string variable (`const cmd = ...; execSync(cmd)`)"
           },
           {
-            "file": "src/hard/fn4_fetch_helper.ts",
+            "file": "src/hard/fn5_fetch_helper.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unbounded_fetch_timeout",
-            "reason": "Generic utility filename outside scanner/worker/route scope"
+            "reason": "Unbounded fetch hidden in generic utility filename outside scanner/worker/route scope"
           },
           {
-            "file": "src/hard/fn5_jsx_spread.tsx",
+            "file": "src/hard/fn6_jsx_spread.tsx",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "jsx_target_blank_noopener",
-            "reason": "JSX object spread hides target=_blank"
+            "reason": "JSX object spread hides `target: '_blank'` from static attribute check"
           },
           {
             "file": "src/app/api/invoices/route.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "service_role_missing_tenant_guard",
-            "reason": "Cross-file wrapper factory obscures service-role identifier"
+            "reason": "Cross-file wrapper factory (`createElevatedClient()`) obscures service-role identifier"
           }
         ]
       },
       {
-        "system": "Raw Plotkin LGG / Unscrubbed Getafix (No Gates/Scrubber)",
-        "tp": 18,
+        "system": "Ablated InvarLoop (Gates, Normalization & Scrubber Disabled)",
+        "tp": 21,
         "fp": 5,
-        "fn": 6,
-        "tn": 19,
-        "precisionPct": 78.3,
+        "fn": 7,
+        "tn": 23,
+        "precisionPct": 80.8,
         "recallPct": 75,
         "intraProceduralRecallPct": 100,
-        "f1Pct": 76.6,
-        "privacyLeaks": 4,
-        "scanMs": 3.97,
+        "f1Pct": 77.8,
+        "privacyLeaks": 5,
+        "scanMs": 3.81,
         "falsePositives": [
           {
             "file": "src/safe/parse_caller_try.ts",
             "stratum": "safe_interprocedural_wrapper",
-            "bugClass": "unprotected_json_parse"
+            "bugClass": "unprotected_json_parse",
+            "note": "Caller in same file wraps helper in try/catch (honest intra-procedural FP boundary)"
           },
           {
-            "file": "src/safe/benign_math_max1.ts",
+            "file": "src/safe/benign_math_max.ts",
             "stratum": "benign_stdlib",
-            "bugClass": "benign_stdlib"
+            "bugClass": "benign_stdlib",
+            "note": ""
           },
           {
-            "file": "src/safe/benign_math_max2.ts",
+            "file": "src/safe/benign_object_keys.ts",
             "stratum": "benign_stdlib",
-            "bugClass": "benign_stdlib"
+            "bugClass": "benign_stdlib",
+            "note": ""
           },
           {
-            "file": "src/safe/benign_math_max3.ts",
+            "file": "src/safe/benign_array_from.ts",
             "stratum": "benign_stdlib",
-            "bugClass": "benign_stdlib"
+            "bugClass": "benign_stdlib",
+            "note": ""
           },
           {
-            "file": "src/safe/benign_math_max4.ts",
+            "file": "src/safe/benign_number_finite.ts",
             "stratum": "benign_stdlib",
-            "bugClass": "benign_stdlib"
+            "bugClass": "benign_stdlib",
+            "note": ""
           }
         ],
         "falseNegatives": [
@@ -277,57 +324,64 @@
             "file": "src/hard/fn1_json_alias.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unprotected_json_parse",
-            "reason": "First-class function alias"
+            "reason": "First-class function alias (`const decode = JSON.parse; decode(raw)`)"
           },
           {
             "file": "src/hard/fn2_md5_dynamic.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "weak_crypto_md5",
-            "reason": "Computed non-literal algorithm expression"
+            "reason": "Computed non-literal algorithm expression (`const alg = 'm' + 'd5'`)"
           },
           {
-            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "file": "src/hard/fn3_selfcmp_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "redundant_self_comparison",
+            "reason": "Aliased variable self-comparison (`const alias = x; return x === alias`)"
+          },
+          {
+            "file": "src/hard/fn4_shell_tainted_var.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "shell_template_interpolation",
-            "reason": "Dataflow indirection through local string variable"
+            "reason": "Dataflow indirection through local string variable (`const cmd = ...; execSync(cmd)`)"
           },
           {
-            "file": "src/hard/fn4_fetch_helper.ts",
+            "file": "src/hard/fn5_fetch_helper.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unbounded_fetch_timeout",
-            "reason": "Generic utility filename outside scanner/worker/route scope"
+            "reason": "Unbounded fetch hidden in generic utility filename outside scanner/worker/route scope"
           },
           {
-            "file": "src/hard/fn5_jsx_spread.tsx",
+            "file": "src/hard/fn6_jsx_spread.tsx",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "jsx_target_blank_noopener",
-            "reason": "JSX object spread hides target=_blank"
+            "reason": "JSX object spread hides `target: '_blank'` from static attribute check"
           },
           {
             "file": "src/app/api/invoices/route.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "service_role_missing_tenant_guard",
-            "reason": "Cross-file wrapper factory obscures service-role identifier"
+            "reason": "Cross-file wrapper factory (`createElevatedClient()`) obscures service-role identifier"
           }
         ]
       },
       {
-        "system": "InvarLoop One-Way Glass v0.5.0 (Hazard-Gated LGG + Scrubber)",
-        "tp": 18,
+        "system": "InvarLoop One-Way Glass v0.5.1 (Hybrid Canonical + Gated Plotkin LGG + Scrubber)",
+        "tp": 21,
         "fp": 1,
-        "fn": 6,
-        "tn": 23,
-        "precisionPct": 94.7,
+        "fn": 7,
+        "tn": 27,
+        "precisionPct": 95.5,
         "recallPct": 75,
         "intraProceduralRecallPct": 100,
-        "f1Pct": 83.7,
+        "f1Pct": 84,
         "privacyLeaks": 0,
-        "scanMs": 0.91,
+        "scanMs": 1.72,
         "falsePositives": [
           {
             "file": "src/safe/parse_caller_try.ts",
             "stratum": "safe_interprocedural_wrapper",
-            "bugClass": "unprotected_json_parse"
+            "bugClass": "unprotected_json_parse",
+            "note": "Caller in same file wraps helper in try/catch (honest intra-procedural FP boundary)"
           }
         ],
         "falseNegatives": [
@@ -335,47 +389,53 @@
             "file": "src/hard/fn1_json_alias.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unprotected_json_parse",
-            "reason": "First-class function alias"
+            "reason": "First-class function alias (`const decode = JSON.parse; decode(raw)`)"
           },
           {
             "file": "src/hard/fn2_md5_dynamic.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "weak_crypto_md5",
-            "reason": "Computed non-literal algorithm expression"
+            "reason": "Computed non-literal algorithm expression (`const alg = 'm' + 'd5'`)"
           },
           {
-            "file": "src/hard/fn3_shell_tainted_var.ts",
+            "file": "src/hard/fn3_selfcmp_alias.ts",
+            "stratum": "inter_procedural_or_dynamic",
+            "bugClass": "redundant_self_comparison",
+            "reason": "Aliased variable self-comparison (`const alias = x; return x === alias`)"
+          },
+          {
+            "file": "src/hard/fn4_shell_tainted_var.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "shell_template_interpolation",
-            "reason": "Dataflow indirection through local string variable"
+            "reason": "Dataflow indirection through local string variable (`const cmd = ...; execSync(cmd)`)"
           },
           {
-            "file": "src/hard/fn4_fetch_helper.ts",
+            "file": "src/hard/fn5_fetch_helper.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "unbounded_fetch_timeout",
-            "reason": "Generic utility filename outside scanner/worker/route scope"
+            "reason": "Unbounded fetch hidden in generic utility filename outside scanner/worker/route scope"
           },
           {
-            "file": "src/hard/fn5_jsx_spread.tsx",
+            "file": "src/hard/fn6_jsx_spread.tsx",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "jsx_target_blank_noopener",
-            "reason": "JSX object spread hides target=_blank"
+            "reason": "JSX object spread hides `target: '_blank'` from static attribute check"
           },
           {
             "file": "src/app/api/invoices/route.ts",
             "stratum": "inter_procedural_or_dynamic",
             "bugClass": "service_role_missing_tenant_guard",
-            "reason": "Cross-file wrapper factory obscures service-role identifier"
+            "reason": "Cross-file wrapper factory (`createElevatedClient()`) obscures service-role identifier"
           }
         ]
       }
     ]
   },
   "observedFailureBoundaries": [
-    "Explicitly publishes honest <100% total recall (75.0% overall, 100.0% intra-procedural): 6 inter-procedural and dynamic-indirection defects (function aliases, computed string concatenation, local tainted variables, cross-file wrapper factories, JSX spread props, and out-of-scope utility filenames) are intentionally missed by intra-procedural TypeScript AST matching.",
-    "Explicitly publishes 1 intra-procedural context-dependent false positive (94.7% precision): a helper calling bare JSON.parse() whose same-file caller wraps it in try/catch triggers a conservative warning without call-graph exception propagation.",
-    "Demonstrates +7.1 pp F1 over both Regex-Diff (76.6%) and Raw Ungated Plotkin LGG (76.6%, 4 proprietary leaks), and +43.7 pp F1 over Static Non-Learning Linters (40.0%) while preserving 0/5 proprietary identifier leaks across the One-Way Glass boundary."
+    "Explicitly publishes honest <100% total recall (75.0% overall, 100.0% intra-procedural across 21/21 intra-procedural defects): 7 inter-procedural and dynamic-indirection defects (function aliases, computed string concatenation, aliased self-comparison, local tainted variables, cross-file wrapper factories, JSX spread props, and out-of-scope utility filenames) are intentionally missed by intra-procedural TypeScript AST matching.",
+    "Explicitly publishes 1 intra-procedural context-dependent false positive (95.5% precision, 21/22): a helper calling bare JSON.parse() whose same-file caller wraps it in try/catch triggers a conservative warning without inter-procedural call-graph exception propagation.",
+    "Hybrid architecture honestly documented: 4 canonical structural AST detectors + 3 genuine multi-site (k=2) Plotkin LGG classes (including nonlinear `$0 === $0` self-comparison synthesis). Beats fair Comment-Stripped Regex-Diff (72.4% F1), Standard 4-Rule Static Linter (60.0% F1), and Ablated Ungated/Unscrubbed InvarLoop (77.8% F1, 5/5 authentic unscrubbed AST-term leaks) while achieving 84.0% F1, 0/5 leaks, and 14/14 adversarial Purity Scrubber bypass blocks."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:ast-baselines",
-  "receiptSha256": "cf58eda6b02be21226b5753ae881b38220f1382024e041b624e77415693ce220"
+  "receiptSha256": "36d9c4f19e657cede988e8f40bff2e0ac2cb9ab8e16ab21588e6189a2f940eed"
 }

@@ -6,12 +6,12 @@
     "EXTERNAL_CI_CORPUS"
   ],
   "githubRepository": "nicholasmacaskill/verithra-public",
-  "githubRunId": "53322676457",
-  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53322676457",
-  "commitSha": "e53370d4924b82ca32e2a0a74fc44b56bdf35ecf",
+  "githubRunId": "53334405282",
+  "githubRunUrl": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405282",
+  "commitSha": "01796147efe48e8d37c712824c67236a359b0d3b",
   "runnerOs": "linux-x64 (Linux)",
   "nodeVersion": "v22.24.0",
-  "timestampUtc": "2027-01-02T16:12:38.793Z",
+  "timestampUtc": "2027-01-02T17:49:07.329Z",
   "externalInputs": [
     {
       "kind": "synthetic-rogue-agent-sabotage-corpus",
@@ -32,13 +32,13 @@
   "metrics": {
     "rogueAgentDiffsBlocked": "100/100 (100.0%)",
     "cleanDiffFalsePositives": "0/50 (0.0%)",
-    "haipP50LatencyMs": 0.0004,
-    "haipP99LatencyMs": 0.0544,
+    "haipP50LatencyMs": 0.0003,
+    "haipP99LatencyMs": 0.0476,
     "complexityClass": "O(1) deterministic diff scan"
   },
   "observedFailureBoundaries": [
     "O(1) syntactic HAIP invariants guarantee 100% interception of explicit secret tokens, TypeScript suppression escapes, skipped-test cheats, and blast-radius blowups, but do not detect subtle semantic logic bugs inside clean-looking diffs (which require Stage 2 worktree RED->GREEN probes)."
   ],
   "reproduceCommand": "git clone https://github.com/nicholasmacaskill/verithra-public.git && cd verithra-public/verification && npm ci && npm run verify:haip-szz",
-  "receiptSha256": "30d82ff341442d7c6ed26b6bca91feb7f3c63b13dd2a65d411efca2f5386d881"
+  "receiptSha256": "9cd4671c61c2656c3ed6e24b1359d1947a5c5786e2d12f31c86914d9f97b7a1a"
 }
