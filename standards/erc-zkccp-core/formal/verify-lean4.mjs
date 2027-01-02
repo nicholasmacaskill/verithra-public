@@ -35,6 +35,7 @@ const EXPECTED_THEOREMS = [
   "ErcZkccp.theorem5_cross_vault_rejected",
   "ErcZkccp.theorem5_plonk_adapter_zero_aliasing",
   "ErcZkccp.theorem5_ultrahonk_adapter_zero_aliasing",
+  "ErcZkccp.theorem5_domain_shift_canonical",
   "ErcZkccp.theorem6_hybrid_game_hop_bound",
   "ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts",
   "ErcZkccp.theorem7b_dirty_address_bits_always_reverts",
@@ -177,7 +178,7 @@ function main() {
         })),
       },
       observedFailureBoundaries: [
-        "Lean 4 machine-checks 29 unbounded inductive theorems covering safety, Mode A exit liveness, Mode B oracle-revert trade-offs, Safe self-call takeover immunity, Safe v1.5.0 IModuleGuard parity, beacon-anchored monotonic cooldowns, multi-word ERC-4626 receiver+owner ABI pinning, domain separation, and canonical 7-input < BN254_R adapter injectivity over a unified mathematical model of CausalLeaseGuard.sol v2.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 Cancun compiler conformance is independently verified by a16z Halmos Z3 (21/21 proofs incl. INV-18..21 arbitrary-state induction), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
+        "Lean 4 machine-checks 30 unbounded inductive theorems covering safety, Mode A exit liveness, Mode B oracle-revert trade-offs, Safe self-call takeover immunity, Safe v1.5.0 IModuleGuard parity, beacon-anchored monotonic cooldowns, multi-word ERC-4626 receiver+owner ABI pinning, domain separation, and canonical 7-input DOMAIN_TAG (>> 3) < BN254_R adapter injectivity over a unified mathematical model of CausalLeaseGuard.sol v2.2, PlonkLeaseAdapter.sol, and UltraHonkLeaseAdapter.sol; EVM bytecode & Solc 0.8.27 Cancun compiler conformance is independently verified by a16z Halmos Z3 (21/21 proofs incl. INV-18..21 arbitrary-state induction), 128,000 Foundry fuzz calls, and live Canonical Safe v1.5.0 mainnet forks.",
         "theorem6_hybrid_game_hop_bound is a pure arithmetic telescoping lemma over external cryptographic game-hop bounds (SE-NIZK Q-query extraction, key-commitment binding, 253-bit domain-tag collision resistance, stateful hardware EUF-CMA, hash-chain collision resistance, and threshold beacon unpredictability); concrete circuit constraint soundness remains audited per verifier backend.",
       ],
       reproduceCommand:

@@ -9,7 +9,7 @@
     "repository": "https://github.com/nicholasmacaskill/verithra-public",
     "circuit_path": "circuits/polygon-mpt-ultrahonk/src/main.nr",
     "source_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/circuits/polygon-mpt-ultrahonk/src/main.nr",
-    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/workflows/verify-phase3-ultrahonk.yml",
+    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53184349246",
     "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-phase3-ultrahonk-audit.json",
     "ultrahonk_gates": 4094372,
     "circuit_sha256": "sha256:baada670af61128f0edd1c6812054a5b04bd730b1c4338b591911e43a598aec5",
@@ -17,7 +17,7 @@
     "proof_sha256": "sha256:3b5ac1708b292e26d156c2c5e242f3de8ac199e7f77fdd53f2ed6d3227f6a7e2",
     "public_inputs_sha256": "sha256:15b8c4c8ec12627755674134e8230c3ac91010a85da6650df8d946547ec04dd8",
     "proof_bytes": 11072,
-    "verify_ms": 7.9,
+    "verify_ms": 4.9,
     "tamper_rejected": true
   },
   "public_inputs": {

@@ -17,8 +17,8 @@
     "circuit_path": "circuits/multichannel-poco/verithra_multichannel.circom",
     "source_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/circuits/multichannel-poco/verithra_multichannel.circom",
     "verifier_workflow_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/.github/workflows/verify-multichannel-plonk.yml",
-    "commit_sha": "pending-push",
-    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/workflows/verify-multichannel-plonk.yml",
+    "commit_sha": "1e2110ca24b06a46f047c56c91ca1f100981020c",
+    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53334405322",
     "ci_audit_receipt_url": "https://github.com/nicholasmacaskill/verithra-public/blob/main/proofs/verithra-multichannel-plonk-audit.json",
     "circuit_sha256": "sha256:777bea124e4b521ef6b84f647787dd28cd3a72a99b59ba1d0155a77731c0ec95",
     "vk_sha256": "sha256:86b7340e7246c801f5602c9090407019901265e6ba440d732e55795f884da8d4",
@@ -403,5 +403,5 @@
     ],
     "w": "4158865282786404163413953114870269622875596290766033564087307867933865333818"
   },
-  "proof_bundle_sha256": "sha256:a70feadc0ddac1ba3fa1ba8bad56e43481c48ca2382f207431412bc83b5ddd99"
+  "proof_bundle_sha256": "sha256:a60720c9123789cbff16737b58f4a0b0ac8e74d261a4b8621314e9f9408d9356"
 }

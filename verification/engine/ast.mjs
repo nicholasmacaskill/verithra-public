@@ -638,52 +638,138 @@ export function evaluateAstQuery(relPath, content, astQuery, parsedSf = null) {
     return match;
   }
 
-  // 10. service_role_missing_tenant_guard: Server API route calls RLS-bypassing admin DB client
-  //     (.from() / .rpc()) without invoking an authoritative tenant/platform/webhook boundary.
+  // 10. service_role_missing_tenant_guard: Per-handler, order-sensitive, call-sensitive AST check.
+  //     Verifies EVERY `.from()` / `.rpc()` sink inside an enclosing handler that uses an RLS-bypassing
+  //     service-role client is protected by EITHER:
+  //       (a) an authoritative tenant/sysadmin/webhook guard call or CRON_SECRET check strictly BEFORE the sink in that SAME handler, OR
+  //       (b) an explicit tenant scoping predicate (`.eq("tenant_slug"|"tenant_id"|..., ...)` / `.in(...)` / `.match({ tenant_slug: ... })` / rpc tenant arg)
+  //           chained directly on that SAME DB query expression.
+  //     Immune to unused imports, comments, arbitrary error string literals, post-sink variables, and multi-handler routes.
   if (kind === "service_role_missing_tenant_guard") {
     const serviceRoleIdents = new Set(
       astQuery.serviceRoleIdents || ["getSupabaseAdmin", "supabaseAdmin", "SUPABASE_SERVICE_ROLE_KEY"]
     );
-    const guardRx = new RegExp(
-      astQuery.requiredGuardPattern ||
-        "\\b(?:requireTenant\\w*|assert\\w*Tenant\\w*|resolve\\w*Tenant\\w*|require\\w*SysAdmin|tenant_slug|tenant_id|tenantSlug|tenantId|constructEvent|CRON_SECRET)\\b"
+    const guardCallRx = new RegExp(
+      astQuery.requiredGuardCallPattern ||
+        "(?:requireTenant\\w*|assert\\w*Tenant\\w*|resolve\\w*Tenant\\w*|require\\w*SysAdmin|constructEvent|verifyWebhook\\w*)"
     );
+    const tenantColRx = /^(?:tenant_slug|tenant_id|org_id|club_id|workspace_id)$/i;
 
-    let hasServiceRole = false;
-    let firstDbSinkNode = null;
-    let hasAstTenantGuard = false;
+    function isStringLitMatching(arg, rx) {
+      return (
+        Boolean(arg) &&
+        (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) &&
+        rx.test(arg.text.trim())
+      );
+    }
 
+    function objectLitHasTenantKey(obj) {
+      if (!obj || !ts.isObjectLiteralExpression(obj)) return false;
+      for (const prop of obj.properties) {
+        if ((ts.isPropertyAssignment(prop) || ts.isShorthandPropertyAssignment(prop)) && prop.name) {
+          const k = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : "";
+          if (/(?:tenant_slug|tenant_id|org_id|club_id|workspace_id)/i.test(k)) return true;
+        }
+      }
+      return false;
+    }
+
+    function queryChainHasTenantFilter(sinkCall) {
+      // Check `.rpc("fn", { p_tenant_slug: ... })` object argument
+      if (getCalleeName(sinkCall.expression) === "rpc") {
+        if (sinkCall.arguments.some((a) => objectLitHasTenantKey(a))) return true;
+      }
+      // Walk downstream fluent chain: `.from(...).select(...).eq("tenant_slug", ...)`
+      let cur = sinkCall;
+      while (cur.parent) {
+        if (ts.isPropertyAccessExpression(cur.parent) && cur.parent.expression === cur) {
+          const mName = cur.parent.name.text;
+          if (ts.isCallExpression(cur.parent.parent) && cur.parent.parent.expression === cur.parent) {
+            const chainCall = cur.parent.parent;
+            if ((mName === "eq" || mName === "in" || mName === "filter") && isStringLitMatching(chainCall.arguments[0], tenantColRx)) {
+              return true;
+            }
+            if (mName === "match" && objectLitHasTenantKey(chainCall.arguments[0])) {
+              return true;
+            }
+            cur = chainCall;
+            continue;
+          }
+        }
+        break;
+      }
+      return false;
+    }
+
+    function scopeUsesServiceRole(scopeNode) {
+      let uses = false;
+      function scan(n) {
+        if (uses) return;
+        if (n !== scopeNode && isFunctionLike(n)) return;
+        if (ts.isImportDeclaration(n)) return;
+        if (ts.isIdentifier(n) && serviceRoleIdents.has(n.text)) {
+          uses = true;
+          return;
+        }
+        ts.forEachChild(n, scan);
+      }
+      scan(scopeNode);
+      return uses;
+    }
+
+    function hasPriorTenantGuardInHandler(scopeNode, sinkPos) {
+      let guarded = false;
+      function scan(n) {
+        if (guarded) return;
+        if (n !== scopeNode && isFunctionLike(n)) return;
+        if (ts.isImportDeclaration(n)) return;
+        if (n.getStart(sf) >= sinkPos) return;
+
+        // Authoritative guard call strictly before DB sink (e.g. `await requireTenantAdmin(req)`)
+        if (ts.isCallExpression(n)) {
+          const full = getFullCalleeChain(n.expression);
+          if (guardCallRx.test(full)) {
+            guarded = true;
+            return;
+          }
+        }
+
+        // Explicit `CRON_SECRET` env/header comparison strictly before DB sink
+        if (ts.isIdentifier(n) && n.text === "CRON_SECRET") {
+          guarded = true;
+          return;
+        }
+
+        ts.forEachChild(n, scan);
+      }
+      scan(scopeNode);
+      return guarded;
+    }
+
+    let match = null;
     function walk(n) {
-      if (ts.isIdentifier(n)) {
-        if (serviceRoleIdents.has(n.text)) {
-          hasServiceRole = true;
-        }
-        if (guardRx.test(n.text)) {
-          hasAstTenantGuard = true;
-        }
-      }
-      if (
-        (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) &&
-        guardRx.test(n.text)
-      ) {
-        hasAstTenantGuard = true;
-      }
-      if (!firstDbSinkNode && ts.isCallExpression(n)) {
+      if (match) return;
+      if (ts.isImportDeclaration(n)) return;
+      if (ts.isCallExpression(n)) {
         const callee = getCalleeName(n.expression);
         if (callee === "from" || callee === "rpc") {
-          firstDbSinkNode = n;
+          const scope = findEnclosingScope(n, sf);
+          if (scopeUsesServiceRole(scope)) {
+            const sinkPos = n.getStart(sf);
+            const guarded = hasPriorTenantGuardInHandler(scope, sinkPos) || queryChainHasTenantFilter(n);
+            if (!guarded) {
+              const loc = getLineAndSnippet(sf, n, content);
+              match = { file: relPath, ...loc, engine: "ast", queryKind: kind };
+              return;
+            }
+          }
         }
       }
       ts.forEachChild(n, walk);
     }
 
     walk(sf);
-
-    if (hasServiceRole && firstDbSinkNode && !hasAstTenantGuard) {
-      const loc = getLineAndSnippet(sf, firstDbSinkNode, content);
-      return { file: relPath, ...loc, engine: "ast", queryKind: kind };
-    }
-    return null;
+    return match;
   }
 
   return null;

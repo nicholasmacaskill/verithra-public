@@ -1207,8 +1207,9 @@ contract CausalLeaseGuardSymbolicTest {
     }
 
     /// @notice INV-18 (Unbounded Inductive Bytecode Proof — Slots 0..3 Base Case + Arbitrary-State Step on submitLeaseProof):
-    ///         Widens nowTs to full uint256, checks symbolic domain fields & proof validity, verifies Slot 0 == 1
-    ///         and beacon-anchored monotonic cooldown ceiling across EVERY reachable state S.
+    ///         Widens nowTs to full uint256, checks symbolic proof validity, round, seq, chain heads & gatePassed
+    ///         (symbolic domain rejections checked in INV-6 & INV-8), verifies Slot 0 == 1 and beacon-anchored
+    ///         monotonic cooldown ceiling across EVERY reachable state S.
     function check_INV18_UnboundedInductiveStorageInvariantOnSubmitLeaseProof(
         uint128 slot1Packed,
         bytes32 h0,
@@ -1275,6 +1276,27 @@ contract CausalLeaseGuardSymbolicTest {
     /// @notice INV-19 (Unbounded Inductive Bytecode Proof — Execution Safety, Mode A Exit Liveness & Storage Preservation):
     ///         Covers RISK_OPENING ceiling, empty calldata, ERC-4626 multi-word pinned exit, non-zero value/gas refund,
     ///         DelegateCall, FORBIDDEN, and proves Slots 0..3 remain identically unchanged after execution checks.
+    function _assertGasRefundReverts(uint256 gasPrice, address gasToken, address payable refundReceiver) internal {
+        (bool okGas, bytes memory retGas) = address(guard).call(
+            abi.encodeWithSelector(
+                ICausalLeaseGuard.checkTransaction.selector,
+                VAULT_TARGET,
+                0,
+                abi.encodeWithSelector(SEL_CLOSE),
+                uint8(0),
+                0,
+                0,
+                gasPrice,
+                gasToken,
+                refundReceiver,
+                bytes(""),
+                address(this)
+            )
+        );
+        assert(!okGas);
+        assert(retGas.length == 4 && bytes4(retGas) == ICausalLeaseGuard.GasRefundForbidden.selector);
+    }
+
     function check_INV19_UnboundedInductiveExecutionSafetyAndExitLiveness(
         uint128 slot1Packed,
         bytes32 h0,
@@ -1283,7 +1305,11 @@ contract CausalLeaseGuardSymbolicTest {
         address riskTarget,
         bytes4 riskSel,
         uint8 badOp,
-        uint256 assets
+        uint256 assets,
+        uint256 ethValue,
+        uint256 gasPrice,
+        address gasToken,
+        address payable refundReceiver
     ) public {
         StorageSnap memory st = _unpackAndInjectReachableState(guard, slot1Packed, h0, slot3Packed);
         vm.assume(_storageInvariantHolds(guard));
@@ -1300,20 +1326,36 @@ contract CausalLeaseGuardSymbolicTest {
         }
 
         // Unconditional Mode A target-scoped REDUCE_ONLY exits (incl. 100 B pinned ERC-4626 receiver+owner)
-        (bool okExit, ) = _callCheckTx(VAULT_TARGET, 0, abi.encodeWithSelector(SEL_CLOSE), 0);
-        assert(okExit);
-        bytes memory erc4626Exit = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, assets, SAFE_ACCOUNT, SAFE_ACCOUNT);
-        (bool ok4626, ) = _callCheckTx(VAULT_TARGET, 0, erc4626Exit, 0);
-        assert(ok4626);
+        {
+            (bool okExit, ) = _callCheckTx(VAULT_TARGET, 0, abi.encodeWithSelector(SEL_CLOSE), 0);
+            assert(okExit);
+            bytes memory erc4626Exit = abi.encodeWithSelector(SEL_ERC4626_WITHDRAW, assets, SAFE_ACCOUNT, SAFE_ACCOUNT);
+            (bool ok4626, ) = _callCheckTx(VAULT_TARGET, 0, erc4626Exit, 0);
+            assert(ok4626);
+        }
+
+        // Non-zero native ETH value on REDUCE_ONLY MUST revert NonZeroValueOnReduceOnly from ANY reachable state S
+        if (ethValue != 0) {
+            (bool okVal, bytes memory retVal) = _callCheckTx(VAULT_TARGET, ethValue, abi.encodeWithSelector(SEL_CLOSE), 0);
+            assert(!okVal);
+            assert(retVal.length == 4 && bytes4(retVal) == ICausalLeaseGuard.NonZeroValueOnReduceOnly.selector);
+        }
+
+        // Any non-zero Safe gas refund field MUST revert GasRefundForbidden from ANY reachable state S
+        if (gasPrice != 0 || gasToken != address(0) || refundReceiver != address(0)) {
+            _assertGasRefundReverts(gasPrice, gasToken, refundReceiver);
+        }
 
         if (badOp != 0) {
             (bool okDel, bytes memory retDel) = _callCheckTx(VAULT_TARGET, 0, abi.encodeWithSelector(SEL_CLOSE), badOp);
             assert(!okDel);
             assert(retDel.length == 4 && bytes4(retDel) == ICausalLeaseGuard.DelegateCallForbidden.selector);
         }
-        (bool okBan, bytes memory retBan) = _callCheckTx(VAULT_TARGET, 0, abi.encodeWithSelector(SEL_SWEEP), 0);
-        assert(!okBan);
-        assert(retBan.length >= 4 && bytes4(retBan) == ICausalLeaseGuard.ForbiddenExecution.selector);
+        {
+            (bool okBan, bytes memory retBan) = _callCheckTx(VAULT_TARGET, 0, abi.encodeWithSelector(SEL_SWEEP), 0);
+            assert(!okBan);
+            assert(retBan.length >= 4 && bytes4(retBan) == ICausalLeaseGuard.ForbiddenExecution.selector);
+        }
 
         _assertStorageUnchanged(guard, st);
     }
@@ -1418,7 +1460,9 @@ contract CausalLeaseGuardSymbolicTest {
         uint256 slot3Packed,
         uint256 nowTs,
         bytes4 adminSel,
-        uint8 badOp
+        uint8 badOp,
+        address riskTarget,
+        bytes4 riskSel
     ) public {
         StorageSnap memory st = _unpackAndInjectReachableState(guard, slot1Packed, h0, slot3Packed);
         vm.assume(_storageInvariantHolds(guard));
@@ -1433,6 +1477,15 @@ contract CausalLeaseGuardSymbolicTest {
             _callCheckModuleTx(address(this), 0, abi.encodeWithSelector(adminSel), 0);
         assert(!okSelfMod);
         assert(retSelfMod.length >= 4 && bytes4(retSelfMod) == ICausalLeaseGuard.SelfCallForbidden.selector);
+
+        // ModuleGuard RISK_OPENING ceiling parity across ALL arbitrary reachable states S
+        if (riskTarget != address(this) && guard.classifyCall(riskTarget, riskSel) == ICausalLeaseGuard.ExecutionClass.RISK_OPENING) {
+            uint256 bt256 = uint256(BEACON_GENESIS) + uint256(st.r) * uint256(BEACON_PERIOD);
+            if (st.s == 0 || nowTs < uint256(st.cool) || nowTs >= bt256 + uint256(LEASE_DURATION)) {
+                (bool okModRisk, ) = _callCheckModuleTx(riskTarget, 0, abi.encodeWithSelector(riskSel), 0);
+                assert(!okModRisk);
+            }
+        }
 
         // ModuleGuard DelegateCall ban & Mode A REDUCE_ONLY exit liveness
         if (badOp != 0) {

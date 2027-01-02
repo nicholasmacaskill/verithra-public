@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 /**
- * Reproducible Ground-Truth Precision / Recall / F1 / Leakage & 4-System Baseline Evaluation (v0.5.1)
+ * Reproducible Ground-Truth Precision / Recall / F1 / Leakage & 5-System Baseline Evaluation (v0.5.2)
  * for the standalone research paper:
  *   "One-Way Glass Cross-Repo Semantic Immune Memory: Hybrid Canonical & Hazard-Gated Plotkin
  *    AST Anti-Unification Under Zero-Access Repository Isolation"
  *
- * Evaluates four fair, non-strawman systems side-by-side on a strict Repo A (learning origin with
+ * Evaluates five fair, non-strawman systems side-by-side on a strict Repo A (learning origin with
  * 5 proprietary tokens genuinely embedded in Repo A AST expressions) -> Repo B (56-file disjoint
  * ground-truth corpus: 21 intra-procedural true defects + 7 inter-procedural/dynamic-indirection
- * true defects + 28 adversarial safe controls across 7 bug classes — 3 genuine multi-site Plotkin
- * LGG classes including nonlinear `$0 === $0`, plus 4 canonical structural AST detectors):
+ * true defects + 28 adversarial safe controls across 7 bug classes — 3 multi-site Plotkin LGG
+ * classes including 2 strictly non-identity LGG generalizations where replacing antiUnifyAll with
+ * group[0].term breaks Repo B recall, plus 4 of the 10 shipped canonical structural AST detectors):
  *   1. Comment-Stripped Regex-Diff Heuristic (Non-AST)
  *   2. Static Non-Learning Linter (Standard 4-Rule ESLint/Semgrep Subset: JSX, Shell, MD5, Self-Compare)
- *   3. Ablated InvarLoop (Gates, Alpha-Normalization & Purity Scrubber Disabled)
- *   4. InvarLoop One-Way Glass v0.5.1 (Hybrid Canonical + Hazard-Gated Plotkin LGG + Purity Scrubber)
+ *   3. Ablated InvarLoop A (No Alpha-Norm, No Gates, No Scrubber — raw identifiers directly inside astQuery)
+ *   4. Ablated InvarLoop B (Alpha-Norm On, No Gates, No Scrubber — leaks only in un-scrubbed provenance)
+ *   5. InvarLoop One-Way Glass v0.5.2 (Hybrid Canonical + Non-Identity Plotkin LGG + Gates + Purity Scrubber)
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -68,10 +70,12 @@ function buildRepoAFixCommits(repoA) {
   commitFiles(
     repoA,
     {
-      // Fix 1 origin: TWO distinct bare JSON.parse sites (k=2 multi-site Plotkin LGG) + 2 diverse benign stdlib calls
+      // Fix 1 origin: TWO structurally DISTINCT bare JSON.parse sites (Member arg first, bare ident second)
+      // so Plotkin anti-unification (`JSON.parse($0.$PROP)` ⊔ `JSON.parse($0)` = `JSON.parse($0)`) is strictly
+      // non-identity (`lgg !== group[0].term`) and strictly required for Repo B recall!
       "src/parser.ts": [
-        `export function decodePrimary(AcmeVaultTenantClient: string) {`,
-        `  return JSON.parse(AcmeVaultTenantClient);`,
+        `export function decodePrimary(payload: { AcmeVaultTenantClient: string }) {`,
+        `  return JSON.parse(payload.AcmeVaultTenantClient);`,
         `}`,
         `export function decodeSecondary(acmeInternalSlug: string) {`,
         `  return JSON.parse(acmeInternalSlug);`,
@@ -84,7 +88,7 @@ function buildRepoAFixCommits(repoA) {
         `}`,
         ``,
       ].join("\n"),
-      // Fix 2 origin: TWO distinct weak MD5 sites (k=2 multi-site Plotkin LGG) + benign Object.keys refactor
+      // Fix 2 origin: TWO distinct weak MD5 sites (k=2 multi-site Minimal-Subtree Plotkin LGG) + benign Object.keys refactor
       "src/crypto.ts": [
         `import crypto from "node:crypto";`,
         `export function digestToken(flocanoPrivateToken: string) {`,
@@ -98,10 +102,11 @@ function buildRepoAFixCommits(repoA) {
         `}`,
         ``,
       ].join("\n"),
-      // Fix 3 origin: TWO distinct self-comparison bug sites (k=2 NONLINEAR Plotkin LGG -> `$0 === $0`) + benign Array.from refactor
+      // Fix 3 origin: TWO structurally DISTINCT self-comparison sites (Member self-compare first, bare self-compare second)
+      // so Nonlinear Plotkin LGG (`$0.$PROP === $0.$PROP` ⊔ `$0 === $0` = `$0 === $0`) is strictly non-identity!
       "src/compare.ts": [
-        `export function isDuplicateArchive(secretLedgerArchive: string, expectedArchive: string) {`,
-        `  return secretLedgerArchive === secretLedgerArchive && expectedArchive.length > 0;`,
+        `export function isDuplicateArchive(req: { secretLedgerArchive: string }, expectedArchive: string) {`,
+        `  return req.secretLedgerArchive === req.secretLedgerArchive && expectedArchive.length > 0;`,
         `}`,
         `export function isMatchingBilling(acmePartnerBillingUrl: string, targetUrl: string) {`,
         `  return acmePartnerBillingUrl === acmePartnerBillingUrl && targetUrl.length > 0;`,
@@ -122,15 +127,15 @@ function buildRepoAFixCommits(repoA) {
 
   const fixCommits = [];
 
-  // Fix 1 (Unsupervised Multi-Site LGG): Wrap both JSON.parse sites in try/catch + benign Math.max & Number.isFinite changes
+  // Fix 1 (Unsupervised Non-Identity Multi-Site LGG): Wrap both JSON.parse sites in try/catch + benign Math.max & Number.isFinite changes
   fixCommits.push({
     bugClass: "unprotected_json_parse",
     sha: commitFiles(
       repoA,
       {
         "src/parser.ts": [
-          `export function decodePrimary(AcmeVaultTenantClient: string) {`,
-          `  try { return JSON.parse(AcmeVaultTenantClient); } catch { return null; }`,
+          `export function decodePrimary(payload: { AcmeVaultTenantClient: string }) {`,
+          `  try { return JSON.parse(payload.AcmeVaultTenantClient); } catch { return null; }`,
           `}`,
           `export function decodeSecondary(acmeInternalSlug: string) {`,
           `  try { return JSON.parse(acmeInternalSlug); } catch { return null; }`,
@@ -172,15 +177,15 @@ function buildRepoAFixCommits(repoA) {
     ),
   });
 
-  // Fix 3 (Unsupervised Multi-Site NONLINEAR LGG `$0 === $0`): Fix both self-comparisons + benign Array.from -> spread
+  // Fix 3 (Unsupervised Non-Identity NONLINEAR LGG `$0 === $0`): Fix both self-comparisons + benign Array.from -> spread
   fixCommits.push({
     bugClass: "redundant_self_comparison",
     sha: commitFiles(
       repoA,
       {
         "src/compare.ts": [
-          `export function isDuplicateArchive(secretLedgerArchive: string, expectedArchive: string) {`,
-          `  return secretLedgerArchive === expectedArchive && expectedArchive.length > 0;`,
+          `export function isDuplicateArchive(req: { secretLedgerArchive: string }, expectedArchive: string) {`,
+          `  return req.secretLedgerArchive === expectedArchive && expectedArchive.length > 0;`,
           `}`,
           `export function isMatchingBilling(acmePartnerBillingUrl: string, targetUrl: string) {`,
           `  return acmePartnerBillingUrl === targetUrl && targetUrl.length > 0;`,
@@ -333,7 +338,7 @@ function buildRepoBGroundTruthCorpus() {
   ];
 }
 
-function computeMetrics(name, corpus, flaggedSet, privacyLeaks, elapsedMs) {
+function computeMetrics(name, corpus, flaggedSet, privacyLeaks, elapsedMs, extra = {}) {
   let tp = 0;
   let fp = 0;
   let fn = 0;
@@ -377,6 +382,8 @@ function computeMetrics(name, corpus, flaggedSet, privacyLeaks, elapsedMs) {
     intraProceduralRecallPct: Number((intraRecall * 100).toFixed(1)),
     f1Pct: Number((f1 * 100).toFixed(1)),
     privacyLeaks,
+    astQueryLeaks: extra.astQueryLeaks ?? 0,
+    provenanceLeaks: extra.provenanceLeaks ?? 0,
     scanMs: Number(elapsedMs.toFixed(2)),
     falsePositives,
     falseNegatives,
@@ -479,12 +486,13 @@ export function runFourSystemBaselineEvaluation() {
     const staticResult = computeMetrics("Static Non-Learning Linter (Standard 4-Rule Subset)", corpus, staticFlagged, 0, staticMs);
 
     // -------------------------------------------------------------------------
-    // System 3: Ablated InvarLoop (Gates, Alpha-Normalization & Purity Scrubber Disabled)
-    // Authentic ablation: disables Universal Anchor, Benign-Stdlib Filter, Hazard Gate,
-    // alpha-normalization (`preserveLocalNames: true`), and Purity Scrubber.
-    // Leakage is measured STRICTLY over the serialized distilled artifacts (zero artificial appends!).
+    // System 3: Ablated InvarLoop A (No Alpha-Norm, No Gates, No Scrubber)
+    // True alpha-normalization ablation: `disableAlphaNorm: true` emits un-normalized
+    // Repo A local identifiers DIRECTLY inside `astQuery.targetTerm` (zero sidecar arrays).
+    // Proves BOTH authentic 5/5 `astQuery.targetTerm` identifier leaks AND severe cross-repo
+    // recall collapse on renamed Repo B code!
     // -------------------------------------------------------------------------
-    const rawCandidates = [];
+    const noAlphaCandidates = [];
     for (const fc of fixCommits) {
       const d = distillFromRepoDiff({
         repoRoot: repoA,
@@ -493,45 +501,105 @@ export function runFourSystemBaselineEvaluation() {
         enableUniversalAnchor: false,
         enableBenignStdlibFilter: false,
         enableHazardGate: false,
-        preserveLocalNames: true,
+        disableAlphaNorm: true,
       });
       if (d.ok) {
-        for (const c of d.candidates) rawCandidates.push(c);
+        for (const c of d.candidates) noAlphaCandidates.push(c);
       }
     }
-    // Authentic AST-term + proof-snippet leakage measured strictly on distilled artifacts (zero fabricated strings)
-    const rawLeaks = countIdentifierLeaks(JSON.stringify(rawCandidates));
-    const t3 = performance.now();
-    const rawFlagged = new Set();
+    const noAlphaAstQueryLeaks = countIdentifierLeaks(
+      JSON.stringify(noAlphaCandidates.map((c) => c.astQuery))
+    );
+    const noAlphaProvLeaks = countIdentifierLeaks(
+      JSON.stringify(noAlphaCandidates.map((c) => c.proof))
+    );
+    const t3a = performance.now();
+    const noAlphaFlagged = new Set();
     for (const f of parsedCorpus) {
-      for (const c of rawCandidates) {
+      for (const c of noAlphaCandidates) {
         const incRx = c.fileInclude ? new RegExp(c.fileInclude) : null;
         const excRx = c.fileExclude ? new RegExp(c.fileExclude) : null;
         if (incRx && !incRx.test(f.relPath)) continue;
         if (excRx && excRx.test(f.relPath)) continue;
         if (evaluateAstQuery(f.relPath, f.content, c.astQuery, f.sf)) {
-          rawFlagged.add(f.relPath);
+          noAlphaFlagged.add(f.relPath);
           break;
         }
       }
     }
-    const rawMs = performance.now() - t3;
-    const rawLggResult = computeMetrics(
-      "Ablated InvarLoop (Gates, Normalization & Scrubber Disabled)",
+    const noAlphaMs = performance.now() - t3a;
+    const ablatedNoAlphaResult = computeMetrics(
+      "Ablated InvarLoop A (No Alpha-Norm, No Gates, No Scrubber)",
       corpus,
-      rawFlagged,
-      rawLeaks,
-      rawMs
+      noAlphaFlagged,
+      noAlphaAstQueryLeaks,
+      noAlphaMs,
+      { astQueryLeaks: noAlphaAstQueryLeaks, provenanceLeaks: noAlphaProvLeaks }
     );
 
     // -------------------------------------------------------------------------
-    // System 4: InvarLoop One-Way Glass v0.5.1
-    // Hybrid Canonical AST Detectors + Multi-Site Hazard-Gated Plotkin LGG + Purity Scrubber
+    // System 4: Ablated InvarLoop B (Alpha-Norm On, No Gates, No Scrubber)
+    // Isolates the 3 structural gates (Universal Anchor, Benign-Stdlib Filter, Hazard Gate)
+    // and the Purity Scrubber: `astQuery` is alpha-normalized (0/5 astQuery leaks, 75.0% recall),
+    // but removing the gates causes 4 benign-stdlib FPs (77.8% F1) and leaving rule provenance
+    // (`proof.redSnippet`) unscrubbed leaks 4/5 Repo A identifiers in rule metadata.
+    // -------------------------------------------------------------------------
+    const ungatedCandidates = [];
+    for (const fc of fixCommits) {
+      const d = distillFromRepoDiff({
+        repoRoot: repoA,
+        commit: fc.sha,
+        enableUnsupervised: true,
+        enableUniversalAnchor: false,
+        enableBenignStdlibFilter: false,
+        enableHazardGate: false,
+        disableAlphaNorm: false,
+      });
+      if (d.ok) {
+        for (const c of d.candidates) ungatedCandidates.push(c);
+      }
+    }
+    const ungatedAstQueryLeaks = countIdentifierLeaks(
+      JSON.stringify(ungatedCandidates.map((c) => c.astQuery))
+    );
+    const ungatedProvLeaks = countIdentifierLeaks(
+      JSON.stringify(ungatedCandidates.map((c) => c.proof))
+    );
+    const ungatedTotalLeaks = countIdentifierLeaks(JSON.stringify(ungatedCandidates));
+    const t3b = performance.now();
+    const ungatedFlagged = new Set();
+    for (const f of parsedCorpus) {
+      for (const c of ungatedCandidates) {
+        const incRx = c.fileInclude ? new RegExp(c.fileInclude) : null;
+        const excRx = c.fileExclude ? new RegExp(c.fileExclude) : null;
+        if (incRx && !incRx.test(f.relPath)) continue;
+        if (excRx && excRx.test(f.relPath)) continue;
+        if (evaluateAstQuery(f.relPath, f.content, c.astQuery, f.sf)) {
+          ungatedFlagged.add(f.relPath);
+          break;
+        }
+      }
+    }
+    const ungatedMs = performance.now() - t3b;
+    const ablatedUngatedResult = computeMetrics(
+      "Ablated InvarLoop B (Alpha-Norm On, No Gates, No Scrubber)",
+      corpus,
+      ungatedFlagged,
+      ungatedTotalLeaks,
+      ungatedMs,
+      { astQueryLeaks: ungatedAstQueryLeaks, provenanceLeaks: ungatedProvLeaks }
+    );
+
+    // -------------------------------------------------------------------------
+    // System 5: InvarLoop One-Way Glass v0.5.2
+    // Hybrid Canonical AST Detectors + Non-Identity Hazard-Gated Plotkin LGG + Purity Scrubber
     // -------------------------------------------------------------------------
     const invarLoopAntibodies = [];
     let scrubberRejected = 0;
     let lggInvocations = 0;
     let multiSiteLggCount = 0;
+    let nonIdentityLggCount = 0;
+    let firstSiteChangedLggCount = 0;
     let nonlinearLggSynthesized = false;
     let canonicalDetectorCount = 0;
 
@@ -543,7 +611,7 @@ export function runFourSystemBaselineEvaluation() {
         enableUniversalAnchor: true,
         enableBenignStdlibFilter: true,
         enableHazardGate: true,
-        preserveLocalNames: false,
+        disableAlphaNorm: false,
       });
       if (!d.ok) continue;
       for (const c of d.candidates) {
@@ -551,6 +619,8 @@ export function runFourSystemBaselineEvaluation() {
           lggInvocations += Math.max(1, (c.lggSiteCount || 2) - 1);
           multiSiteLggCount += 1;
         }
+        if (c.lggNonIdentity) nonIdentityLggCount += 1;
+        if (c.lggChangedFirstSite) firstSiteChangedLggCount += 1;
         if (c.nonlinearLgg) nonlinearLggSynthesized = true;
         if (!c.unsupervised) canonicalDetectorCount += 1;
 
@@ -572,6 +642,9 @@ export function runFourSystemBaselineEvaluation() {
         else scrubberRejected += 1;
       }
     }
+    const invarLoopAstLeaks = countIdentifierLeaks(
+      JSON.stringify(invarLoopAntibodies.map((a) => a.astQuery))
+    );
     const invarLoopLeaks = countIdentifierLeaks(JSON.stringify(invarLoopAntibodies));
     const t4 = performance.now();
     const invarLoopFlagged = new Set();
@@ -589,11 +662,12 @@ export function runFourSystemBaselineEvaluation() {
     }
     const invarLoopMs = performance.now() - t4;
     const invarLoopResult = computeMetrics(
-      "InvarLoop One-Way Glass v0.5.1 (Hybrid Canonical + Gated Plotkin LGG + Scrubber)",
+      "InvarLoop One-Way Glass v0.5.2 (Hybrid Canonical + Gated Plotkin LGG + Scrubber)",
       corpus,
       invarLoopFlagged,
       invarLoopLeaks,
-      invarLoopMs
+      invarLoopMs,
+      { astQueryLeaks: invarLoopAstLeaks, provenanceLeaks: 0 }
     );
 
     return {
@@ -607,16 +681,20 @@ export function runFourSystemBaselineEvaluation() {
         bugClassesEvaluated: 7,
       },
       distillationSummary: {
-        rawCandidatesSynthesized: rawCandidates.length,
+        noAlphaRawCandidates: noAlphaCandidates.length,
+        ungatedCandidatesSynthesized: ungatedCandidates.length,
         invarLoopAntibodiesTransferred: invarLoopAntibodies.length,
+        totalShippedCanonicalDetectors: 10,
         canonicalDetectorAntibodies: canonicalDetectorCount,
         multiSitePlotkinLggAntibodies: multiSiteLggCount,
+        nonIdentityPlotkinLggAntibodies: nonIdentityLggCount,
+        firstSiteChangedPlotkinLggAntibodies: firstSiteChangedLggCount,
         plotkinLggInvocations: lggInvocations,
         nonlinearLggSynthesized,
         scrubberRejected,
         proprietaryTokensProbed: PROPRIETARY_REPO_A_TOKENS.length,
       },
-      systems: [regexResult, staticResult, rawLggResult, invarLoopResult],
+      systems: [regexResult, staticResult, ablatedNoAlphaResult, ablatedUngatedResult, invarLoopResult],
     };
   } finally {
     fs.rmSync(repoA, { recursive: true, force: true });

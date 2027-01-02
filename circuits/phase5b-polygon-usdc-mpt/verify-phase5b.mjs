@@ -126,10 +126,13 @@ async function main() {
     const piWalletCommit = bytesFromFields(pi, 53, 32).toLowerCase();
     const piBalMicro = Number(BigInt(pi[85]));
 
+    const CANONICAL_POLYGON_USDCE = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174";
     const ps = bundle.publicStatement;
     if (piBlock !== ps.finalizedBlockNumber) throw new Error("Block number public input mismatch");
     if (piStateRoot !== ps.finalizedStateRoot.toLowerCase()) throw new Error("stateRoot public input mismatch");
-    if (piUsdc !== ps.usdcContractAddress.toLowerCase()) throw new Error("USDC address public input mismatch");
+    if (piUsdc !== CANONICAL_POLYGON_USDCE || piUsdc !== ps.usdcContractAddress.toLowerCase()) {
+      throw new Error(`USDC.e address public input mismatch: ${piUsdc} !== ${CANONICAL_POLYGON_USDCE}`);
+    }
     if (piWalletCommit !== "0x" + ps.walletCommitment.replace(/^keccak256:/, "").toLowerCase()) {
       throw new Error("wallet_commitment public input mismatch");
     }

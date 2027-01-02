@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { getDiff, parseUnifiedDiff } from "./git.mjs";
 import { evaluateAstQuery, isAstSupportedFile, parseSourceAst } from "./ast.mjs";
+import { UNIVERSAL_MEMBER_PROPS, UNIVERSAL_ROOT_GLOBALS } from "./antiunify.mjs";
 import {
   distillFromRepoDiff,
   inferAstQueryForLegacyAntibody,
@@ -33,7 +34,7 @@ const FORBIDDEN_MEMORY_PATTERNS = [
   { label: "jwt_token", rx: /\beyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\./ },
   { label: "db_connection_string", rx: /\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|rediss):\/\/[^\s'"]+/i },
   { label: "email_address", rx: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ },
-  { label: "http_url", rx: /https?:\/\/[^\s'"]+/i },
+  { label: "http_url", rx: /https?\??:\/\/[^\s'"]+/i },
   { label: "ipv4_address", rx: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/ },
   { label: "local_path", rx: /(?:\/Users\/|\/home\/|\/private\/var\/|[A-Z]:\\Users\\)[^\s'"]+/ },
 ];
@@ -78,6 +79,8 @@ const STANDARD_PASCAL_ALLOWLIST = new Set([
   "EventSource", "MutationObserver", "IntersectionObserver", "ResizeObserver",
   "DOMParser", "XMLHttpRequest", "ReadOnly", "ReadonlyArray", "ErrorBoundary",
   "UnsafeEval", "SelfComparison", "SysAdmin",
+  // Standard English pluralized technical acronyms safe in generic playbooks
+  "APIs", "URLs", "IDs", "ASTs", "IPs", "SDKs", "DBs", "CLIs", "PRs", "JWTs", "ORMs",
 ]);
 
 const STANDARD_SNAKE_ALLOWLIST = new Set([
@@ -99,9 +102,9 @@ const STANDARD_KEBAB_ALLOWLIST = new Set([
   "use-client", "use-server", "anti-unification", "cross-repo", "one-way",
   "red-green", "server-only", "service-role", "try-catch", "utf-8", "non-null",
   "ts-ignore", "ts-nocheck", "no-opener", "reverse-tabnabbing", "full-table",
-  "next-month", "super-user", "multi-tenant", "tenant-auth", "early-exit",
+  "next-month", "30-day", "60-day", "super-user", "multi-tenant", "tenant-auth", "early-exit",
   "in-place", "repo-agnostic", "app-specific", "self-comparison", "self-comparing",
-  "rls-bypassing",
+  "rls-bypassing", "fail-closed", "read-only", "zero-access", "non-empty",
   "security-boundary", "security-rbac", "security-frontend", "security-execution",
   "security-multitenant", "security-general", "reliability-resilience",
   "type-integrity", "scale-entropy", "schedule-window", "learned-invariant",
@@ -125,7 +128,41 @@ const STANDARD_CATEGORIES = new Set([
 ]);
 
 function unescapeRegexText(text) {
-  return String(text || "").replace(/\\([/.:@_\\-])/g, "$1");
+  let s = String(text || "");
+  // Unwrap regex single-character classes like `[.]`, `[/]`, `[@]`, `[:]`, `[-]`, `[_]`
+  s = s.replace(/\[\\?([/.:@_-])\]/g, "$1");
+  // Unescape standard regex backslash escapes for separators and delimiters
+  s = s.replace(/\\([/.:@_\\-])/g, "$1");
+  return s;
+}
+
+function validateAstQueryStructure(node, prefix, errors) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      validateAstQueryStructure(node[i], `${prefix}[${i}]`, errors);
+    }
+    return;
+  }
+  if (node.kind === "Symbol") {
+    if (typeof node.name !== "string" || !UNIVERSAL_ROOT_GLOBALS.has(node.name)) {
+      errors.push(
+        `SCRUBBER BLOCKED (non_universal_ast_symbol: ${String(node.name || "")}) in field "${prefix}.name" — astQuery Symbol nodes must belong to UNIVERSAL_ROOT_GLOBALS.`
+      );
+    }
+  }
+  if (node.kind === "Member" && typeof node.prop === "string") {
+    if (node.prop !== "$PROP" && !UNIVERSAL_MEMBER_PROPS.has(node.prop)) {
+      errors.push(
+        `SCRUBBER BLOCKED (non_universal_ast_member: ${node.prop}) in field "${prefix}.prop" — astQuery Member properties must be "$PROP" or in UNIVERSAL_MEMBER_PROPS.`
+      );
+    }
+  }
+  for (const [k, v] of Object.entries(node)) {
+    if (v && typeof v === "object") {
+      validateAstQueryStructure(v, `${prefix}.${k}`, errors);
+    }
+  }
 }
 
 function collectAstQueryStrings(node, prefix = "astQuery", out = []) {
@@ -335,85 +372,110 @@ export function scrubAndValidateAntibody(candidate, options = {}) {
     }
   }
 
-  // 2. Category closed-set hygiene
+  // 2. Category & ID closed-set hygiene + structural astQuery Symbol/Member closed-set validation
   if (candidate.category && !STANDARD_CATEGORIES.has(String(candidate.category).trim().toLowerCase())) {
     errors.push(`SCRUBBER BLOCKED (non_standard_category: ${candidate.category}) in field "category" — use a generic repo-agnostic category.`);
   }
+  if (candidate.id !== undefined && candidate.id !== null && String(candidate.id).trim() !== "") {
+    const idStr = String(candidate.id).trim();
+    if (!/^AB-(?:\d{1,8}|TEST-\d{1,4}|CLEAN|LEAK)$/i.test(idStr)) {
+      errors.push(`SCRUBBER BLOCKED (non_standard_antibody_id: ${idStr}) in field "id" — antibody IDs must follow canonical format AB-NNN.`);
+    }
+  }
+  if (hasAstQuery) {
+    validateAstQueryStructure(candidate.astQuery, "astQuery", errors);
+  }
 
-  // 3. Cross-Repo Path Purity Guards on fileInclude / fileExclude
-  const fileInclude = String(candidate.fileInclude || "");
-  if (fileInclude) {
-    const unescPath = unescapeRegexText(fileInclude);
+  // 3. Cross-Repo Path Purity Guards on BOTH fileInclude AND fileExclude
+  for (const pathField of ["fileInclude", "fileExclude"]) {
+    const rawPath = String(candidate[pathField] || "");
+    if (!rawPath) continue;
+    const unescPath = unescapeRegexText(rawPath);
     // Reject multi-word PascalCase component filenames (e.g. PrivateMessenger.tsx$)
-    if (/\b[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*\.(?:tsx|jsx|ts|js|vue|svelte)\b/.test(unescPath)) {
-      errors.push(`SCRUBBER BLOCKED (app_specific_component_file) in field "fileInclude" — target generic file patterns (e.g. \\.(?:tsx|jsx)$), not single-app component filenames.`);
+    if (/(?:^|[^A-Za-z0-9])[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*\.(?:tsx|jsx|ts|js|vue|svelte)\b/.test(unescPath)) {
+      errors.push(`SCRUBBER BLOCKED (app_specific_component_file) in field "${pathField}" — target generic file patterns (e.g. \\.(?:tsx|jsx)$), not single-app component filenames.`);
     }
     // Reject single-app feature folder + component suffix
     if (/[a-z0-9]+-[a-z0-9]+\/.*[A-Z][a-z]+\.(?:tsx|jsx)\b/.test(unescPath)) {
-      errors.push(`SCRUBBER BLOCKED (app_specific_feature_path) in field "fileInclude" — target generic architectural paths, not single-app feature directories.`);
+      errors.push(`SCRUBBER BLOCKED (app_specific_feature_path) in field "${pathField}" — target generic architectural paths, not single-app feature directories.`);
     }
     // Reject any literal non-generic directory or route prefix segment (e.g. app/api/acme-billing/)
     const cleanSegments = unescPath.split("/").map((s) => s.trim()).filter(Boolean);
     for (const seg of cleanSegments) {
-      // Strip pure extension/regex tails like `.+(?:ts|js)$`, `route.(?:ts|js)$`, `.(?:tsx|jsx)$`
       if (/^[.^$*+?()[\]|\\]+$/.test(seg)) continue;
       if (/^\.\(\?:[a-z|]+\)\$?$/i.test(seg)) continue;
-      // Extract literal alphabetic/hyphen/underscore directory words not inside extension groups
       const withoutExt = seg.replace(/\.\(\?:[^)]+\)\$?$/i, "").replace(/\.(?:tsx|jsx|ts|js|mjs|cjs)\$?$/i, "");
-      const litTokens = withoutExt.match(/[A-Za-z][A-Za-z0-9_-]{2,}/g) || [];
-      for (const tok of litTokens) {
+      const litTokens = withoutExt.match(/[A-Za-z0-9_-]{3,}/g) || [];
+      for (const rawTok of litTokens) {
+        const tok = rawTok.replace(/^[_-]+|[_-]+$/g, "");
+        if (!tok || !/[A-Za-z]/.test(tok)) continue;
         if (!GENERIC_PATH_SEGMENTS.has(tok.toLowerCase())) {
-          errors.push(`SCRUBBER BLOCKED (app_specific_path_segment: ${tok}) in field "fileInclude" — target generic architectural paths, not repo-specific directories or filenames.`);
+          errors.push(`SCRUBBER BLOCKED (app_specific_path_segment: ${tok}) in field "${pathField}" — target generic architectural paths, not repo-specific directories or filenames.`);
         }
       }
     }
   }
 
   // 4. Universal Closed-Allowlist Identifier Purity Guards across ALL fields (incl. title, probeTemplate, astQuery)
+  // Tokenizes broadly (`/[A-Za-z0-9_$-]+/`) and strips leading/trailing `_` and `$` so `_foo`,
+  // acronym-bearing camelCase (`acmeVaultID`, `getAcmeAPI`), acronym-prefixed PascalCase (`ACMEVaultClient`),
+  // mixed-case snake_case (`Acme_Vault`), and leading-underscore kebab (`_acme-vault`) are ALL caught.
+  const REGEX_CHAR_RANGES = new Set(["a-z", "A-Z", "0-9", "1-9", "0-9a-z", "0-9A-Z", "a-z0-9", "A-Z0-9", "A-Za-z", "A-Za-z0-9", "0-9a-f", "0-9A-F"]);
+
   for (const { field, text } of scrubTargets) {
     if (field === "id") continue;
     const unescaped = unescapeRegexText(text);
+    const rawTokens = unescaped.match(/[A-Za-z0-9_$-]+/g) || [];
 
-    // (a) Non-allowlisted multi-hump PascalCase identifiers (e.g. AcmeVaultTenantClient, PrivateMessenger)
-    const pascalMatches = unescaped.match(/\b[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*\b/g) || [];
-    for (const sym of pascalMatches) {
-      if (!STANDARD_PASCAL_ALLOWLIST.has(sym)) {
-        errors.push(`SCRUBBER BLOCKED (app_specific_pascal_identifier: ${sym}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
-      }
-    }
+    for (const rawTok of rawTokens) {
+      // Strip leading/trailing `_`, `$`, `-` so `_AcmeVaultTenantClient`, `_acme_vault`, `_acme-vault` cannot evade \b
+      const core = rawTok.replace(/^[_$-]+|[_$-]+$/g, "");
+      if (!core || core.length < 3 || !/[A-Za-z]/.test(core)) continue;
 
-    // (b) Non-allowlisted 2+ hump camelCase identifiers (e.g. acmeClient, acmeInternalSlug, flocanoPrivateToken)
-    const camelMatches = unescaped.match(/\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+\b/g) || [];
-    for (const sym of camelMatches) {
-      if (!STANDARD_CAMEL_ALLOWLIST.has(sym)) {
-        errors.push(`SCRUBBER BLOCKED (app_specific_camel_identifier: ${sym}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
-      }
-    }
-
-    // (c) Non-allowlisted 2+ segment snake_case identifiers (e.g. acme_vault, shared_assessment_id)
-    const snakeMatches = unescaped.match(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g) || [];
-    for (const sym of snakeMatches) {
-      if (!STANDARD_SNAKE_ALLOWLIST.has(sym)) {
-        errors.push(`SCRUBBER BLOCKED (app_specific_snake_identifier: ${sym}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
-      }
-    }
-
-    // (d) Non-allowlisted UPPER_SNAKE_CASE constants (e.g. ACME_SECRET_VAULT, FLOCANO_API_KEY)
-    const upperSnakeMatches = unescaped.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) || [];
-    for (const sym of upperSnakeMatches) {
-      if (!STANDARD_UPPER_SNAKE_ALLOWLIST.has(sym)) {
-        errors.push(`SCRUBBER BLOCKED (app_specific_const_identifier: ${sym}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
-      }
-    }
-
-    // (e) Non-allowlisted kebab-case domain identifiers in pattern/astQuery/probeTemplate/title/fixPlaybook
-    if (field !== "fileInclude" && field !== "fileExclude") {
-      const kebabMatches = unescaped.match(/\b[a-z][a-z0-9]*(?:-[a-z0-9]+)+\b/gi) || [];
-      for (const sym of kebabMatches) {
-        if (/^(?:utf-8|ts-(?:ignore|nocheck)|ab-\d+)$/i.test(sym)) continue;
-        if (!STANDARD_KEBAB_ALLOWLIST.has(sym.toLowerCase())) {
-          errors.push(`SCRUBBER BLOCKED (app_specific_kebab_identifier: ${sym}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+      // (a) Snake-case (lowercase, UPPER_SNAKE, or Mixed_Case_Snake)
+      if (/[A-Za-z0-9]_[A-Za-z0-9]/.test(core)) {
+        if (/^[a-z0-9_]+$/.test(core)) {
+          if (!STANDARD_SNAKE_ALLOWLIST.has(core)) {
+            errors.push(`SCRUBBER BLOCKED (app_specific_snake_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+          }
+        } else if (/^[A-Z0-9_]+$/.test(core)) {
+          if (!STANDARD_UPPER_SNAKE_ALLOWLIST.has(core)) {
+            errors.push(`SCRUBBER BLOCKED (app_specific_const_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+          }
+        } else {
+          // Mixed-case snake_case (e.g. Acme_Vault, acme_Vault)
+          if (!STANDARD_SNAKE_ALLOWLIST.has(core) && !STANDARD_UPPER_SNAKE_ALLOWLIST.has(core)) {
+            errors.push(`SCRUBBER BLOCKED (app_specific_mixed_snake_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+          }
         }
+        continue;
+      }
+
+      // (b) Kebab-case domain identifiers (including leading-underscore `_acme-vault`)
+      if (/[A-Za-z0-9]-[A-Za-z0-9]/.test(core)) {
+        if (field === "fileInclude" || field === "fileExclude") continue; // Checked more strictly by GENERIC_PATH_SEGMENTS above
+        if (REGEX_CHAR_RANGES.has(core)) continue;
+        if (/^(?:utf-8|ts-(?:ignore|nocheck)|ab-\d+)$/i.test(core)) continue;
+        if (!STANDARD_KEBAB_ALLOWLIST.has(core.toLowerCase())) {
+          errors.push(`SCRUBBER BLOCKED (app_specific_kebab_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+        }
+        continue;
+      }
+
+      // (c) Multi-hump PascalCase OR acronym-prefixed PascalCase (e.g. AcmeVaultTenantClient, ACMEVaultClient)
+      if (/^(?:[A-Z][a-z0-9]+[A-Z]|[A-Z]{2,}[a-z])[A-Za-z0-9]*$/.test(core)) {
+        if (!STANDARD_PASCAL_ALLOWLIST.has(core)) {
+          errors.push(`SCRUBBER BLOCKED (app_specific_pascal_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+        }
+        continue;
+      }
+
+      // (d) Any camelCase identifier including trailing/embedded acronyms (e.g. acmeClient, acmeVaultID, getAcmeAPI, acmeHTTPClient)
+      if (/^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$/.test(core)) {
+        if (!STANDARD_CAMEL_ALLOWLIST.has(core)) {
+          errors.push(`SCRUBBER BLOCKED (app_specific_camel_identifier: ${core}) in field "${field}" — generalize to a repo-agnostic structural pattern.`);
+        }
+        continue;
       }
     }
   }

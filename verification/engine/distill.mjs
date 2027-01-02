@@ -230,6 +230,7 @@ export function distillAntibodiesFromFilePair({
   enableBenignStdlibFilter = true,
   enableHazardGate = true,
   preserveLocalNames = false,
+  disableAlphaNorm = false,
 }) {
   if (!isAstSupportedFile(relPath)) return [];
   if (typeof beforeContent !== "string" || typeof afterContent !== "string") return [];
@@ -280,6 +281,7 @@ export function distillAntibodiesFromFilePair({
       enableBenignStdlibFilter,
       enableHazardGate,
       preserveLocalNames,
+      disableAlphaNorm,
     });
     for (const cand of novelCandidates) {
       const redHit = evaluateAstQuery(relPath, beforeContent, cand.astQuery, beforeSf);
@@ -319,6 +321,7 @@ export function distillFromRepoDiff({
   enableBenignStdlibFilter = true,
   enableHazardGate = true,
   preserveLocalNames = false,
+  disableAlphaNorm = false,
 }) {
   const t0 = performance.now();
   let files = [];
@@ -364,6 +367,7 @@ export function distillFromRepoDiff({
       enableBenignStdlibFilter,
       enableHazardGate,
       preserveLocalNames,
+      disableAlphaNorm,
     });
     for (const cand of found) {
       const sig = semanticAstSignature(cand.astQuery);

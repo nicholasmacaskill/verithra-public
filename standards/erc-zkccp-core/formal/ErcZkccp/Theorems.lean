@@ -676,6 +676,17 @@ theorem theorem5_ultrahonk_adapter_zero_aliasing
          canonical_mod_injective h1.2.2.1 h2.2.2.1 hP,
          canonical_mod_injective h1.2.2.2 h2.2.2.2 hN⟩
 
+/-- Every 256-bit Keccak `DOMAIN_TAG` digest shifted right by 3 bits (`>> 3`) is strictly
+    canonical (`< BN254_R`), eliminating the 81.1% raw `policyVkHash >= BN254_R` rejection class
+    across the 7-input packed tuple `packAdapterSignals7`. -/
+theorem theorem5_domain_shift_canonical
+    (rawDigest256 : Nat) (hBound : rawDigest256 < 2 ^ 256) (env : LeaseEnvelope) :
+    packAdapterDomain rawDigest256 < BN254_R ∧ (packAdapterSignals7 rawDigest256 env).length = 7 := by
+  unfold packAdapterDomain packAdapterSignals7 BN254_R
+  constructor
+  · omega
+  · rfl
+
 /-! ## Lemma 6 — Arithmetic Telescoping Bound for Hybrid Game-Hop Composition -/
 
 /-- Pure arithmetic telescoping inequality composing external cryptographic game-hop advantage

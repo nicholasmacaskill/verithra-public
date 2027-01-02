@@ -93,6 +93,7 @@ structure Config.WellFormed (cfg : Config) : Prop where
   pin_bijective :
     ∀ target sel,
       let c := cfg.reduceOnlyConstraints target sel
+      c.pinnedWordMask < 65536 ∧
       (c.pinnedWordMask ≠ 0 →
         cfg.callPolicies target sel = .reduceOnly ∧
         c.pinnedAddress ≠ 0 ∧
@@ -391,6 +392,21 @@ def checkAfterExecution
           .error .exposureIncreased
         else
           .ok { st with pendingMonotonicCheck := false }
+
+/-- Right-shift 256-bit `DOMAIN_TAG` Keccak digest by 3 bits (`>> 3`), matching both
+    `PlonkLeaseAdapter.sol` and `UltraHonkLeaseAdapter.sol` (`uint256(digest) >> 3`). -/
+def packAdapterDomain (rawDigest256 : Nat) : Nat :=
+  rawDigest256 / 8
+
+/-- Exact 7-input packed public signal tuple emitted by BOTH `PlonkLeaseAdapter` and `UltraHonkLeaseAdapter` v2.2. -/
+def packAdapterSignals7 (rawDigest256 : Nat) (env : LeaseEnvelope) : List Nat :=
+  [ packAdapterDomain rawDigest256
+  , env.signerRoot
+  , env.beaconRound
+  , env.seq
+  , env.prevChain
+  , env.newChain
+  , if env.gatePassed then 1 else 0 ]
 
 /-- Exact canonical scalar-field & length gate of `PlonkLeaseAdapter.verifyLease` (7 inputs + 253-bit `DOMAIN_TAG >> 3`). -/
 def plonkAdapterCanonicalGate (proof : ProofPayload) (env : LeaseEnvelope) : Bool :=

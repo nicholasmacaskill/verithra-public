@@ -20,7 +20,7 @@ This document bridges the model-to-bytecode correspondence gap explicitly by map
 | `GuardState.pendingMonotonicCheck` | `_TRANSIENT_PENDING_SLOT` (`L38`, `tload`/`tstore`) | **EIP-1153 Transient** (`keccak256("erc-zkccp.v2.pendingMonotonicCheck") - 1`) | `INV-17`, `INV-20` (incl. 2nd-call reset proof) |
 | `GuardState.preExposure` | `_TRANSIENT_PRE_EXPOSURE_SLOT` (`L40`, `tload`/`tstore`) | **EIP-1153 Transient** (`keccak256("erc-zkccp.v2.preExposureSnapshot") - 1`) | `INV-17`, `INV-20` |
 
-## 2. Theorem-to-Bytecode Bijection Table (`29/29` Lean 4 ↔ `21/21` Halmos Z3)
+## 2. Theorem-to-Bytecode Bijection Table (`30/30` Lean 4 ↔ `21/21` Halmos Z3)
 
 | Security Property | Lean 4 Unbounded Proof (`Theorems.lean`) | Solidity Implementation (`src/`) | Halmos Z3 Bytecode Proof (`CausalLeaseGuardSymbolic.t.sol`) |
 | :--- | :--- | :--- | :--- |
@@ -35,16 +35,16 @@ This document bridges the model-to-bytecode correspondence gap explicitly by map
 | Short/empty calldata fail-closed | `theorem3c_short_calldata_never_reduce_only` (`L570`) | `_checkExecution` (`L335`), constructor `ZeroSelectorReduceOnly` (`L145`) | `INV-9`, `INV-19` |
 | Failed-gate revocation & beacon-anchored monotonic cooldown | `theorem4_failed_gate_revokes_lease_and_enforces_cooldown` (`L587`), `theorem4b_beacon_anchored_cooldown_immune_to_withholding` (`L618`) | `submitLeaseProof` (`L246–254`) | `INV-7`, `INV-10`, **`INV-18`** |
 | Cross-chain & cross-vault replay rejection | `theorem5_cross_chain_rejected` (`L631`), `theorem5_cross_vault_rejected` (`L638`) | `submitLeaseProof` (`L190–195`) | `INV-8` |
-| Canonical 7-input `< BN254_R` adapter zero-aliasing | `theorem5_plonk_adapter_zero_aliasing` (`L651`), `theorem5_ultrahonk_adapter_zero_aliasing` (`L665`) | `PlonkLeaseAdapter.verifyLease` (`L31–54`), `UltraHonkLeaseAdapter.verifyLease` (`L30–54`) | `INV-12` (7-signal PLONK & 7-input Honk + raw `policyVkHash >= BN254_R` + `>= BN254_R` alias rejection) |
+| Canonical 7-input `< BN254_R` adapter zero-aliasing & `>> 3` packing | `theorem5_plonk_adapter_zero_aliasing` (`L651`), `theorem5_ultrahonk_adapter_zero_aliasing` (`L665`), `theorem5_domain_shift_canonical` (`L680`) | `PlonkLeaseAdapter.verifyLease` (`L30–55`), `UltraHonkLeaseAdapter.verifyLease` (`L31–55`) | `INV-12` (7-signal PLONK & 7-input Honk + raw `policyVkHash >= BN254_R` + `>= BN254_R` alias rejection) |
 | Hybrid game-hop telescoping algebra | `theorem6_hybrid_game_hop_bound` (`L686`, arithmetic lemma over external game-hop bounds) | Composition of `CausalLeaseGuard` + `ILeaseVerifier` + beacon | Paper-level cryptographic composition |
 | v2.2 multi-word ABI pinning (`receiver` + `owner`, `0x0006`) & anti-smuggling | `theorem7a`–`theorem7d` (`L722–803`) | `_enforceReduceOnlyCalldata` (`L298–322`), constructor (`L137–168`) | `INV-15`, `INV-16`, Live Safe v1.5 forks |
 | v2.2 EIP-1153 transient Mode B monotonicity, lock reset & oracle-revert trade-off | `theorem7e` (`L805`), `theorem7f` (`L841`), `theorem7g` (`L858`) | `_checkExecution` (`L340–360`), `_checkAfterExecution` (`L366–388`) | `INV-17`, **`INV-20`** (arbitrary reachable `S` + 2nd-call reset proof) |
-| Safe self-call takeover immunity & Safe v1.5 `IModuleGuard` parity | `theorem8a_unbounded_self_call_always_reverts` (`L886`), `theorem8b_module_guard_execution_parity` (`L905`) | `_checkExecution` (`L337–339`), `checkModuleTransaction` (`L418–426`), `checkAfterModuleExecution` (`L429–431`) | **`INV-21`** (arbitrary reachable `S` on compiled bytecode) |
+| Safe self-call takeover immunity & Safe v1.5 `IModuleGuard` parity | `theorem8a_unbounded_self_call_always_reverts` (`L899`), `theorem8b_module_guard_execution_parity` (`L918`) | `_checkExecution` (`L337–339`), `checkModuleTransaction` (`L418–426`), `checkAfterModuleExecution` (`L430–432`) | **`INV-21`** (arbitrary reachable `S` on compiled bytecode) |
 | Reentrancy defense | Non-reentrant single-step transition semantics in `Model.lean` | `nonReentrant` (`L77–82`) + `view` (`STATICCALL`) `ILeaseVerifier` | `INV-11`, `INV-18` (Slot `0 == 1`) |
 
 ## 3. Residual Trusted Computing Base (Explicit Scope Boundary)
 
-Even with both unified unbounded Lean 4 model proofs (`29/29`, `0 sorry`, `0 custom axioms`) and arbitrary-state Halmos Z3 inductive proofs over compiled Solc `0.8.27` Cancun bytecode (`21/21`, `bounds: []`, `0 CEX`), the following components remain explicitly inside the residual TCB:
+Even with both unified unbounded Lean 4 model proofs (`30/30`, `0 sorry`, `0 custom axioms`) and arbitrary-state Halmos Z3 inductive proofs over compiled Solc `0.8.27` Cancun bytecode (`21/21`, `bounds: []`, `0 CEX`), the following components remain explicitly inside the residual TCB:
 1. **Compiler, Symbolic Engine & Deployment Parameters:** Solc `0.8.27` Cancun bytecode generation, Halmos/Z3 SMT solver soundness, and fixed concrete immutable durations verified in `CausalLeaseGuardSymbolic.t.sol` (while Lean 4 quantifies universally over all `Config.WellFormed`).
 2. **Cryptographic Backends:** Underlying Groth16, Universal PLONK (EF PSE Round-80 SRS), and Noir/Barretenberg UltraHonk circuit constraint soundness and threshold randomness beacon authentication (audited independently per circuit backend).
 3. **Mode B Oracle & External Custody Perimeter:** Mode B exit liveness depends on `IExposureOracle.currentExposure()` being non-reverting and non-increasing across honest exits (Mode A avoids this dependency entirely). Stateful monotonic hardware attestors remain required for live anti-equivocation under full user-space compromise.

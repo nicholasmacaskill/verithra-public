@@ -8,7 +8,7 @@ const ts = require("typescript");
  * Local variable names like `raw`, `body`, `status`, `text`, `data` are NOT here—they always
  * alpha-normalize to MetaVars ($0, $1, ...) so cross-repo unification works for any variable name!
  */
-const UNIVERSAL_ROOT_GLOBALS = new Set([
+export const UNIVERSAL_ROOT_GLOBALS = new Set([
   "Array", "Object", "String", "Number", "Boolean", "Symbol", "BigInt",
   "Math", "Date", "RegExp", "Error", "TypeError", "RangeError", "JSON",
   "Promise", "Map", "Set", "WeakMap", "WeakSet", "URL", "URLSearchParams",
@@ -26,7 +26,7 @@ const UNIVERSAL_ROOT_GLOBALS = new Set([
  * Standard API method/property names safe to preserve ONLY on PropertyAccess (`obj.prop`),
  * never on standalone local variable identifiers.
  */
-const UNIVERSAL_MEMBER_PROPS = new Set([
+export const UNIVERSAL_MEMBER_PROPS = new Set([
   ...UNIVERSAL_ROOT_GLOBALS,
   "subtle", "createHash", "createHmac", "createCipher", "createCipheriv", "randomBytes", "randomUUID",
   "readFile", "readFileSync", "writeFile", "writeFileSync", "unlink", "unlinkSync", "rmSync",
@@ -47,7 +47,7 @@ const UNIVERSAL_MEMBER_PROPS = new Set([
  * Small closed-set literal values that carry semantic security/correctness meaning
  * (e.g., weak hash algorithms, SQL wildcard '*', blank target, null/undefined/0/false).
  */
-const SEMANTIC_STRING_LITERALS = new Set([
+export const SEMANTIC_STRING_LITERALS = new Set([
   "md5", "sha1", "rc4", "des", "ecb", "*", "_blank", "use client", "use server",
   "undefined", "object", "string", "number", "boolean", "function",
   "GET", "POST", "PUT", "PATCH", "DELETE",
@@ -768,7 +768,25 @@ export function astToRawTerm(node, sf) {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     return { kind: "Literal", valueType: "string", value: node.text };
   }
+  if (ts.isNumericLiteral(node)) {
+    return { kind: "Literal", valueType: "number", value: Number(node.text) };
+  }
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+    return { kind: "Literal", valueType: "boolean", value: node.kind === ts.SyntaxKind.TrueKeyword };
+  }
+  if (node.kind === ts.SyntaxKind.NullKeyword) {
+    return { kind: "Literal", valueType: "null", value: null };
+  }
   return { kind: "Raw", text: node.getText(sf).trim().slice(0, 80) };
+}
+
+function wrapBucketKey(term) {
+  if (!term) return "Empty";
+  if (term.kind === "Await") return `Await:${wrapBucketKey(term.expr)}`;
+  if (term.kind === "Call" || term.kind === "New") {
+    return `${term.kind}:${formatTerm(term.callee)}:${(term.args || []).length}`;
+  }
+  return `${term.kind}:${JSON.stringify(term)}`;
 }
 
 /**
@@ -785,8 +803,11 @@ export function synthesizeUnsupervisedAntibodies({
   enableBenignStdlibFilter = true,
   enableHazardGate = true,
   preserveLocalNames = false,
+  disableAlphaNorm = false,
 }) {
-  const beforeExprs = extractCandidateExpressions(beforeSf, { preserveLocalNames });
+  const beforeExprs = extractCandidateExpressions(beforeSf, {
+    preserveLocalNames: preserveLocalNames || disableAlphaNorm,
+  });
   const afterExprs = extractCandidateExpressions(afterSf, { preserveLocalNames: false });
 
   const afterSigSet = new Set(afterExprs.map((e) => e.sig));
@@ -795,33 +816,74 @@ export function synthesizeUnsupervisedAntibodies({
   const candidates = [];
   const emitted = new Set();
 
-  // Case 1: Expression existed WITHOUT try/catch in `before`, and ONLY exists INSIDE try/catch in `after`
+  // Case 1: Expression existed WITHOUT try/catch in `before`, and ONLY exists INSIDE try/catch in `after`.
+  // Bucket by `(kind, calleeHead, arity)` so structurally distinct sites (e.g. `JSON.parse($0.$PROP)`
+  // and `JSON.parse($0)`) genuinely undergo non-identity Plotkin anti-unification (`JSON.parse($0)`).
   const wrappedGroups = new Map();
   for (const b of beforeExprs) {
     if (!b.inTry && afterTrySigSet.has(b.sig)) {
       const afterHasBare = afterExprs.some((a) => a.sig === b.sig && !a.inTry);
       if (!afterHasBare) {
-        if (!wrappedGroups.has(b.sig)) wrappedGroups.set(b.sig, []);
-        wrappedGroups.get(b.sig).push(b);
+        const bKey = wrapBucketKey(b.term);
+        if (!wrappedGroups.has(bKey)) wrappedGroups.set(bKey, []);
+        wrappedGroups.get(bKey).push(b);
       }
     }
   }
 
-  for (const [sig, group] of wrappedGroups.entries()) {
+  for (const group of wrappedGroups.values()) {
+    if (disableAlphaNorm) {
+      for (const item of group) {
+        const rawTarget = item.rawTerm || item.term;
+        const key = `try-raw:${JSON.stringify(rawTarget)}`;
+        if (emitted.has(key)) continue;
+        emitted.add(key);
+        const formula = formatTerm(rawTarget);
+        candidates.push({
+          detectorKey: "unsupervised_ast_try_wrap",
+          unsupervised: true,
+          lggExecuted: false,
+          lggNonIdentity: false,
+          lggChangedFirstSite: false,
+          lggSiteCount: 1,
+          nonlinearLgg: false,
+          title: `Unprotected ${formula} Outside try/catch Block`,
+          category: "reliability-resilience",
+          severity: "WARN",
+          fileInclude: "\\.(?:ts|tsx|js|mjs)$",
+          fileExclude: "(?:test|spec|node_modules)",
+          pattern: "",
+          fixPlaybook: `Wrap ${formula} in a try/catch block to handle runtime parse/execution failures gracefully.`,
+          engine: "ast",
+          astQuery: {
+            kind: "ast_unify",
+            targetTerm: rawTarget,
+            requiredEnclosingKind: "TryStatement",
+          },
+        });
+      }
+      continue;
+    }
+
     const lggExecuted = group.length > 1;
     const lgg = lggExecuted ? antiUnifyAll(group.map((g) => g.term)) : group[0].term;
     if (termSpecificity(lgg) < 4) continue;
     if (enableUniversalAnchor && !hasUniversalAnchor(lgg)) continue;
     if (enableHazardGate && !isThrowingApiTerm(lgg)) continue;
-    const key = `try:${JSON.stringify(lgg)}`;
+    const lggJson = JSON.stringify(lgg);
+    const key = `try:${lggJson}`;
     if (emitted.has(key)) continue;
     emitted.add(key);
 
+    const lggNonIdentity = lggExecuted && group.some((g) => JSON.stringify(g.term) !== lggJson);
+    const lggChangedFirstSite = lggExecuted && JSON.stringify(group[0].term) !== lggJson;
     const formula = formatTerm(lgg);
     candidates.push({
       detectorKey: "unsupervised_ast_try_wrap",
       unsupervised: true,
       lggExecuted,
+      lggNonIdentity,
+      lggChangedFirstSite,
       lggSiteCount: group.length,
       nonlinearLgg: isNonlinearSelfComparison(lgg),
       title: `Unprotected ${formula} Outside try/catch Block`,
@@ -837,15 +899,59 @@ export function synthesizeUnsupervisedAntibodies({
         targetTerm: lgg,
         requiredEnclosingKind: "TryStatement",
       },
-      ...(preserveLocalNames ? { unscrubbedAstTerms: group.map((g) => g.rawTerm).filter(Boolean) } : {}),
     });
   }
 
   // Case 2: Buggy expression existed in `before` and was completely eliminated/replaced in `after`.
-  // Apply Minimal Subtree Principle: if an outer removed expression strictly contains an inner
-  // removed expression that already meets specificity >= 3, keep only the minimal root-cause subtree
-  // (e.g. `crypto.createHash("md5")` instead of `crypto.createHash("md5").update($0).digest($1)`).
+  // In standard One-Way Glass mode, apply Minimal Subtree Principle (`crypto.createHash("md5")`).
+  // In `disableAlphaNorm` ablation mode, retain maximal un-normalized removed expressions directly
+  // in `astQuery.targetTerm` to authentically measure raw AST-term leakage and cross-repo recall collapse.
   const allRemoved = beforeExprs.filter((b) => !afterSigSet.has(b.sig));
+
+  if (disableAlphaNorm) {
+    const maximalRemoved = allRemoved.filter((inner) => {
+      const iStart = inner.node.getStart(beforeSf);
+      const iEnd = inner.node.getEnd();
+      return !allRemoved.some((outer) => {
+        if (outer === inner) return false;
+        const oStart = outer.node.getStart(beforeSf);
+        const oEnd = outer.node.getEnd();
+        return oStart <= iStart && oEnd >= iEnd && (oStart < iStart || oEnd > iEnd);
+      });
+    });
+
+    for (const r of maximalRemoved.slice(0, 8)) {
+      const rawTarget = r.rawTerm || r.term;
+      if (rawTarget.kind === "Binary" && rawTarget.op === "=") continue;
+      const key = `elim-raw:${JSON.stringify(rawTarget)}`;
+      if (emitted.has(key)) continue;
+      emitted.add(key);
+      const formula = formatTerm(rawTarget);
+      candidates.push({
+        detectorKey: "unsupervised_raw_ast",
+        unsupervised: true,
+        lggExecuted: false,
+        lggNonIdentity: false,
+        lggChangedFirstSite: false,
+        lggSiteCount: 1,
+        nonlinearLgg: false,
+        title: `Eliminated Bug Pattern: ${formula}`,
+        category: "learned-invariant",
+        severity: "WARN",
+        fileInclude: "\\.(?:ts|tsx|js|mjs)$",
+        fileExclude: "(?:test|spec|node_modules)",
+        pattern: "",
+        fixPlaybook: `Avoid ${formula}; replace with the verified safe alternative proven in prior RED -> GREEN fix.`,
+        engine: "ast",
+        astQuery: {
+          kind: "ast_unify",
+          targetTerm: rawTarget,
+        },
+      });
+    }
+    return candidates;
+  }
+
   const removedExprs = allRemoved.filter((outer) => {
     const oStart = outer.node.getStart(beforeSf);
     const oEnd = outer.node.getEnd();
@@ -884,10 +990,13 @@ export function synthesizeUnsupervisedAntibodies({
     if (lgg.kind === "Binary" && lgg.op === "=" && lgg.left.kind === "MetaVar") continue;
     if (lgg.kind === "Call" && lgg.callee?.kind === "Member" && lgg.callee.object?.name === "console") continue;
 
-    const key = `elim:${JSON.stringify(lgg)}`;
+    const lggJson = JSON.stringify(lgg);
+    const key = `elim:${lggJson}`;
     if (emitted.has(key)) continue;
     emitted.add(key);
 
+    const lggNonIdentity = lggExecuted && group.some((g) => JSON.stringify(g.term) !== lggJson);
+    const lggChangedFirstSite = lggExecuted && JSON.stringify(group[0].term) !== lggJson;
     const formula = formatTerm(lgg);
     const isSecurityish = /\b(?:eval|Function|md5|sha1|innerHTML|dangerouslySetInnerHTML|exec|createCipher)\b/.test(formula);
     const isNonlinear = isNonlinearSelfComparison(lgg);
@@ -895,6 +1004,8 @@ export function synthesizeUnsupervisedAntibodies({
       detectorKey: isNonlinear ? "unsupervised_nonlinear_lgg" : "unsupervised_ast_lgg",
       unsupervised: true,
       lggExecuted,
+      lggNonIdentity,
+      lggChangedFirstSite,
       lggSiteCount: group.length,
       nonlinearLgg: isNonlinear,
       title: isNonlinear ? `Redundant Self-Comparison (${formula})` : `Eliminated Bug Pattern: ${formula}`,
@@ -911,7 +1022,6 @@ export function synthesizeUnsupervisedAntibodies({
         kind: "ast_unify",
         targetTerm: lgg,
       },
-      ...(preserveLocalNames ? { unscrubbedAstTerms: group.map((g) => g.rawTerm).filter(Boolean) } : {}),
     });
   }
 

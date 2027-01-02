@@ -63,7 +63,7 @@ const AST_QUERIES = {
   },
 };
 
-function analyzeAstFile(relPath, content, sampledDistillations) {
+function analyzeAstFile(relPath, content, repoSamples, repoQuota = 7) {
   const sf = parseSourceAst(relPath, content);
   const hits = {
     unprotected_json_parse: 0,
@@ -78,11 +78,12 @@ function analyzeAstFile(relPath, content, sampledDistillations) {
     }
   }
 
-  // Extract REAL OSS AST call expressions containing repo-specific identifiers and run actual
-  // `astToTerm` + `scrubAndValidateAntibody` distillation to measure authentic One-Way Glass purity!
-  if (sampledDistillations.length < 40) {
+  // Extract REAL OSS AST call expressions containing repo-specific identifiers stratified per repository
+  // (up to `repoQuota` per repo across all 6 repos -> 42 stratified live OSS distillations), running
+  // actual `astToTerm` + `scrubAndValidateAntibody` to measure authentic One-Way Glass purity!
+  if (repoSamples.length < repoQuota) {
     function collect(n) {
-      if (sampledDistillations.length >= 40) return;
+      if (repoSamples.length >= repoQuota) return;
       if (ts.isCallExpression(n) && n.arguments.length >= 1) {
         const arg0 = n.arguments[0];
         if (ts.isIdentifier(arg0) && /^[a-z][a-zA-Z0-9]{6,28}$/.test(arg0.text) && /[A-Z]/.test(arg0.text)) {
@@ -97,7 +98,7 @@ function analyzeAstFile(relPath, content, sampledDistillations) {
             astQuery: { kind: "ast_unify", targetTerm: term },
           };
           const scrub = scrubAndValidateAntibody(candidate);
-          sampledDistillations.push({
+          repoSamples.push({
             identifier: arg0.text,
             leakedInTerm: JSON.stringify(term).includes(arg0.text),
             scrubberPassed: scrub.ok,
@@ -143,6 +144,7 @@ for (const repo of EXTERNAL_REPOS) {
     shell_template_interpolation: 0,
   };
   let repoScanned = 0;
+  const repoSamples = [];
 
   for (const rel of files) {
     const abs = path.join(dir, rel);
@@ -154,7 +156,7 @@ for (const repo of EXTERNAL_REPOS) {
     }
     if (!st.isFile() || st.size > 180 * 1024) continue;
     const content = fs.readFileSync(abs, "utf8");
-    const h = analyzeAstFile(rel, content, sampledDistillations);
+    const h = analyzeAstFile(rel, content, repoSamples, 7);
     repoScanned += 1;
     totalFilesScanned += 1;
     for (const k of Object.keys(repoHits)) {
@@ -162,11 +164,21 @@ for (const repo of EXTERNAL_REPOS) {
       aggregate[k] += h[k];
     }
   }
+  for (const s of repoSamples) {
+    sampledDistillations.push({ repo, ...s });
+  }
 
   externalInputs.push({ repo, pinnedCommitSha: headSha, filesScanned: repoScanned });
   const totalRepoFindings = Object.values(repoHits).reduce((a, b) => a + b, 0);
-  perRepo.push({ repo, headSha: headSha.slice(0, 12), filesScanned: repoScanned, findings: totalRepoFindings, byRule: repoHits });
-  console.log(`  [AST] ${repo}@${headSha.slice(0, 8)} | files=${repoScanned} | findings=${totalRepoFindings}`);
+  perRepo.push({
+    repo,
+    headSha: headSha.slice(0, 12),
+    filesScanned: repoScanned,
+    findings: totalRepoFindings,
+    liveOssDistilled: repoSamples.length,
+    byRule: repoHits,
+  });
+  console.log(`  [AST] ${repo}@${headSha.slice(0, 8)} | files=${repoScanned} | findings=${totalRepoFindings} | distilled=${repoSamples.length}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
@@ -200,6 +212,7 @@ writePermanentReceipt("invarloop-cross-repo-immune-memory.json", {
     oneWayGlassPurityPassPct: purityPassPct,
     liveOssAstExpressionsDistilled: sampledDistillations.length,
     liveOssTermsPassingScrubber: scrubberPassedAll,
+    reposContributingLiveOssSamples: new Set(sampledDistillations.map((d) => d.repo)).size,
     purityLeaksDetected: purityLeaks,
     elapsedMs,
     perRepoSummary: perRepo,

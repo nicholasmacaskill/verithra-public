@@ -27,7 +27,8 @@
     "ultrahonk_gates": 97496,
     "acir_opcodes": 6030,
     "public_input_count": 16,
-    "vk_bytes": 1888
+    "vk_bytes": 1888,
+    "ci_audit_run_url": "https://github.com/nicholasmacaskill/verithra-public/actions/runs/53195434105"
   },
   "policy_bounds": {
     "max_rms": 7500,
@@ -49,7 +50,7 @@
     "passed_sessions": 2,
     "cooldown_locked_sessions": 1,
     "final_chain_head_id": "sha256:7fa1b08795c00b44d2c8b2c9ab05b6d57638e2a65946a209b14bb2faf2e7ca19",
-    "avg_verify_ms": 47.1,
+    "avg_verify_ms": 7.03,
     "tamper_soundness": {
       "attacks_tested": 4,
       "attacks_rejected": 4,

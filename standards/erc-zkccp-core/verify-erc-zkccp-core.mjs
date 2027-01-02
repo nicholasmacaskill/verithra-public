@@ -85,6 +85,7 @@ function main() {
   let halmosPassed = 0;
   let halmosFailed = 0;
   let halmosPaths = 0;
+  let halmosBoundsEmpty = false;
   const halmosProperties = [];
   const halmosPerPropertyPaths = {};
   if (halmosLogPath && fs.existsSync(halmosLogPath)) {
@@ -93,6 +94,11 @@ function main() {
     if (/loop unrolling bound/i.test(rawLog)) {
       throw new Error("Halmos reported truncated loop unrolling bound warning; run with --loop 16");
     }
+    const nonEmptyBounds = compact.match(/bounds:\s*\[(?!\s*\])[^\]]+\]/g) || [];
+    if (nonEmptyBounds.length > 0) {
+      throw new Error(`Halmos reported non-empty symbolic bounds: ${JSON.stringify(nonEmptyBounds)}`);
+    }
+    halmosBoundsEmpty = true;
     const summaryMatch = rawLog.match(/Symbolic test result:\s*(\d+)\s*passed;\s*(\d+)\s*failed/i);
     if (summaryMatch) {
       halmosPassed = Number(summaryMatch[1]);
@@ -161,7 +167,7 @@ function main() {
         halmosPropertiesProven: halmosProperties,
         halmosPerPropertyPaths,
         halmosLoopUnrollingWarnings: 0,
-        halmosBoundsEmpty: true,
+        halmosBoundsEmpty,
         zeroDomainTelemetryCoupling: true,
       },
       observedFailureBoundaries: [

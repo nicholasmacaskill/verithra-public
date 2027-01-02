@@ -1,7 +1,7 @@
 import ErcZkccp.Theorems
 
 /-!
-# Axiom Verification Harness (ERC-ZKCCP v2.2 — 29/29 Theorems)
+# Axiom Verification Harness (ERC-ZKCCP v2.2 — 30/30 Theorems)
 
 Prints the exact foundational axiom set of every machine-checked theorem in `ErcZkccp`.
 CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
@@ -26,6 +26,7 @@ CI asserts that ZERO theorems depend on `sorryAx` or any custom `axiom`.
 #print axioms ErcZkccp.theorem5_cross_vault_rejected
 #print axioms ErcZkccp.theorem5_plonk_adapter_zero_aliasing
 #print axioms ErcZkccp.theorem5_ultrahonk_adapter_zero_aliasing
+#print axioms ErcZkccp.theorem5_domain_shift_canonical
 #print axioms ErcZkccp.theorem6_hybrid_game_hop_bound
 #print axioms ErcZkccp.theorem7a_calldata_length_smuggling_always_reverts
 #print axioms ErcZkccp.theorem7b_dirty_address_bits_always_reverts
